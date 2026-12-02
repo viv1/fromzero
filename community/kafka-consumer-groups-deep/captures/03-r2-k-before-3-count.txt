@@ -1,0 +1,8 @@
+$ python3 count.py k-before-3.txt
+partition 0: 627 lines, offsets 33993-34619, 0 duplicates, 0 missing
+partition 1: 542 lines, offsets 33992-34533, 0 duplicates, 0 missing
+partition 2: 628 lines, offsets 33992-34619, 0 duplicates, 0 missing
+partition 3: 370 lines, offsets 33992-34361, 0 duplicates, 0 missing
+partition 4: 540 lines, offsets 33991-34532, 0 duplicates, 2 missing
+partition 5: 620 lines, offsets 33991-34617, 0 duplicates, 7 missing
+total: 3327 lines, 0 duplicates, 9 missing

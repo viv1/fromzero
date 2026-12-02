@@ -1,0 +1,9 @@
+$ ./lab setup p1
+  kept your origin/main.go (delete it first for a fresh copy)
+  kept your origin/go.mod (delete it first for a fresh copy)
+  kept your nginx/api.conf (delete it first for a fresh copy)
+  ✓ Go 1.27.4 running your origin/main.go in a container named fzv-nginx-caching-deep-walk1-origin (0 s)
+  ✓ nginx 1.30.8 in a container named fzv-nginx-caching-deep-walk1-nginx, on port 18097 of this computer
+  kept your origin/account.go (delete it first for a fresh copy)
+
+ready for p1. Next:  curl -i -b session=alice http://localhost:18097/account

@@ -1,0 +1,6 @@
+$ docker exec fzv-pg-explain-in-depth-p2 psql -U postgres -d shop -c "SELECT n_dead_tup, last_vacuum IS NOT NULL AS vacuumed FROM pg_stat_user_tables WHERE relname = 'orders'"
+ n_dead_tup | vacuumed 
+------------+----------
+          0 | t
+(1 row)
+

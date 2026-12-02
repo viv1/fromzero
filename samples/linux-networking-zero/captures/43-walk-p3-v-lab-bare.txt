@@ -1,0 +1,21 @@
+$ ./lab
+lab: the lab script for "Linux Networking from Zero".
+
+  ./lab                 the practicals, and what each one needs
+  ./lab setup pN        get what pN needs that isn't its topic; one line per step
+  ./lab check pN        checks your work for pN; only reads, never changes anything
+  ./lab reset pN        a clean start at pN: removes the namespaces in your lab container and rebuilds what the
+                        practicals before pN built, from their solutions; your files stay
+  ./lab update          get the newest copy of this script
+
+Every command setup and reset run, with its whole output, goes to lab.log next to this script; add -v to see them
+as they run.
+
+It runs on your computer, in ~/linux-networking-zero, and looks into your lab container with `docker exec`.
+Your container has another name? NETLAB=<name> ./lab ...
+Your book opens at another address than http://localhost:8800? LAB_BOOK=http://<address> ./lab ...
+
+  p0   check · setup
+  p1   check · reset
+  p2   check · reset
+  p3   check · setup · reset

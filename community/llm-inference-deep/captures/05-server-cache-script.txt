@@ -1,0 +1,10 @@
+import json, urllib.request
+prompt = open("prompt.txt").read().strip()
+variant = prompt[:prompt.rindex(".", 0, len(prompt) - 1) + 1] + " Then the fog rolled in and the lamp room fell silent."
+def post(p):
+    body = json.dumps({"prompt": p, "n_predict": 16, "temperature": 0, "cache_prompt": True}).encode()
+    req = urllib.request.Request("http://127.0.0.1:8831/completion", body, {"Content-Type": "application/json"})
+    return json.load(urllib.request.urlopen(req))["timings"]
+for name, p in [("1st same prompt", prompt), ("2nd same prompt", prompt), ("3rd, last sentence changed", variant)]:
+    t = post(p)
+    print(name, {k: t[k] for k in ("prompt_n", "prompt_ms", "predicted_n", "predicted_ms", "predicted_per_second")})

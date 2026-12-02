@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m2-lab bash -c 'ip -n red -br link'
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 

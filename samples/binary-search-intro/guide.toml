@@ -1,0 +1,9 @@
+# About this guide: shown on the start page and under the front page's title.
+author = "the fromzero project"
+language = "Python"
+licence = "CC-BY-4.0"
+tested = ["Python 3.13.5"]
+machine = "Debian GNU/Linux 13 (trixie), Raspberry Pi 4 Model B (4 GB, 4 cores, aarch64); no containers or VMs"
+date = "2026-11-28"
+shape = "quick intro"
+starting_point = "new to it"

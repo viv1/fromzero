@@ -1,0 +1,6 @@
+$ git tag v1
+$ find .git/refs -type f
+.git/refs/heads/main
+.git/refs/tags/v1
+$ cat .git/refs/tags/v1
+785c39812d3433a188dc61c2616b1dd81e00dce3

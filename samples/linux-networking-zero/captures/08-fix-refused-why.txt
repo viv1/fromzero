@@ -1,0 +1,3 @@
+$ docker exec fzv-linux-networking-zero-fix-lab bash -c 'ip netns exec red dig +tries=1 +time=2 nosuch.lab | grep -o "status: [A-Z]*"; ip netns exec b3 dnsmasq --no-resolv --no-hosts --local=/lab/ --address=/web.lab/10.0.2.2 --listen-address=127.0.0.1 --port=5353 --bind-interfaces --pid-file=/run/dnsmasq-b3.pid; ip netns exec b3 dig +tries=1 +time=2 -p 5353 @127.0.0.1 nosuch.lab | grep -o "status: [A-Z]*"; kill $(cat /run/dnsmasq-b3.pid)'
+status: REFUSED
+status: NXDOMAIN

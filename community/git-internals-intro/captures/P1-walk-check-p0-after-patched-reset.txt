@@ -1,0 +1,16 @@
+$ ./lab check p0
+
+checking p0
+  [32mPASS[0m git version 2.39.3 (Apple Git-146) (2.28 or newer)
+  [32mPASS[0m ~/fromzero/.fz/scratch/git-internals-intro/walk-p1/byhand is a git repository
+  [32mPASS[0m HEAD is on branch main (refs/heads/main)
+  [32mPASS[0m branch main exists
+  [32mPASS[0m main has 2 commits (2)
+  [32mPASS[0m the first commit's tree is 57e9529: greeting.txt only, containing hello
+  [32mPASS[0m main's snapshot: greeting.txt (hello) and docs/notes.md (# notes), nothing else
+  [32mPASS[0m messages: Built by hand, then Add notes
+  [32mPASS[0m main was moved with update-ref, never by git commit
+  [32mPASS[0m git fsck --full finds no problem
+  [32mPASS[0m your folder matches main (git status is clean)
+
+[32m11/11 passed[0m

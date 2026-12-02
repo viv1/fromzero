@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting lost work back</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+const COMMIT = "#d29922", REF = "#a371f7", HEADC = "#3fb950", BLOB = "#58a6ff";
+const c = (id, x, sha, msg, parent) => ({ id, kind: "obj", x, y: 56, w: 170, h: 75, label: "commit " + sha, tone: COMMIT, lines: parent ? [msg, "parent " + parent] : [msg, "(no parent)"] });
+const ref = (id, y, label, lines, tone) => ({ id, kind: "obj", x: 36, y, w: 270, h: 30 + 15 * lines.length, label, tone, lines });
+const arrow = (id, from, to, tone, dashed, bend) => ({ id, kind: "arrow", from, to, tone, dashed, bend });
+const HDR = ["What still points at it", "Kept for", ""];
+const ladder = (row) => [HDR,
+  ["a branch or tag", "as long as the ref exists", row === 0 ? "← three" : ""],
+  ["only a reflog line", "30 days (90 if still reachable)", row === 1 ? "← three" : ""],
+  ["nothing (still in the store)", "until a gc finds its file 2 weeks old", row === 2 ? "← three" : ""],
+  ["nothing: pruned", "gone", row === 3 ? "← three" : ""]];
+Stage.run({
+  title: "Getting lost work back, and when it really is gone",
+  w: 960, h: 500,
+  steps: [
+    { caption: "Three commits, and <code>main</code> points at <code>three</code>. The table below tracks what protects <code>three</code> as we lose it.",
+      add: [{ id: "rz", kind: "zone", x: 16, y: 16, w: 310, h: 300, label: ".git (refs, reflogs)" },
+            { id: "oz", kind: "zone", x: 346, y: 16, w: 598, h: 300, label: ".git/objects" },
+            c("c1", 760, "e7488a1", "one"), c("c2", 565, "785785b", "two", "e7488a1"), c("c3", 370, "3411c6e", "three", "785785b"),
+            arrow("p2", "c2", "c1", COMMIT, true), arrow("p3", "c3", "c2", COMMIT, true),
+            ref("main", 70, "refs/heads/main", ["3411c6e"], REF), arrow("am", "main", "c3", REF),
+            { id: "lad", kind: "table", x: 36, y: 330, w: 888, colW: [300, 380, 208], rowH: 30, rows: ladder(0) }] },
+    { caption: "On <code>three</code>, with edits in progress, <code>git stash</code> writes a <b>commit</b> with 2 parents (<code>three</code> and a commit of the index), and <code>refs/stash</code> points at it.",
+      cmd: "git stash",
+      add: [{ id: "st", kind: "obj", x: 370, y: 222, w: 186, h: 75, label: "commit 0fd67c5", tone: COMMIT, lines: ["WIP on main", "parents 3411c6e, 5622c56"] },
+            arrow("pst", "st", "c3", COMMIT, true),
+            ref("rs", 172, "refs/stash", ["0fd67c5"], REF), arrow("ars", "rs", "st", REF)] },
+    { caption: "<code>git stash drop</code> deletes the reflog line that <b>was</b> the stash. Nothing points at <code>0fd67c5</code> now: it's <b>dangling</b>, and <code>git fsck --unreachable</code> lists it. <code>git stash apply 0fd67c5</code> brings it back.",
+      cmd: "git stash drop",
+      remove: ["rs", "ars"],
+      update: [{ id: "st", tone: "bad", lines: ["WIP on main", "dangling: fsck finds it"] }] },
+    { caption: "A new file you <code>git add</code>ed is a blob. <code>reset --hard</code> before any commit leaves it with no tree and no name: a <b>dangling blob</b>. <code>git fsck --lost-found</code> copies it to <code>.git/lost-found/other/</code>.",
+      cmd: "git add notes.txt && git reset --hard",
+      add: [{ id: "bl", kind: "obj", x: 565, y: 222, w: 170, h: 75, label: "blob 1e60a8a", tone: "bad", lines: ["important notes", "dangling, no name"] }] },
+    { caption: "An edit you never <code>git add</code>ed made <b>no object</b>. <code>reset --hard</code> throws it away and there is nothing for any command to find.",
+      cmd: "echo wip >> a.txt && git reset --hard",
+      add: [{ id: "ed", kind: "obj", x: 760, y: 222, w: 170, h: 75, label: "unstaged edit", tone: "#8b949e", opacity: 0.45, lines: ["never an object", "gone"] }] },
+    { caption: "<code>reset --hard HEAD~2</code> moves <code>main</code> to <code>one</code>. Now only <b>reflog lines</b> (main's and HEAD's) point at <code>three</code>. <code>git reflog</code> shows it; plain <code>git fsck --unreachable</code> prints nothing, because a reflog line counts. (After <code>branch -D</code>, HEAD's reflog holds the branch's commits the same way.)",
+      cmd: "git reset --hard HEAD~2",
+      update: [{ id: "main", lines: ["e7488a1"] }, { id: "lad", rows: ladder(1) }],
+      remove: ["am"],
+      add: [arrow("am2", "main", "c1", REF, false, 0.3),
+            ref("hl", 246, "HEAD's reflog", ["HEAD@{1} 3411c6e commit: three"], HEADC), arrow("ah", "hl", "c3", HEADC, true)] },
+    { caption: "The reflog line expires (here forced with <code>reflog expire</code>, normally after 30 days). <code>three</code> is <b>unreachable</b>. A plain <code>git gc</code> keeps it only because its file is younger than 2 weeks.",
+      cmd: "git reflog expire --expire-unreachable=now --all && git gc",
+      remove: ["ah"],
+      update: [{ id: "hl", lines: ["(line expired)"] }, { id: "c3", tone: "warn" }, { id: "c2", tone: "warn" }, { id: "lad", rows: ladder(2) }],
+      focus: ["hl", "c3", "c2", "lad"] },
+    { caption: "<code>git gc --prune=now</code> skips the two-week wait and deletes every unreachable object. <code>git cat-file -t 3411c6e...</code> now says <code>could not get object info</code>: <b>really gone</b>, unless another clone has it.",
+      cmd: "git gc --prune=now",
+      remove: ["c3", "c2", "p2", "p3", "st", "pst", "bl"],
+      update: [{ id: "lad", rows: ladder(3) }],
+      focus: ["lad"] },
+    { caption: "The model: work is safe while <b>something points at it</b> (a ref, then a reflog line for 30 days), and an unreachable object survives a <code>gc</code> only while its file is younger than 2 weeks. <code>git reflog</code> finds what a reflog holds, <code>git fsck</code> what nothing holds.",
+      focus: ["lad", "main", "hl"] },
+  ],
+});
+</script></body></html>

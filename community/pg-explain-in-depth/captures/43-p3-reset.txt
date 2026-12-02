@@ -1,0 +1,69 @@
+$ echo y | ./lab reset p3
+This removes the container fzv-pg-explain-in-depth-w3 and the volume fzv-pg-explain-in-depth-w3-data (all the data in it), then creates them again and replays the solutions of p0 to p2.
+Your files in /tmp/fzv-pg-explain-in-depth/w3/pg-explain stay as they are.
+Go on? [y/N]   $ docker rm -f fzv-pg-explain-in-depth-w3
+fzv-pg-explain-in-depth-w3
+  $ docker volume rm fzv-pg-explain-in-depth-w3-data
+fzv-pg-explain-in-depth-w3-data
+  $ mkdir -p sql
+  $ docker run -d --name fzv-pg-explain-in-depth-w3 -e POSTGRES_PASSWORD=explain -e POSTGRES_DB=shop -v fzv-pg-explain-in-depth-w3-data:/var/lib/postgresql -v "/tmp/fzv-pg-explain-in-depth/w3/pg-explain/sql:/sql" postgres:19.0
+8cc5c2f03849b9745665940caff92c231322ea5b3567aee197f0687e1933ca20
+  $ until docker exec fzv-pg-explain-in-depth-w3 pg_isready -h 127.0.0.1 -U postgres -q; do sleep 1; done
+  kept your sql/shop.sql (delete it first for a fresh copy)
+  $ docker exec fzv-pg-explain-in-depth-w3 psql -U postgres -d shop -f /sql/shop.sql
+Timing is on.
+DROP TABLE
+Time: 1.134 ms
+psql:/sql/shop.sql:7: NOTICE:  table "orders" does not exist, skipping
+psql:/sql/shop.sql:8: NOTICE:  table "customers" does not exist, skipping
+DROP TABLE
+Time: 0.403 ms
+CREATE TABLE
+Time: 17.614 ms
+CREATE TABLE
+Time: 8.531 ms
+ setseed 
+---------
+ 
+(1 row)
+
+Time: 0.911 ms
+INSERT 0 200000
+Time: 2607.109 ms (00:02.607)
+INSERT 0 2000000
+Time: 60092.474 ms (01:00.092)
+VACUUM
+Time: 401.565 ms
+VACUUM
+Time: 973.393 ms
+  $ docker exec fzv-pg-explain-in-depth-w3 psql -U postgres -d shop -c "CREATE INDEX orders_customer_id_idx ON orders (customer_id);"
+CREATE INDEX
+  $ docker exec fzv-pg-explain-in-depth-w3 psql -U postgres -d shop -c "CREATE INDEX orders_status_idx ON orders (status);"
+CREATE INDEX
+  $ docker exec fzv-pg-explain-in-depth-w3 psql -U postgres -d shop -c "DROP INDEX orders_status_idx;"
+DROP INDEX
+  $ docker exec fzv-pg-explain-in-depth-w3 psql -U postgres -d shop -c "CREATE INDEX orders_status_created_at_idx ON orders (status, created_at);"
+CREATE INDEX
+  $ until docker exec fzv-pg-explain-in-depth-w3 pg_isready -h 127.0.0.1 -U postgres -q; do sleep 1; done
+  kept your sql/cities.sql (delete it first for a fresh copy)
+  $ docker exec fzv-pg-explain-in-depth-w3 psql -U postgres -d shop -f /sql/cities.sql
+Timing is on.
+ALTER TABLE
+Time: 5.263 ms
+UPDATE 200000
+Time: 4711.520 ms (00:04.712)
+VACUUM
+Time: 783.479 ms
+  $ docker exec fzv-pg-explain-in-depth-w3 psql -U postgres -d shop -c "UPDATE orders SET status = 'shipped' WHERE status = 'pending' AND created_at < '2026-12-20';"
+UPDATE 59395
+  $ docker exec fzv-pg-explain-in-depth-w3 psql -U postgres -d shop -c "VACUUM ANALYZE orders;"
+VACUUM
+  $ docker exec fzv-pg-explain-in-depth-w3 psql -U postgres -d shop -c "CREATE STATISTICS customers_country_city_stats (dependencies) ON country, city FROM customers;"
+CREATE STATISTICS
+  $ docker exec fzv-pg-explain-in-depth-w3 psql -U postgres -d shop -c "ANALYZE customers;"
+ANALYZE
+  $ curl -fsS --create-dirs -o sql/app/login.sql http://localhost:8800/pg-explain-in-depth/labs/lab-03-capstone-slow-query-hunt/app/login.sql
+  $ curl -fsS --create-dirs -o sql/app/my-orders.sql http://localhost:8800/pg-explain-in-depth/labs/lab-03-capstone-slow-query-hunt/app/my-orders.sql
+  $ curl -fsS --create-dirs -o sql/app/daily-report.sql http://localhost:8800/pg-explain-in-depth/labs/lab-03-capstone-slow-query-hunt/app/daily-report.sql
+
+reset to the start of p3 in 1 min 42 s. psql in the container:  docker exec -it fzv-pg-explain-in-depth-w3 psql -U postgres -d shop

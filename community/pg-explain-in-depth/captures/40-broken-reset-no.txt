@@ -1,0 +1,5 @@
+$ echo n | ./lab reset p1; docker ps --format {{.Names}} | grep w11
+This removes the container fzv-pg-explain-in-depth-w11 and the volume fzv-pg-explain-in-depth-w11-data (all the data in it), then creates them again and replays the solution of p0.
+Your files in /tmp/fzv-pg-explain-in-depth/w11/pg-explain stay as they are.
+Go on? [y/N] fzv-pg-explain-in-depth-w11
+[exit 0]

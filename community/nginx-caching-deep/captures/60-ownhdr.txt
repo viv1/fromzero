@@ -1,0 +1,19 @@
+$ ~/fromzero/my-guides/nginx-caching-deep/tools/measure/scripts/l5-ownhdr.sh oh1
+--- request 1
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:48:07 GMT
+Content-Type: application/json
+Content-Length: 99
+Connection: keep-alive
+X-Mine: 1
+
+--- request 2
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:48:07 GMT
+Content-Type: application/json
+Content-Length: 99
+Connection: keep-alive
+X-Mine: 1
+

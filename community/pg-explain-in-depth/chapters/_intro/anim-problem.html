@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The problem</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+// the orders table: 16,667 pages, drawn as 24 squares; customer 4242's 7 rows sit on 7 of them
+const N = 24, X = (i) => 150 + i * 23, W = 19, HITS = [7, 9, 10, 11, 15, 19, 22];
+const row = (p, y, n, tone) => Array.from({ length: n }, (_, i) => ({ id: p + i, kind: "container", x: X(i), y, w: W, h: 30, label: "", tone }));
+const PAGE = "#1f6feb", READ = "#d29922", HIT = "#3fb950", IDX = "#a371f7";
+const card = (id, y, label, line, tone) => ({ id, kind: "obj", x: 730, y, w: 210, h: 56, label, tone, lines: [line] });
+
+Stage.run({
+  title: "\"My orders\" for customer 4242: 7 rows out of 2,000,000",
+  w: 960, h: 300, interval: 3000,
+  steps: [
+    { caption: "Your shop's <b>My orders</b> page asks Postgres for one customer's orders. The <code>orders</code> table holds 2,000,000 rows on 16,667 pages.",
+      add: [{ id: "t1", kind: "text", x: 20, y: 82, label: "orders", cls: "head" },
+            { id: "t1s", kind: "text", x: 150, y: 52, label: "16,667 pages, 130 MB", cls: "dim small" },
+            ...row("p", 62, N, PAGE)] },
+    { caption: "The query takes <b>148 ms</b> on a Raspberry Pi 4, because Postgres goes through <b>every page</b> to find 7 rows.",
+      update: Array.from({ length: N }, (_, i) => ({ id: "p" + i, tone: HITS.includes(i) ? HIT : READ })),
+      add: [card("c1", 50, "without an index", "148 ms, 16,667 pages", "bad")] },
+    { caption: "<b>EXPLAIN</b> shows why: <code>Parallel Seq Scan on orders</code>, and <code>Rows Removed by Filter</code> says how much work was thrown away.",
+      add: [{ id: "plan", kind: "text", x: 150, y: 130, label: "Parallel Seq Scan on orders · Filter: (customer_id = 4242) · Rows Removed by Filter", cls: "mono small" }] },
+    { caption: "One <b>index</b> on <code>customer_id</code>: a small sorted lookup that says which pages hold customer 4242.",
+      add: [{ id: "t2", kind: "text", x: 20, y: 222, label: "index", cls: "head" },
+            { id: "t2s", kind: "text", x: 150, y: 192, label: "18 MB, sorted by customer_id", cls: "dim small" },
+            ...row("i", 202, 8, IDX)] },
+    { caption: "Same query: <b>0.414 ms</b>. It touches 13 pages (6 of the index, 7 of the table) instead of 16,667. One index square stands for those 6 index pages.",
+      update: [{ id: "i0", tone: HIT }, ...Array.from({ length: N }, (_, i) => ({ id: "p" + i, tone: HITS.includes(i) ? HIT : "#30363d", opacity: HITS.includes(i) ? 1 : 0.35 }))],
+      add: [card("c2", 190, "with the index", "0.414 ms, 13 pages", HIT)] },
+  ],
+});
+</script></body></html>

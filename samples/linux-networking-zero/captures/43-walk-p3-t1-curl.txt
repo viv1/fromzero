@@ -1,0 +1,2 @@
+$ ./on ip netns exec red curl -sS http://web.lab:8080/
+hello

@@ -1,0 +1,3 @@
+$ git reflog main
+22b548d main@{0}: 
+1d8b58e main@{1}: 

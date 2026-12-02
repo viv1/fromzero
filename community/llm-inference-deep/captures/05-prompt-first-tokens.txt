@@ -1,0 +1,8 @@
+$ llama/llama-tokenize -m models/qwen2.5-0.5b-instruct-fp16.gguf -p "The lighthouse at Gull Point" --log-disable
+   785 -> 'The'
+   326 -> ' l'
+ 57909 -> 'ighthouse'
+   518 -> ' at'
+   479 -> ' G'
+   617 -> 'ull'
+  5126 -> ' Point'

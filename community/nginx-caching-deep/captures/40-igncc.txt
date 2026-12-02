@@ -1,0 +1,25 @@
+$ bash tools/measure/scripts/l3-igncc.sh
+$ curl -si -b session=alice 'http://localhost:18093/igncc/account?case=igncc&ms=10&h=Cache-Control:private'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:49 GMT
+Content-Type: application/json
+Content-Length: 96
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: MISS
+
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 85, "made_at": "10:39:49"}
+
+$ curl -si -b session=bob 'http://localhost:18093/igncc/account?case=igncc&ms=10&h=Cache-Control:private'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:49 GMT
+Content-Type: application/json
+Content-Length: 96
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: HIT
+
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 85, "made_at": "10:39:49"}
+

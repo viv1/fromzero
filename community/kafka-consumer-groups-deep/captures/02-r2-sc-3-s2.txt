@@ -1,0 +1,17 @@
+$ NAME=s2 ./run Slow.java r2-sc-3 s2 auto.offset.reset=earliest partition.assignment.strategy=org.apache.kafka.clients.consumer.CooperativeStickyAssignor
+03:55:38.101 s2 read 0 from []
+03:55:39.007 s2 read 0 from []
+03:55:40.015 s2 read 0 from []
+03:55:41.022 s2 read 0 from []
+03:55:42.027 s2 read 0 from []
+03:55:43.034 s2 read 0 from []
+03:55:43.779 s2 assigned [0, 2, 4]  now [0, 2, 4]
+03:55:48.968 s2 read 500 from [0]
+03:55:54.064 s2 read 500 from [0]
+03:55:59.130 s2 read 500 from [0]
+03:56:04.193 s2 read 500 from [0]
+03:56:09.255 s2 read 500 from [0]
+03:56:14.317 s2 read 500 from [0]
+03:56:19.381 s2 read 500 from [0]
+03:56:19.381 s2 leaving the group
+03:56:19.390 s2 revoked  [0, 2, 4]  now []

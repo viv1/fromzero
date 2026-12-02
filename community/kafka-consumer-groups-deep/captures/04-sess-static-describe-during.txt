@@ -1,0 +1,7 @@
+$ date +%T.%3N; ./kafka kafka-consumer-groups --describe --group se-static --members
+07:21:31.708
+
+GROUP           CONSUMER-ID                             GROUP-INSTANCE-ID HOST            CLIENT-ID       #PARTITIONS     
+se-static       w1-5e5c641f-db93-4234-ad0e-6b7a29e60ee7 w1                /172.19.0.6     w1              2               
+se-static       w2-9d1fc369-7053-4c04-9263-c462327bc094 w2                /172.19.0.8     w2              2               
+se-static       w3-7133b7b1-042f-42df-bf7f-887d6d2ae91c w3                /172.19.0.9     w3              2               

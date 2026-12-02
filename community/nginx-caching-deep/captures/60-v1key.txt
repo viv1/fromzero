@@ -1,0 +1,8 @@
+$ ~/fromzero/my-guides/nginx-caching-deep/tools/measure/scripts/l5-v1key.sh v1 ~/fromzero/.fz/scratch/nginx-caching-deep/measure-5/conf/api.conf
+before: X-Cache-Status: MISS / X-Cache-Status: HIT
+proxy_cache_key "v2|$host$request_uri"
+2026/11/30 10:47:21 [notice] 32#32: signal process started
+after reload: X-Cache-Status: MISS / X-Cache-Status: HIT
+files with a key for this case:
+KEY: v2|localhost/v1key/p?case=v1&ms=1
+KEY: v1|localhost/v1key/p?case=v1&ms=1

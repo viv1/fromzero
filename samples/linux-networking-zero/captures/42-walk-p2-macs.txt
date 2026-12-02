@@ -1,0 +1,5 @@
+$ ./on ip -n red -br link; ip -n blue -br link
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+veth-red@if45    UP             32:02:68:b6:54:bb <BROADCAST,MULTICAST,UP,LOWER_UP> 
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+veth-blue@if47   UP             6a:17:1f:e6:6c:0f <BROADCAST,MULTICAST,UP,LOWER_UP> 

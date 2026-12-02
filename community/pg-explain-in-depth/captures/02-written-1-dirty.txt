@@ -1,0 +1,3 @@
+$ docker exec fzv-pg-explain-in-depth-p1 psql -U postgres -d shop -c "CREATE TABLE orders_copy AS SELECT * FROM orders" -c "UPDATE orders_copy SET total_cents = total_cents + 1"
+SELECT 2000000
+UPDATE 2000000

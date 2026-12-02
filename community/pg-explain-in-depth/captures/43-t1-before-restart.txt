@@ -1,0 +1,8 @@
+$ docker exec -i fzv-pg-explain-in-depth-w3 psql -U postgres -d shop <<'SQL'
+CREATE EXTENSION pg_stat_statements;
+SELECT count(*) FROM pg_stat_statements;
+ALTER SYSTEM SET shared_preload_libraries = 'pg_stat_statements';
+SQL
+CREATE EXTENSION
+ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+ALTER SYSTEM

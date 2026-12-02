@@ -1,0 +1,4 @@
+$ ./lab reset p2 --yes
+found the container fzv-nginx-caching-deep-final2-ngx without the label fromzero.course=nginx-caching-deep, so reset won't touch anything. Nothing was changed.
+If it's this course's, made without the label: remove it yourself, then run ./lab reset p2 again.
+If it's something of yours: rename it.

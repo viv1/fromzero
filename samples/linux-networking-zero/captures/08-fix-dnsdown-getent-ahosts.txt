@@ -1,0 +1,14 @@
+$ docker exec fzv-linux-networking-zero-fix-lab bash -c '(ip netns exec green timeout 9 tcpdump -lnni veth-green "udp port 53 or icmp" 2>/dev/null &); sleep 1; bash -c "time ip netns exec red getent ahosts web.lab"; echo exit $?; sleep 1'
+
+real	0m0.003s
+user	0m0.000s
+sys	0m0.003s
+exit 2
+10:51:33.934607 IP 10.0.1.2.49593 > 10.0.1.3.53: 56885+ A? web.lab. (25)
+10:51:33.934632 IP 10.0.1.3 > 10.0.1.2: ICMP 10.0.1.3 udp port 53 unreachable, length 61
+10:51:33.934643 IP 10.0.1.2.49593 > 10.0.1.3.53: 58423+ AAAA? web.lab. (25)
+10:51:33.934646 IP 10.0.1.3 > 10.0.1.2: ICMP 10.0.1.3 udp port 53 unreachable, length 61
+10:51:33.934659 IP 10.0.1.2.54954 > 10.0.1.3.53: 56885+ A? web.lab. (25)
+10:51:33.934662 IP 10.0.1.3 > 10.0.1.2: ICMP 10.0.1.3 udp port 53 unreachable, length 61
+10:51:33.934666 IP 10.0.1.2.54954 > 10.0.1.3.53: 58423+ AAAA? web.lab. (25)
+10:51:33.934669 IP 10.0.1.3 > 10.0.1.2: ICMP 10.0.1.3 udp port 53 unreachable, length 61

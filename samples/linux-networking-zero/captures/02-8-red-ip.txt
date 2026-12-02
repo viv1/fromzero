@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m2-lab bash -c 'ip netns exec red ip -br link'
+setting the network namespace "red" failed: Invalid argument

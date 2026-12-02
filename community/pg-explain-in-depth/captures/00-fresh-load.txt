@@ -1,0 +1,26 @@
+$ docker exec fzv-pg-explain-in-depth-p0 psql -U postgres -d shop -f /sql/shop.sql
+Timing is on.
+psql:/sql/shop.sql:7: NOTICE:  table "orders" does not exist, skipping
+DROP TABLE
+Time: 2.224 ms
+psql:/sql/shop.sql:8: NOTICE:  table "customers" does not exist, skipping
+DROP TABLE
+Time: 0.651 ms
+CREATE TABLE
+Time: 13.428 ms
+CREATE TABLE
+Time: 8.649 ms
+ setseed 
+---------
+ 
+(1 row)
+
+Time: 0.997 ms
+INSERT 0 200000
+Time: 2558.076 ms (00:02.558)
+INSERT 0 2000000
+Time: 60878.420 ms (01:00.878)
+VACUUM
+Time: 394.825 ms
+VACUUM
+Time: 908.305 ms

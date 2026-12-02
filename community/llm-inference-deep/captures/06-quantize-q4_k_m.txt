@@ -1,0 +1,5 @@
+$ llama/llama-quantize models/qwen2.5-0.5b-instruct-fp16.gguf models/qwen2.5-0.5b-instruct-q4_k_m.gguf Q4_K_M 2>&1 | grep -E 'model size|quant size|total time|fallback'
+llama_model_quantize_impl: model size  =  1202.09 MiB (16.0018 BPW)
+llama_model_quantize_impl: quant size  =   462.96 MiB ( 6.1628 BPW)
+llama_model_quantize_impl: WARNING: 145 of 291 tensor(s) required fallback quantization
+llama_quantize:    total time =   709.48 ms

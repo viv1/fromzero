@@ -1,0 +1,10 @@
+$ ~/fromzero/my-guides/nginx-caching-deep/tools/measure/scripts/l5-encoding.sh noenc en2
+first, Accept-Encoding: gzip -> HTTP/1.1 200 OK X-Cache-Status: MISS 
+first, Accept-Encoding: gzip, deflate, br -> HTTP/1.1 200 OK X-Cache-Status: MISS 
+first, Accept-Encoding: gzip, deflate -> HTTP/1.1 200 OK X-Cache-Status: MISS 
+first, Accept-Encoding: none -> HTTP/1.1 200 OK X-Cache-Status: MISS 
+again, Accept-Encoding: gzip -> HTTP/1.1 200 OK X-Cache-Status: HIT 
+again, Accept-Encoding: gzip, deflate, br -> HTTP/1.1 200 OK X-Cache-Status: HIT 
+again, Accept-Encoding: gzip, deflate -> HTTP/1.1 200 OK X-Cache-Status: HIT 
+again, Accept-Encoding: none -> HTTP/1.1 200 OK X-Cache-Status: HIT 
+files for this URL: 4

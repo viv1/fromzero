@@ -1,0 +1,7 @@
+$ docker exec fzv-linux-networking-zero-fix-lab bash -c 'uname -r; grep -E "^(nf_tables|nf_nat|nf_conntrack|nf_reject_ipv4|nft_reject_ipv4|nft_compat) " /proc/modules | cut -d" " -f1,3'
+6.8.0-1049-oracle
+nf_nat 3
+nf_reject_ipv4 1
+nf_conntrack 6
+nft_compat 204
+nf_tables 825

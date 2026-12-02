@@ -1,0 +1,41 @@
+$ time ./lab setup p0
+  $ mkdir -p sql
+  $ docker volume create --label fromzero.course=pg-explain-in-depth fzv-pg-explain-in-depth-w9-data
+fzv-pg-explain-in-depth-w9-data
+  $ docker run -d --name fzv-pg-explain-in-depth-w9 --label fromzero.course=pg-explain-in-depth -e POSTGRES_PASSWORD=explain -e POSTGRES_DB=shop -v fzv-pg-explain-in-depth-w9-data:/var/lib/postgresql -v "/tmp/fzv-pg-explain-in-depth/w9/pg-explain/sql:/sql" postgres:19.0
+690b8d188b5a27ffa1ad662dc41da39e5841c62d143dfb6672c6e45d98801cba
+  $ until docker exec fzv-pg-explain-in-depth-w9 pg_isready -h 127.0.0.1 -U postgres -q; do sleep 1; done
+  $ curl -fsS --create-dirs -o sql/shop.sql http://localhost:8800/pg-explain-in-depth/labs/lab-00-your-postgres/shop.sql
+  $ docker exec fzv-pg-explain-in-depth-w9 psql -U postgres -d shop -f /sql/shop.sql
+Timing is on.
+DROP TABLE
+Time: 1.155 ms
+DROP TABLE
+Time: 0.762 ms
+psql:/sql/shop.sql:7: NOTICE:  table "orders" does not exist, skipping
+psql:/sql/shop.sql:8: NOTICE:  table "customers" does not exist, skipping
+CREATE TABLE
+Time: 32.677 ms
+CREATE TABLE
+Time: 21.318 ms
+ setseed 
+---------
+ 
+(1 row)
+
+Time: 1.431 ms
+INSERT 0 200000
+Time: 3039.650 ms (00:03.040)
+INSERT 0 2000000
+Time: 58604.001 ms (00:58.604)
+VACUUM
+Time: 398.723 ms
+VACUUM
+Time: 901.388 ms
+
+ready for p0. psql in the container:  docker exec -it fzv-pg-explain-in-depth-w9 psql -U postgres -d shop
+
+real	1m10.096s
+user	0m0.545s
+sys	0m0.417s
+[exit 0]

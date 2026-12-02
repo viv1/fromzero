@@ -1,0 +1,66 @@
+$ NAME=lag-3-c3 timeout -s TERM 400 ./run Committer.java lag-3 c3 after /work/lag-3-c3.out work.ms=10 </dev/null
+04:12:14.086 c3 processed 0
+04:12:15.091 c3 processed 0
+04:12:16.097 c3 processed 0
+04:12:17.001 c3 processed 0
+04:12:17.343 c3 assigned [4, 5]  committed {4=21413, 5=21583}
+04:12:17.450 c3 polled 500
+04:12:22.588 c3 committed {4=21913, 5=21583} in 14 ms
+04:12:22.588 c3 processed 500
+04:12:22.608 c3 polled 500
+04:12:27.723 c3 committed {4=22413, 5=21583} in 4 ms
+04:12:27.723 c3 processed 500
+04:12:27.731 c3 polled 500
+04:12:32.856 c3 committed {4=22913, 5=21583} in 9 ms
+04:12:32.857 c3 processed 500
+04:12:32.886 c3 polled 500
+04:12:38.009 c3 committed {4=23124, 5=21872} in 2 ms
+04:12:38.010 c3 processed 500
+04:12:38.011 c3 polled 500
+04:12:43.111 c3 committed {4=23124, 5=22372} in 3 ms
+04:12:43.112 c3 processed 500
+04:12:43.113 c3 polled 500
+04:12:48.225 c3 committed {4=23124, 5=22872} in 3 ms
+04:12:48.226 c3 processed 500
+04:12:48.228 c3 polled 500
+04:12:53.315 c3 committed {4=23372, 5=23124} in 3 ms
+04:12:53.315 c3 processed 500
+04:12:53.317 c3 polled 500
+04:12:58.419 c3 committed {4=23640, 5=23356} in 3 ms
+04:12:58.419 c3 processed 500
+04:12:58.421 c3 polled 500
+04:13:03.532 c3 committed {4=23640, 5=23856} in 4 ms
+04:13:03.532 c3 processed 500
+04:13:03.538 c3 polled 500
+04:13:08.651 c3 committed {4=23844, 5=24152} in 5 ms
+04:13:08.651 c3 processed 500
+04:13:08.654 c3 polled 500
+04:13:13.750 c3 committed {4=24321, 5=24175} in 3 ms
+04:13:13.750 c3 processed 500
+04:13:13.752 c3 polled 500
+04:13:18.850 c3 committed {4=24334, 5=24662} in 4 ms
+04:13:18.850 c3 processed 500
+04:13:18.851 c3 polled 500
+04:13:23.941 c3 committed {4=24833, 5=24663} in 4 ms
+04:13:23.941 c3 processed 500
+04:13:23.943 c3 polled 500
+04:13:29.051 c3 committed {4=24994, 5=25002} in 5 ms
+04:13:29.051 c3 processed 500
+04:13:29.053 c3 polled 230
+04:13:31.406 c3 committed {4=25113, 5=25113} in 3 ms
+04:13:31.406 c3 processed 230
+04:13:32.013 c3 processed 0
+04:13:33.020 c3 processed 0
+04:13:34.027 c3 processed 0
+04:13:35.033 c3 processed 0
+04:13:36.036 c3 processed 0
+04:13:37.049 c3 processed 0
+04:13:38.061 c3 processed 0
+04:13:39.066 c3 processed 0
+04:13:40.074 c3 processed 0
+04:13:41.079 c3 processed 0
+04:13:42.088 c3 processed 0
+04:13:43.094 c3 processed 0
+04:13:44.000 c3 processed 0
+04:13:44.884 c3 leaving the group
+04:13:44.903 c3 revoked  [4, 5]

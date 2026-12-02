@@ -1,0 +1,3 @@
+$ docker start fzv-nginx-caching-deep-walk1-origin && until curl -sf http://localhost:18097/health; do sleep 1; done
+fzv-nginx-caching-deep-walk1-origin
+ok

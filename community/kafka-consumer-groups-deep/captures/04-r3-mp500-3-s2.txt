@@ -1,0 +1,30 @@
+$ NAME=r3-mp500-3-s2 ./run Committer.java r3-mp500-3 s2 after /work/r3-mp500-3-s2.out work.ms=10 auto.offset.reset=earliest max.poll.records=500
+05:34:51.099 s2 processed 0
+05:34:52.003 s2 processed 0
+05:34:53.007 s2 processed 0
+05:34:53.569 s2 assigned [0, 1, 2, 3, 4, 5]  committed {0=none, 1=none, 2=none, 3=none, 4=none, 5=none}
+05:34:53.654 s2 polled 500
+05:34:58.794 s2 committed {0=0, 1=0, 2=500, 3=0, 4=0, 5=0} in 6 ms
+05:34:58.795 s2 processed 500
+05:34:58.796 s2 revoked  [0, 1, 2, 3, 4, 5]
+05:34:58.810 s2 assigned [0, 1, 2]  committed {0=0, 1=0, 2=500}
+05:34:58.837 s2 polled 500
+05:35:03.925 s2 committed {0=0, 1=500, 2=500} in 3 ms
+05:35:03.925 s2 processed 500
+05:35:03.927 s2 polled 500
+05:35:09.012 s2 committed {0=0, 1=1000, 2=500} in 3 ms
+05:35:09.012 s2 processed 500
+05:35:09.013 s2 polled 500
+05:35:14.139 s2 committed {0=0, 1=1500, 2=500} in 3 ms
+05:35:14.139 s2 processed 500
+05:35:14.140 s2 revoked  [0, 1, 2]
+05:35:14.150 s2 assigned [0, 1]  committed {0=0, 1=1500}
+05:35:14.165 s2 polled 500
+05:35:19.252 s2 committed {0=500, 1=1500} in 3 ms
+05:35:19.252 s2 processed 500
+05:35:19.253 s2 polled 500
+05:35:24.336 s2 committed {0=1000, 1=1500} in 3 ms
+05:35:24.336 s2 processed 500
+05:35:24.337 s2 polled 500
+05:35:29.415 s2 leaving the group
+05:35:29.419 s2 revoked  [0, 1]

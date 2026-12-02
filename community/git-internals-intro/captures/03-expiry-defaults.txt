@@ -1,0 +1,16 @@
+$ git config --get gc.reflogExpire; echo "exit $?"
+exit 1
+$ git config --get gc.reflogExpireUnreachable; echo "exit $?"
+exit 1
+$ git config --get gc.pruneExpire; echo "exit $?"
+exit 1
+$ git config --get gc.auto; echo "exit $?"
+0
+exit 0
+$ git config --get gc.autoPackLimit; echo "exit $?"
+exit 1
+$ git config --get gc.cruftPacks; echo "exit $?"
+exit 1
+# note: gc.auto is set to 0 in this scratch repo by instruction; checking in global scope:
+$ git config --global --get gc.auto; echo "exit $?"
+exit 1

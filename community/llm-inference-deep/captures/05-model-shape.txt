@@ -1,0 +1,21 @@
+$ llama/llama-completion -m models/qwen2.5-0.5b-instruct-fp16.gguf -p Hi -n 1 -no-cnv -v 2>&1 | grep -E 'print_info: (n_layer|n_head|n_head_kv|n_embd_head_k|n_embd_head_v|n_embd_k_gqa|n_embd_v_gqa|n_ctx_train|n_embd )'
+0.00.082.176 I print_info: n_ctx_train           = 8192
+0.00.082.177 I print_info: n_embd                = 896
+0.00.082.177 I print_info: n_layer               = 24
+0.00.082.178 I print_info: n_layer_all           = 24
+0.00.082.184 I print_info: n_head                = 14
+0.00.082.185 I print_info: n_head_kv             = 2
+0.00.082.186 I print_info: n_embd_head_k         = 64
+0.00.082.186 I print_info: n_embd_head_v         = 64
+0.00.082.187 I print_info: n_embd_k_gqa          = 128
+0.00.082.188 I print_info: n_embd_v_gqa          = 128
+0.00.146.866 I print_info: n_ctx_train           = 8192
+0.00.146.867 I print_info: n_embd                = 896
+0.00.146.867 I print_info: n_layer               = 24
+0.00.146.867 I print_info: n_layer_all           = 24
+0.00.146.870 I print_info: n_head                = 14
+0.00.146.871 I print_info: n_head_kv             = 2
+0.00.146.872 I print_info: n_embd_head_k         = 64
+0.00.146.872 I print_info: n_embd_head_v         = 64
+0.00.146.873 I print_info: n_embd_k_gqa          = 128
+0.00.146.874 I print_info: n_embd_v_gqa          = 128

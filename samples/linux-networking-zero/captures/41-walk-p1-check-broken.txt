@@ -1,0 +1,37 @@
+$ ./lab check p1
+
+checking p1
+  PASS docker is installed
+  PASS Docker is running
+  PASS a container named fzv-linux-networking-zero-walk1-netlab exists
+  PASS fzv-linux-networking-zero-walk1-netlab is running
+  PASS namespace red exists
+  PASS lo is up in red
+  PASS namespace router exists
+  PASS lo is up in router
+  PASS namespace blue exists
+  PASS lo is up in blue
+  PASS veth-red is in red
+  PASS veth-red has 10.0.1.2/24
+  PASS veth-red is up, with its other end up too (LOWER_UP)
+  PASS r-red is in router
+  PASS r-red has 10.0.1.1/24
+  PASS r-red is up, with its other end up too (LOWER_UP)
+  PASS r-blue is in router
+  PASS r-blue has 10.0.2.1/24
+  PASS r-blue is up, with its other end up too (LOWER_UP)
+  PASS veth-blue is in blue
+  PASS veth-blue has 10.0.2.2/24
+  PASS veth-blue is up, with its other end up too (LOWER_UP)
+  PASS red's default route goes via 10.0.1.1
+  FAIL blue's default route goes via 10.0.2.1 (the way back)
+       ip -n blue route add default via 10.0.2.1
+  PASS router has no default route (it needs none: both networks are on its own links)
+  PASS router forwards packets (net.ipv4.ip_forward = 1)
+  FAIL red can ping blue (10.0.2.2) through router
+       2 packets transmitted, 0 received, 100% packet loss, time 1046ms
+  PASS a ping with -t1 gets 'Time to live exceeded' from 10.0.1.1
+  PASS p1.sh is in your workspace
+  PASS p1.sh starts clean (set -e, deletes red, blue and router), adds both default routes and turns forwarding on
+
+28/30 passed

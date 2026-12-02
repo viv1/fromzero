@@ -1,0 +1,4 @@
+$ ./kafka kafka-consumer-groups --describe --group billing --state
+
+GROUP           COORDINATOR (ID)          ASSIGNMENT-STRATEGY  STATE                #MEMBERS
+billing         kcg-2:9092  (2)           range                Stable               2

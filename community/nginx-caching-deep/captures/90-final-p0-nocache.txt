@@ -1,0 +1,10 @@
+$ curl http://localhost:18590/products/1
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100    60  100    60    0     0    116      0 --:--:-- --:--:-- --:--:--   116
+{"path": "/products/1", "answer": 3, "made_at": "12:10:10"}
+$ curl http://localhost:18590/products/1
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100    60  100    60    0     0    118      0 --:--:-- --:--:-- --:--:--   118
+{"path": "/products/1", "answer": 4, "made_at": "12:10:11"}

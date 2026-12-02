@@ -1,0 +1,12 @@
+$ python3 step.py 'Once upon a time, there was a' '{"temperature":1.0,"top_k":0,"top_p":0.9,"min_p":0.0,"post_sampling_probs":true}'
+' young'       0.083
+' man'         0.063
+' little'      0.044
+' group'       0.038
+' farmer'      0.028
+' very'        0.028
+' king'        0.027
+' boy'         0.026
+' small'       0.024
+' big'         0.020
+sum of listed: 0.382  (10 candidates)

@@ -1,0 +1,2 @@
+$ docker exec fzv-pg-explain-in-depth-l4b psql -U postgres -d shop -c "UPDATE orders SET status = 'shipped' WHERE status = 'pending' AND created_at < '2026-12-01'"
+UPDATE 58406

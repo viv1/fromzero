@@ -1,0 +1,10 @@
+$ bash tools/measure/scripts/l4-stampede-new.sh 2
+# random wait 2 s
+$ rate http://127.0.0.1:18094/plain/x?case=newplain161010r2 50 0
+50 requests in 0.6 s: median 541.1 ms, slowest 578.2 ms, codes map[200:50], cache map[MISS:50]
+$ docker logs fzv-nginx-caching-deep-m4-origin 2>&1 | grep -cE 'case=newplain161010r2[ &]'
+50
+$ rate http://127.0.0.1:18094/lock/x?case=newlock161010r2 50 0
+50 requests in 1.0 s: median 517.7 ms, slowest 1011.1 ms, codes map[200:50], cache map[HIT:49 MISS:1]
+$ docker logs fzv-nginx-caching-deep-m4-origin 2>&1 | grep -cE 'case=newlock161010r2[ &]'
+1

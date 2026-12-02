@@ -1,0 +1,20 @@
+$ NAME=k-before-3-b timeout -s INT 25 ./run Committer.java k-before-3 m1 before k-before-3.txt work.ms=10 session.timeout.ms=10000
+04:15:00.052 m1 processed 0
+04:15:01.071 m1 processed 0
+04:15:02.078 m1 processed 0
+04:15:03.085 m1 processed 0
+04:15:03.227 m1 assigned [0, 1, 2, 3, 4, 5]  committed {0=34215, 1=34215, 2=34215, 3=34215, 4=34214, 5=34213}
+04:15:03.301 m1 polled 500
+04:15:03.309 m1 committed {0=34215, 1=34215, 2=34533, 3=34215, 4=34214, 5=34395} in 7 ms
+04:15:08.421 m1 processed 500
+04:15:08.433 m1 polled 500
+04:15:08.437 m1 committed {0=34215, 1=34534, 2=34533, 3=34215, 4=34258, 5=34532} in 4 ms
+04:15:13.524 m1 processed 500
+04:15:13.529 m1 polled 500
+04:15:13.533 m1 committed {0=34267, 1=34534, 2=34620, 3=34215, 4=34533, 5=34618} in 4 ms
+04:15:18.624 m1 processed 500
+04:15:18.627 m1 polled 500
+04:15:18.631 m1 committed {0=34620, 1=34534, 2=34620, 3=34362, 4=34533, 5=34618} in 4 ms
+04:15:23.753 m1 processed 500
+04:15:23.754 m1 leaving the group
+04:15:23.758 m1 revoked  [0, 1, 2, 3, 4, 5]

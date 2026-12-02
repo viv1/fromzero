@@ -1,0 +1,9 @@
+$ docker exec fzv-pg-explain-in-depth-p1 psql -U postgres -d shop -c "SELECT status, count(*) FROM orders GROUP BY status ORDER BY count(*) DESC"
+  status   |  count  
+-----------+---------
+ delivered | 1800352
+ shipped   |  120127
+ pending   |   59606
+ cancelled |   19915
+(4 rows)
+

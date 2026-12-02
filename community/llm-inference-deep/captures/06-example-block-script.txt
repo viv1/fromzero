@@ -1,0 +1,10 @@
+$ cat q8block.py
+# Q8_0 on one made-up block of 8 weights (a real block has 32): d = max|w| / 127, q = round(w / d), back = q * d
+w = [0.12, -0.40, 0.03, 0.27, -0.08, 0.35, -0.19, 0.01]
+d = max(abs(x) for x in w) / 127
+q = [round(x / d) for x in w]
+print("weights:", w)
+print("scale d = %.5f" % d)
+print("stored q:", q)
+print("read back:", [round(a * d, 4) for a in q])
+print("largest error: %.4f" % max(abs(a * d - x) for a, x in zip(q, w)))

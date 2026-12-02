@@ -1,0 +1,3 @@
+$ docker exec fzv-linux-networking-zero-m4-lab bash -c 'ip route'
+default via 172.17.0.1 dev eth0 
+172.17.0.0/16 dev eth0 proto kernel scope link src 172.17.0.4 

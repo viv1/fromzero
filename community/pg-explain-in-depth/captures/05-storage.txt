@@ -1,0 +1,8 @@
+$ docker info --format "{{.DockerRootDir}}"; df /var/lib/docker; lsblk -d -o NAME,TRAN,ROTA,SIZE,MODEL
+/var/lib/docker
+Filesystem     1K-blocks     Used Available Use% Mounted on
+/dev/sda2      230304208 32594172 188318360  15% /
+NAME  TRAN ROTA   SIZE MODEL
+loop0         0     2G 
+sda   usb     0 223.6G CT240BX500SSD1
+zram0         0     2G 

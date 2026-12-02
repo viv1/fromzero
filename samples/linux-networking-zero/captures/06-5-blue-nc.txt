@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m6-lab bash -c 'ip netns exec blue nc -zv -w2 127.0.0.1 8080'
+Connection to 127.0.0.1 8080 port [tcp/http-alt] succeeded!

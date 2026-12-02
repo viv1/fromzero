@@ -1,0 +1,2 @@
+$ git cat-file -p 57e9529754dc514a3ec10db2ff882018fbe1fcbf
+100644 blob ce013625030ba8dba906f756967f9e9ca394464a	greeting.txt

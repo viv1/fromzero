@@ -1,0 +1,5 @@
+$ ./lab setup p3
+  ✓ the app's 3 query files in sql/app/ (kept your login.sql, my-orders.sql, daily-report.sql)
+
+ready for p3. psql in the container:  docker exec -it fzv-pg-explain-in-depth-q3 psql -U postgres -d shop
+(every command is in lab.log; ./lab setup p3 -v shows them as they run)

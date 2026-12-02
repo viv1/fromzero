@@ -1,0 +1,9 @@
+$ ./lab setup p0
+  $ mkdir -p sql
+  kept your container fzv-pg-explain-in-depth-w0
+  $ until docker exec fzv-pg-explain-in-depth-w0 pg_isready -h 127.0.0.1 -U postgres -q; do sleep 1; done
+  kept your sql/shop.sql (delete it first for a fresh copy)
+  kept your shop data (shop.sql drops and reloads both tables: ./lab reset p0 starts over)
+
+ready for p0. psql in the container:  docker exec -it fzv-pg-explain-in-depth-w0 psql -U postgres -d shop
+[exit 0]

@@ -1,0 +1,57 @@
+$ bash tools/measure/scripts/l3-head.sh
+# HEAD first, then GET, on a fresh private response
+$ curl -si -I -b session=alice 'http://localhost:18093/plain/account?case=head&ms=10&h=Cache-Control:private'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:52 GMT
+Content-Type: application/json
+Content-Length: 97
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: MISS
+
+
+$ curl -si -b session=alice 'http://localhost:18093/plain/account?case=head&ms=10&h=Cache-Control:private'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:52 GMT
+Content-Type: application/json
+Content-Length: 97
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: MISS
+
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 102, "made_at": "10:39:52"}
+
+# HEAD first, then GET, on a plain response
+$ curl -si -I 'http://localhost:18093/plain/account?case=head2&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:52 GMT
+Content-Type: application/json
+Content-Length: 98
+Connection: keep-alive
+X-Cache-Status: MISS
+
+
+$ curl -si 'http://localhost:18093/plain/account?case=head2&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:52 GMT
+Content-Type: application/json
+Content-Length: 98
+Connection: keep-alive
+X-Cache-Status: HIT
+
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 103, "made_at": "10:39:52"}
+
+$ curl -si -I 'http://localhost:18093/plain/account?case=head2&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:52 GMT
+Content-Type: application/json
+Content-Length: 98
+Connection: keep-alive
+X-Cache-Status: HIT
+
+

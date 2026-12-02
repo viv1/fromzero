@@ -1,0 +1,10 @@
+$ date +%T.%3N; ./kafka kafka-consumer-groups --describe --group lag
+07:31:32.593
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                             HOST            CLIENT-ID
+lag             orders          0          13188           14404           1216            c1-0d7d3f72-11b4-4641-8822-a91ca8b5b74c /172.19.0.5     c1
+lag             orders          1          13529           14404           875             c1-0d7d3f72-11b4-4641-8822-a91ca8b5b74c /172.19.0.5     c1
+lag             orders          2          13357           14402           1045            c1-0d7d3f72-11b4-4641-8822-a91ca8b5b74c /172.19.0.5     c1
+lag             orders          3          13186           14401           1215            c1-0d7d3f72-11b4-4641-8822-a91ca8b5b74c /172.19.0.5     c1
+lag             orders          4          13355           14400           1045            c1-0d7d3f72-11b4-4641-8822-a91ca8b5b74c /172.19.0.5     c1
+lag             orders          5          13443           14400           957             c1-0d7d3f72-11b4-4641-8822-a91ca8b5b74c /172.19.0.5     c1

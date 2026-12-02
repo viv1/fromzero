@@ -1,0 +1,9 @@
+$ ./kafka kafka-consumer-groups --describe --group slow1
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                              HOST            CLIENT-ID
+slow1           orders          0          927             1653            726             sl1-b801b104-cdf6-4319-a1b2-30e469d4e343 /172.18.0.5     sl1
+slow1           orders          1          762             1814            1052            sl1-b801b104-cdf6-4319-a1b2-30e469d4e343 /172.18.0.5     sl1
+slow1           orders          2          606             1073            467             sl1-b801b104-cdf6-4319-a1b2-30e469d4e343 /172.18.0.5     sl1
+slow1           orders          3          689             1742            1053            sl1-b801b104-cdf6-4319-a1b2-30e469d4e343 /172.18.0.5     sl1
+slow1           orders          4          732             1685            953             sl1-b801b104-cdf6-4319-a1b2-30e469d4e343 /172.18.0.5     sl1
+slow1           orders          5          768             1288            520             sl1-b801b104-cdf6-4319-a1b2-30e469d4e343 /172.18.0.5     sl1

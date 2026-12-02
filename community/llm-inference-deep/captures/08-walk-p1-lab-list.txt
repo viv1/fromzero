@@ -1,0 +1,25 @@
+$ ./lab
+lab: the lab script for "How LLM Inference Works: a Deep Dive with llama.cpp".
+
+  ./lab                 the practicals, and what each one needs
+  ./lab setup pN        what pN needs that isn't its topic (p0: llama.cpp and the model); one line per step
+  ./lab check pN        checks your work for pN; only reads, never changes your files
+  ./lab stop            stops the llama-server of this course, if one is running (yours, from Practical 0)
+  ./lab reset pN        a clean start at pN: stops the server, moves your files of this course into a new folder
+                        before-reset-<date>/ (nothing is deleted; the downloads stay), and writes the solutions of
+                        the practicals before pN, as their pages give them
+  ./lab update          get the newest copy of this script
+
+  check p0     your tokens.sh and probs.py, run against the course's model
+  setup p1     WikiText-2's test set into data/, for llama-perplexity (4.7 MB)
+  check p1     your quantized files, the measurements in report/ and report/report.py's table
+
+Run it in ~/llm-inference-deep, next to llama/ and models/.
+Every command setup, reset, stop and update run, with its whole output, goes to lab.log next to this script; add -v
+to see them as they run (./lab setup p0 -v).
+Your book opens at another address than http://localhost:8800? LAB_BOOK=http://<address> ./lab ...
+Already have the model file (or the llama.cpp tarball) on disk? LAB_MODEL_URL=file:///path/to/it ./lab setup p0
+(LAB_LLAMA_URL for the tarball): the checksum is still checked.
+
+  p0   setup · check · reset
+  p1   setup · check · reset

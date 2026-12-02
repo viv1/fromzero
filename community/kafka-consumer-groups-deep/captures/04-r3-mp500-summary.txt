@@ -1,0 +1,25 @@
+$ for i in 1 2 3 4 5 6; do python3 analyze.py 04-r3-mp500-$i eager w1 s2; done
+04-r3-mp500-1 eager: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [4, 5] at +5460 ms (w3 file line 6)
+  w1: revoked +2113 ms (line 18) -> next assigned [2, 3] +5446 ms (line 22): 3333 ms
+  s2: revoked +5438 ms (line 20) -> next assigned [0, 1] +5448 ms (line 21): 10 ms
+04-r3-mp500-2 eager: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [4, 5] at +3157 ms (w3 file line 3)
+  w1: revoked +2801 ms (line 22) -> next assigned [2, 3] +3150 ms (line 23): 349 ms
+  s2: revoked +3142 ms (line 24) -> next assigned [0, 1] +3153 ms (line 25): 11 ms
+04-r3-mp500-3 eager: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [4, 5] at +3241 ms (w3 file line 4)
+  w1: revoked +2890 ms (line 21) -> next assigned [2, 3] +3232 ms (line 23): 342 ms
+  s2: revoked +3224 ms (line 20) -> next assigned [0, 1] +3234 ms (line 21): 10 ms
+04-r3-mp500-4 eager: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [4, 5] at +7183 ms (w3 file line 7)
+  w1: revoked +3827 ms (line 18) -> next assigned [2, 3] +7177 ms (line 22): 3350 ms
+  s2: revoked +7169 ms (line 21) -> next assigned [0, 1] +7180 ms (line 22): 11 ms
+04-r3-mp500-5 eager: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [4, 5] at +5128 ms (w3 file line 5)
+  w1: revoked +5112 ms (line 24) -> next assigned [2, 3] +5122 ms (line 25): 10 ms
+  s2: revoked +2442 ms (line 21) -> next assigned [0, 1] +5123 ms (line 24): 2681 ms
+04-r3-mp500-6 eager: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [4, 5] at +6140 ms (w3 file line 7)
+  w1: revoked +2807 ms (line 21) -> next assigned [2, 3] +6129 ms (line 26): 3322 ms
+  s2: revoked +6119 ms (line 24) -> next assigned [0, 1] +6133 ms (line 25): 14 ms

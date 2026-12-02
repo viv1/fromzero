@@ -1,0 +1,3 @@
+$ for id in $(git fsck --unreachable | awk '/commit/ {print $3}'); do git log -1 --format='%h %s' $id; done
+e5c4468 WIP on main: 643b851 three
+33310b7 index on main: 643b851 three

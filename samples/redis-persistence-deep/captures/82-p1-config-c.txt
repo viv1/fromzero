@@ -1,0 +1,26 @@
+== conf/redis.conf: save 10 1, appendonly yes, appendfsync always
+$ docker restart redis-persist
+$ docker exec redis-persist redis-cli CONFIG GET appendfsync
+appendfsync
+always
+== config C
+$ go run .
+key: crashtest:1795690862, keys before the kill: 1896051
+acknowledged: 10037
+after restart: 10038
+lost: -1
+restart: 1.06 s (docker start to the first answer)
+$ go run .
+key: crashtest:1795690877, keys before the kill: 1896052
+acknowledged: 9801
+after restart: 9801
+lost: 0
+restart: 1.05 s (docker start to the first answer)
+$ go run .
+key: crashtest:1795690893, keys before the kill: 1896053
+acknowledged: 10032
+after restart: 10032
+lost: 0
+restart: 1.06 s (docker start to the first answer)
+$ docker exec redis-persist redis-benchmark -q -t set -n 100000 -c 1
+SET: 3435.01 requests per second, p50=0.295 msec

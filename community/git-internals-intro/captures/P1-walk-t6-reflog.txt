@@ -1,0 +1,19 @@
+$ git reflog; git reflog main
+41c53ce HEAD@{0}: commit: Recover notes
+643b851 HEAD@{1}: reset: moving to HEAD
+643b851 HEAD@{2}: reset: moving to HEAD
+643b851 HEAD@{3}: checkout: moving from feature to main
+21bd2d0 HEAD@{4}: commit: f2
+479e370 HEAD@{5}: commit: f1
+643b851 HEAD@{6}: checkout: moving from main to feature
+643b851 HEAD@{7}: reset: moving to HEAD@{1}
+bf32ff7 HEAD@{8}: reset: moving to HEAD~2
+643b851 HEAD@{9}: commit: three
+0f42d22 HEAD@{10}: commit: two
+bf32ff7 HEAD@{11}: commit (initial): one
+41c53ce main@{0}: commit: Recover notes
+643b851 main@{1}: reset: moving to HEAD@{1}
+bf32ff7 main@{2}: reset: moving to HEAD~2
+643b851 main@{3}: commit: three
+0f42d22 main@{4}: commit: two
+bf32ff7 main@{5}: commit (initial): one

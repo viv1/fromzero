@@ -1,0 +1,35 @@
+$ docker exec fzv-pg-explain-in-depth-p2 pgbench -U postgres -n -c 4 -T 30 -f /tmp/l5w/my-orders.sql@90 -f /tmp/l5w/packing.sql@8 -f /tmp/l5w/revenue.sql@2 shop
+pgbench (19.0 (Debian 19.0-1.pgdg13+1))
+transaction type: multiple scripts
+scaling factor: 1
+query mode: simple
+number of clients: 4
+number of threads: 1
+maximum number of tries: 1
+duration: 30 s
+number of transactions actually processed: 13792
+number of failed transactions: 0 (0.000%)
+latency average = 8.737 ms
+initial connection time = 27.465 ms
+tps = 457.837930 (without initial connection time)
+SQL script 1: /tmp/l5w/my-orders.sql
+ - weight: 90 (targets 90.0% of total)
+ - 12457 transactions (90.3% of total)
+ - number of transactions actually processed: 12457 (tps = 413.521396)
+ - number of failed transactions: 0 (0.000%)
+ - latency average = 3.017 ms
+ - latency stddev = 3.352 ms
+SQL script 2: /tmp/l5w/packing.sql
+ - weight: 8 (targets 8.0% of total)
+ - 1086 transactions (7.9% of total)
+ - number of transactions actually processed: 1086 (tps = 36.050753)
+ - number of failed transactions: 0 (0.000%)
+ - latency average = 7.238 ms
+ - latency stddev = 3.809 ms
+SQL script 3: /tmp/l5w/revenue.sql
+ - weight: 2 (targets 2.0% of total)
+ - 249 transactions (1.8% of total)
+ - number of transactions actually processed: 249 (tps = 8.265780)
+ - number of failed transactions: 0 (0.000%)
+ - latency average = 299.020 ms
+ - latency stddev = 41.367 ms

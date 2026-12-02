@@ -1,0 +1,4 @@
+$ python3 -c "import search_trace; D = [2, 8, 8, 8, 12, 16, 23, 38, 56, 72]; print(search_trace.search(D, 8))"
+lo=0 hi=10 mid=5 a[mid]=16  16 > 8: hi = mid
+lo=0 hi=5 mid=2 a[mid]=8  8 == 8: found
+2

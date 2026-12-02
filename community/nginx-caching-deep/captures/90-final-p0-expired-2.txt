@@ -1,0 +1,7 @@
+$ curl -si http://localhost:18590/products/32 | grep X-Cache
+X-Cache-Status: MISS
+$ curl -si http://localhost:18590/products/32 | grep X-Cache
+X-Cache-Status: HIT
+$ sleep 6
+$ curl -si http://localhost:18590/products/32 | grep X-Cache
+X-Cache-Status: EXPIRED

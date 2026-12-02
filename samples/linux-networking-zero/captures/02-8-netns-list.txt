@@ -1,0 +1,7 @@
+$ docker exec fzv-linux-networking-zero-m2-lab bash -c 'ip netns list'
+Error: Peer netns reference is invalid.
+Error: Peer netns reference is invalid.
+Error: Peer netns reference is invalid.
+Error: Peer netns reference is invalid.
+red
+blue

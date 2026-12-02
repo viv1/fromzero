@@ -1,0 +1,24 @@
+$ ./lab check p0
+
+checking p0
+  [32mPASS[0m docker is installed
+  [32mPASS[0m Docker is running
+  [32mPASS[0m a container named fzv-linux-networking-zero-walk0-lab exists
+  [32mPASS[0m fzv-linux-networking-zero-walk0-lab is running
+  [32mPASS[0m fzv-linux-networking-zero-walk0-lab runs ubuntu:26.04 (it runs ubuntu:26.04)
+  [32mPASS[0m fzv-linux-networking-zero-walk0-lab is privileged (so you can change its network settings)
+  [32mPASS[0m fzv-linux-networking-zero-walk0-lab has the label fromzero.course=linux-networking-zero (./lab reset uses it)
+  [32mPASS[0m your workspace ~/fromzero/.fz/scratch/linux-networking-zero/walk-p0/linux-networking-zero is mounted at the same path inside fzv-linux-networking-zero-walk0-lab
+  [32mPASS[0m the network tools are installed in it
+  [32mPASS[0m your on script exists and is executable
+  [32mPASS[0m ./on hostname runs in the lab and prints netlab
+  [31mFAIL[0m namespace red exists
+       [2mip netns add red[0m
+  [31mFAIL[0m namespace blue exists
+       [2mip netns add blue[0m
+  [31mFAIL[0m red can ping blue (10.0.0.2)
+       [2mCannot open network namespace "red": No such file or directory[0m
+  [31mFAIL[0m p0.sh is in your workspace (task 6)
+       [2mwrite ~/linux-networking-zero/p0.sh[0m
+
+[33m11/15 passed[0m

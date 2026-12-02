@@ -1,0 +1,9 @@
+$ llama/llama-tokenize -m models/qwen2.5-0.5b-instruct-fp16.gguf -p "The capital of France is Paris." --show-count --log-disable
+   785 -> 'The'
+  6722 -> ' capital'
+   315 -> ' of'
+  9625 -> ' France'
+   374 -> ' is'
+ 12095 -> ' Paris'
+    13 -> '.'
+Total number of tokens: 7

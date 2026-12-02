@@ -1,0 +1,13 @@
+$ sh tools/measure/scripts/e2b.sh 51
+$ curl -s -o /dev/null -w '%{http_code} %{time_total}\n' http://localhost:18088/products/51
+200 0.504450
+$ curl -s -o /dev/null -w '%{http_code} %{time_total}\n' http://localhost:18088/products/51
+200 0.001672
+$ curl -s -o /dev/null -w '%{http_code} %{time_total}\n' http://localhost:18088/products/51
+200 0.001596
+$ curl -s -o /dev/null -w '%{http_code} %{time_total}\n' http://localhost:18088/products/51
+200 0.001628
+$ curl -s -o /dev/null -w '%{http_code} %{time_total}\n' http://localhost:18088/products/51
+200 0.001483
+$ curl -s -o /dev/null -w '%{http_code} %{time_total}\n' http://localhost:18088/products/51
+200 0.001753

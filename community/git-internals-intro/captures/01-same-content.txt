@@ -1,0 +1,5 @@
+$ git cat-file -p HEAD^{tree}
+100644 blob ce013625030ba8dba906f756967f9e9ca394464a	copy.txt
+100644 blob ce013625030ba8dba906f756967f9e9ca394464a	greeting.txt
+$ find .git/objects -type f | wc -l
+       5

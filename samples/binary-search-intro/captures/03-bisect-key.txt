@@ -1,0 +1,4 @@
+$ python3 -c "import bisect, inspect; print(inspect.signature(bisect.bisect_left)); print(inspect.signature(bisect.bisect_right)); print(inspect.signature(bisect.insort))"
+(a, x, lo=0, hi=None, *, key=None)
+(a, x, lo=0, hi=None, *, key=None)
+(a, x, lo=0, hi=None, *, key=None)

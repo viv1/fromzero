@@ -1,0 +1,5 @@
+$ docker exec fzv-linux-networking-zero-m5-lab bash -c 'ip netns add switch; ip -n switch link add br0 type bridge; ip -n switch link set br0 up; for p in red:1 blue:2 green:3; do c=${p%:*}; n=${p#*:}; ip netns add $c; ip link add veth-$c type veth peer name sw-$c; ip link set veth-$c netns $c; ip link set sw-$c netns switch; ip -n switch link set sw-$c master br0; ip -n switch link set sw-$c up; ip -n $c addr add 10.0.0.$n/24 dev veth-$c; ip -n $c link set lo up; ip -n $c link set veth-$c up; done; sleep 2; ip netns list'
+red (id: 1)
+blue (id: 3)
+green (id: 4)
+switch (id: 2)

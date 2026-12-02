@@ -1,0 +1,19 @@
+$ NAME=s2 ./run Slow.java r2-sc-1 s2 auto.offset.reset=earliest partition.assignment.strategy=org.apache.kafka.clients.consumer.CooperativeStickyAssignor
+03:53:51.439 s2 read 0 from []
+03:53:52.088 s2 read 0 from []
+03:53:53.096 s2 read 0 from []
+03:53:54.004 s2 read 0 from []
+03:53:55.009 s2 read 0 from []
+03:53:56.014 s2 read 0 from []
+03:53:57.019 s2 read 0 from []
+03:53:57.695 s2 assigned [0, 2, 4]  now [0, 2, 4]
+03:54:03.025 s2 read 500 from [4]
+03:54:08.114 s2 read 500 from [4]
+03:54:13.227 s2 read 500 from [4]
+03:54:18.343 s2 read 500 from [4]
+03:54:23.472 s2 read 500 from [4]
+03:54:28.582 s2 read 500 from [4]
+03:54:33.746 s2 read 500 from [4]
+03:54:33.747 s2 leaving the group
+[main] WARN org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=s2, groupId=r2-sc-1] Synchronous auto-commit of offsets {orders-0=OffsetAndMetadata{offset=0, leaderEpoch=null, metadata=''}, orders-2=OffsetAndMetadata{offset=0, leaderEpoch=null, metadata=''}, orders-4=OffsetAndMetadata{offset=3500, leaderEpoch=0, metadata=''}} failed: Offset commit cannot be completed since the consumer is undergoing a rebalance for auto partition assignment. You can try completing the rebalance by calling poll() and then retry the operation.
+03:54:33.765 s2 lost     [0, 2, 4]  now []

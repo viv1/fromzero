@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m2-lab bash -c 'pkill nc; sleep 0.5; ip netns exec blue ss -tln'
+State Recv-Q Send-Q Local Address:Port Peer Address:Port

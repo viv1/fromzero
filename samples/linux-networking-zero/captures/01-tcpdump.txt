@@ -1,0 +1,20 @@
+$ docker exec fzv-linux-networking-zero-m1-lab bash -c 'ip netns exec blue tcpdump -n -i veth-blue -c 20'
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on veth-blue, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+14:06:16.256706 ARP, Request who-has 10.0.0.2 tell 10.0.0.1, length 28
+14:06:16.256718 ARP, Reply 10.0.0.2 is-at 1a:b5:b8:0f:df:2d, length 28
+14:06:16.256726 IP 10.0.0.1.47446 > 10.0.0.2.8080: Flags [S], seq 1246910117, win 64240, options [mss 1460,sackOK,TS val 3863727085 ecr 0,nop,wscale 7], length 0
+14:06:16.256739 IP 10.0.0.2.8080 > 10.0.0.1.47446: Flags [S.], seq 2919238786, ack 1246910118, win 65160, options [mss 1460,sackOK,TS val 2201569791 ecr 3863727085,nop,wscale 7], length 0
+14:06:16.256751 IP 10.0.0.1.47446 > 10.0.0.2.8080: Flags [.], ack 1, win 502, options [nop,nop,TS val 3863727085 ecr 2201569791], length 0
+14:06:16.256811 IP 10.0.0.1.47446 > 10.0.0.2.8080: Flags [P.], seq 1:78, ack 1, win 502, options [nop,nop,TS val 3863727085 ecr 2201569791], length 77: HTTP: GET / HTTP/1.1
+14:06:16.256815 IP 10.0.0.2.8080 > 10.0.0.1.47446: Flags [.], ack 78, win 509, options [nop,nop,TS val 2201569791 ecr 3863727085], length 0
+14:06:16.256824 IP 10.0.0.2.8080 > 10.0.0.1.47446: Flags [P.], seq 1:64, ack 78, win 509, options [nop,nop,TS val 2201569791 ecr 3863727085], length 63: HTTP: HTTP/1.1 200 OK
+14:06:16.256846 IP 10.0.0.1.47446 > 10.0.0.2.8080: Flags [.], ack 64, win 502, options [nop,nop,TS val 3863727085 ecr 2201569791], length 0
+14:06:16.256861 IP 10.0.0.2.8080 > 10.0.0.1.47446: Flags [F.], seq 64, ack 78, win 509, options [nop,nop,TS val 2201569791 ecr 3863727085], length 0
+14:06:16.256893 IP 10.0.0.1.47446 > 10.0.0.2.8080: Flags [F.], seq 78, ack 65, win 502, options [nop,nop,TS val 3863727085 ecr 2201569791], length 0
+14:06:16.256905 IP 10.0.0.2.8080 > 10.0.0.1.47446: Flags [.], ack 79, win 509, options [nop,nop,TS val 2201569791 ecr 3863727085], length 0
+14:06:18.171087 IP6 fe80::18b5:b8ff:fe0f:df2d > ff02::2: ICMP6, router solicitation, length 16
+
+13 packets captured
+13 packets received by filter
+0 packets dropped by kernel

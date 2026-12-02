@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m5-lab bash -c 'ip -d -n switch link show br0 | grep -o "ageing_time [0-9]*"'
+ageing_time 30000

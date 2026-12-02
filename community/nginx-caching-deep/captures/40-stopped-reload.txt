@@ -1,0 +1,13 @@
+$ bash tools/measure/scripts/l3-stopped-reload.sh
+$ docker stop -t 1 fzv-nginx-caching-deep-own-o >/dev/null
+$ docker exec fzv-nginx-caching-deep-own-n nginx -t
+2026/11/30 10:43:05 [emerg] 26#26: host not found in upstream "cache-origin" in /etc/nginx/conf.d/api.conf:13
+nginx: [emerg] host not found in upstream "cache-origin" in /etc/nginx/conf.d/api.conf:13
+nginx: configuration file /etc/nginx/nginx.conf test failed
+$ docker exec fzv-nginx-caching-deep-own-n nginx -s reload
+2026/11/30 10:43:06 [emerg] 32#32: host not found in upstream "cache-origin" in /etc/nginx/conf.d/api.conf:13
+nginx: [emerg] host not found in upstream "cache-origin" in /etc/nginx/conf.d/api.conf:13
+$ docker logs --tail 3 fzv-nginx-caching-deep-own-n
+172.21.0.1 - - [30/Nov/2026:10:43:05 +0000] "GET /map/a?case=m&ms=10 HTTP/1.1" 200 95 "-" "curl/8.14.1" "-"
+172.21.0.1 - - [30/Nov/2026:10:43:05 +0000] "GET /own/a?case=o&ms=10 HTTP/1.1" 200 95 "-" "curl/8.14.1" "-"
+172.21.0.1 - - [30/Nov/2026:10:43:05 +0000] "GET /own/a?case=o&ms=10 HTTP/1.1" 200 95 "-" "curl/8.14.1" "-"

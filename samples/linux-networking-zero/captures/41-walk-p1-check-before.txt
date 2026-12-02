@@ -1,0 +1,25 @@
+$ ./lab check p1
+
+checking p1
+  PASS docker is installed
+  PASS Docker is running
+  PASS a container named fzv-linux-networking-zero-walk1-netlab exists
+  PASS fzv-linux-networking-zero-walk1-netlab is running
+  PASS namespace red exists
+  PASS lo is up in red
+  FAIL namespace router exists
+       p1.sh: ip netns add router
+  PASS namespace blue exists
+  PASS lo is up in blue
+  PASS veth-red is in red
+  FAIL veth-red has 10.0.1.2/24
+       ip -n red addr add 10.0.1.2/24 dev veth-red
+  PASS veth-red is up, with its other end up too (LOWER_UP)
+  PASS veth-blue is in blue
+  FAIL veth-blue has 10.0.2.2/24
+       ip -n blue addr add 10.0.2.2/24 dev veth-blue
+  PASS veth-blue is up, with its other end up too (LOWER_UP)
+  FAIL p1.sh is in your workspace
+       write ~/linux-networking-zero/p1.sh
+
+12/16 passed

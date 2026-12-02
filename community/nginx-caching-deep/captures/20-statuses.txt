@@ -1,0 +1,55 @@
+$ bash tools/measure/scripts/e11.sh
+=== MISS, HIT
+$ curl -s -D - -o /dev/null 'http://localhost:18088/plain/a?case=p' | grep X-Cache
+X-Cache-Status: MISS
+$ curl -s -D - -o /dev/null 'http://localhost:18088/plain/a?case=p' | grep X-Cache
+X-Cache-Status: HIT
+=== EXPIRED (valid 2s, wait 3s)
+$ curl -s -D - -o /dev/null 'http://localhost:18088/expire/a?case=e' | grep X-Cache
+X-Cache-Status: MISS
+$ curl -s -D - -o /dev/null 'http://localhost:18088/expire/a?case=e' | grep X-Cache
+X-Cache-Status: EXPIRED
+=== BYPASS (proxy_cache_bypass $arg_fresh)
+$ curl -s -D - -o /dev/null 'http://localhost:18088/bypass/a?case=b' | grep X-Cache
+X-Cache-Status: MISS
+$ curl -s -D - -o /dev/null 'http://localhost:18088/bypass/a?case=b' | grep X-Cache
+X-Cache-Status: HIT
+$ curl -s -D - -o /dev/null 'http://localhost:18088/bypass/a?case=b&fresh=1' | grep X-Cache
+X-Cache-Status: BYPASS
+=== REVALIDATED (valid 2s, proxy_cache_revalidate on, etag=abc)
+$ curl -s -D - -o /dev/null 'http://localhost:18088/reval/a?case=r&etag=abc' | grep X-Cache
+X-Cache-Status: MISS
+$ curl -s -D - -o /dev/null 'http://localhost:18088/reval/a?case=r&etag=abc' | grep X-Cache
+X-Cache-Status: REVALIDATED
+$ docker logs fzv-nginx-caching-deep-origin 2>&1 | tail -n +8
+2026/11/30 09:56:04 answer 8: GET /a?case=r&etag=abc inm="\"abc\""
+=== UPDATING (valid 2s, use_stale updating, origin takes 2000 ms)
+$ curl -s -D - -o /dev/null 'http://localhost:18088/updating/a?case=u&ms=2000' | grep X-Cache
+X-Cache-Status: MISS
+$ curl -s -D - -o /dev/null 'http://localhost:18088/updating/a?case=u&ms=2000' | grep X-Cache &
+$ curl -s -D - -o /dev/null 'http://localhost:18088/updating/a?case=u&ms=2000' | grep X-Cache
+X-Cache-Status: UPDATING
+X-Cache-Status: EXPIRED
+=== empty: location without proxy_cache, access log with $upstream_cache_status
+$ curl -s -D - -o /dev/null 'http://localhost:18088/nocache/a?case=n' | grep -c X-Cache
+0
+$ docker exec fzv-nginx-caching-deep-nginx grep nocache /var/log/nginx/cs.log
+/nocache/a cache=-
+$ docker exec fzv-nginx-caching-deep-nginx tail -n 5 /var/log/nginx/cs.log
+/reval/a cache=REVALIDATED
+/updating/a cache=MISS
+/updating/a cache=UPDATING
+/updating/a cache=EXPIRED
+/nocache/a cache=-
+=== STALE (valid 2s, use_stale error; origin stopped after expiry)
+$ curl -s -D - -o /dev/null 'http://localhost:18088/stale/a?case=s' | grep X-Cache
+X-Cache-Status: MISS
+$ docker stop fzv-nginx-caching-deep-origin
+fzv-nginx-caching-deep-origin
+$ curl -s -D - -o /dev/null -w 'total %{time_total}\n' 'http://localhost:18088/stale/a?case=s' | grep -E 'X-Cache|total'
+X-Cache-Status: STALE
+total 2.004459
+$ curl -s -o /dev/null -w '%{http_code}\n' 'http://localhost:18088/plain/a?case=never-cached'
+504
+$ docker start fzv-nginx-caching-deep-origin
+fzv-nginx-caching-deep-origin

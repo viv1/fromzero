@@ -1,0 +1,13 @@
+$ ./lab update
+updated
+$ ./lab setup p1
+  kept your origin/main.go (delete it first for a fresh copy)
+  kept your origin/go.mod (delete it first for a fresh copy)
+  kept your nginx/api.conf (delete it first for a fresh copy)
+  ✓ Go 1.27.4 running your origin/main.go in a container named fzv-nginx-caching-deep-final0-origin (0 s)
+  ✓ nginx 1.30.8 in a container named fzv-nginx-caching-deep-final0-nginx, on port 18590 of this computer
+  ✓ origin/account.go in your workspace
+  restarting the API with it (it compiles again: a few seconds, longer if its first build isn't cached)...
+  ✓ fzv-nginx-caching-deep-final0-origin restarted (2 s)
+
+ready for p1. Next:  curl -i -b session=alice http://localhost:18590/account

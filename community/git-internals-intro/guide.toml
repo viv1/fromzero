@@ -1,0 +1,10 @@
+# About this guide: shown on the start page and under the front page's title.
+author = "Vivek Sahu"
+language = "shell"
+github = "viv1"
+licence = "CC-BY-4.0"
+tested = ["git 2.39.3 (Apple Git-146)", "Python 3.12.9"]
+machine = "macOS 14.1, Apple M3 Pro; no containers or VMs"
+date = "2026-11-26"
+shape = "quick intro"
+starting_point = "use it at work"

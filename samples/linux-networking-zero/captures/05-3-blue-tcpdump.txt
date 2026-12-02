@@ -1,0 +1,14 @@
+$ docker exec fzv-linux-networking-zero-m5-lab bash -c 'ip netns exec blue timeout 8 tcpdump -n -e -c 8 -i veth-blue'
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on veth-blue, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+15:42:22.575345 9e:5f:c1:50:6d:6b > ff:ff:ff:ff:ff:ff, ethertype ARP (0x0806), length 42: Request who-has 10.0.0.2 tell 10.0.0.1, length 28
+15:42:22.575366 7e:ef:d2:7a:28:8d > 9e:5f:c1:50:6d:6b, ethertype ARP (0x0806), length 42: Reply 10.0.0.2 is-at 7e:ef:d2:7a:28:8d, length 28
+15:42:22.575371 9e:5f:c1:50:6d:6b > 7e:ef:d2:7a:28:8d, ethertype IPv4 (0x0800), length 98: 10.0.0.1 > 10.0.0.2: ICMP echo request, id 2737, seq 1, length 64
+15:42:22.575380 7e:ef:d2:7a:28:8d > 9e:5f:c1:50:6d:6b, ethertype IPv4 (0x0800), length 98: 10.0.0.2 > 10.0.0.1: ICMP echo reply, id 2737, seq 1, length 64
+15:42:23.611116 9e:5f:c1:50:6d:6b > 7e:ef:d2:7a:28:8d, ethertype IPv4 (0x0800), length 98: 10.0.0.1 > 10.0.0.2: ICMP echo request, id 2737, seq 2, length 64
+15:42:23.611130 7e:ef:d2:7a:28:8d > 9e:5f:c1:50:6d:6b, ethertype IPv4 (0x0800), length 98: 10.0.0.2 > 10.0.0.1: ICMP echo reply, id 2737, seq 2, length 64
+15:42:27.900052 7e:ef:d2:7a:28:8d > 9e:5f:c1:50:6d:6b, ethertype ARP (0x0806), length 42: Request who-has 10.0.0.1 tell 10.0.0.2, length 28
+15:42:27.900084 9e:5f:c1:50:6d:6b > 7e:ef:d2:7a:28:8d, ethertype ARP (0x0806), length 42: Reply 10.0.0.1 is-at 9e:5f:c1:50:6d:6b, length 28
+8 packets captured
+8 packets received by filter
+0 packets dropped by kernel

@@ -1,0 +1,8 @@
+$ python3 count.py r-earliest.txt
+partition 0: 48289 lines, offsets 0-48288, 0 duplicates, 0 missing
+partition 1: 48289 lines, offsets 0-48288, 0 duplicates, 0 missing
+partition 2: 48289 lines, offsets 0-48288, 0 duplicates, 0 missing
+partition 3: 48288 lines, offsets 0-48287, 0 duplicates, 0 missing
+partition 4: 48287 lines, offsets 0-48286, 0 duplicates, 0 missing
+partition 5: 48287 lines, offsets 0-48286, 0 duplicates, 0 missing
+total: 289729 lines, 0 duplicates, 0 missing

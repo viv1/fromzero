@@ -1,0 +1,4 @@
+$ git checkout --detach HEAD
+HEAD is now at 8de11ef one
+$ cat .git/HEAD
+8de11ef710973cb3b8a3e5f0e24fb4379ebb64e3

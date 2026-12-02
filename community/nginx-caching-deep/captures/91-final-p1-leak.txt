@@ -1,0 +1,9 @@
+$ curl -si -b session=alice http://localhost:18590/account | grep -E 'X-Cache|user'
+X-Cache-Status: MISS
+{"page": "account", "user": "alice", "made_at": "12:11:39"}
+$ curl -si -b session=bob http://localhost:18590/account | grep -E 'X-Cache|user'
+X-Cache-Status: HIT
+{"page": "account", "user": "alice", "made_at": "12:11:39"}
+$ curl -si http://localhost:18590/account | grep -E 'X-Cache|user'
+X-Cache-Status: HIT
+{"page": "account", "user": "alice", "made_at": "12:11:39"}

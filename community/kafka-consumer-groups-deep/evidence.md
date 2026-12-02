@@ -1,0 +1,208 @@
+# Front page
+- 200 orders a second: 01-slow1-producer.txt (--throughput 200, "200.0 records/sec")
+- 10 ms per order: 01-slow-source.txt (Thread.sleep(10) after each record)
+- 9,313 behind after 80 s = 1992 + 1403 + 1526 + 1291 + 1420 + 1681      sum of LAG in 01-slow1-t80.txt
+- under 900 behind at each of four checks (the 20, 40, 60, 80 s describes): the four sums below (LAG column of 01-slow3-t20.txt, 01-slow3-t40.txt, 01-slow3-t60.txt, 01-slow3-t80.txt)
+- 899 = 115 + 348 + 10 + 196 + 230 + 0      LAG column of 01-slow3-t20.txt
+- 393 = 0 + 0 + 0 + 0 + 280 + 113      01-slow3-t40.txt
+- 716 = 114 + 0 + 336 + 131 + 113 + 22      01-slow3-t60.txt
+- 888 = 349 + 113 + 195 + 117 + 0 + 114      01-slow3-t80.txt
+- eager pause with a slow member, from almost nothing (10 ms) to 4.4 s (4,420 ms) in 26 runs: 02-r3-se-summary.txt, 02-r2-se-4-w1.txt, 02-se3-w1.txt, 04-r3-mp500-summary.txt, see Lessons 2 and 4; up to one of its batches, 5 s: 5000 = 500 × 10
+- cooperative: moved partitions wait a heartbeat (3 s: 02-sc-w3.txt, 02-r3-pc-summary.txt) or more (10.1 to 15.2 s behind a slow member: 02-r2-sc-1-w3.txt, 02-r3-sc-summary.txt); heartbeat.interval.ms = 3000 in 02-defaults-log.txt
+- new protocol: a new member gets its partitions in about 5 s: 02-r2-pn-1-w3.txt to 02-r2-pn-4-w3.txt (5,010 to 5,060 ms in 14 runs, see Lesson 2)
+- 400 MB download ≈ 240 + 160: content sizes in 00-image-sizes.txt
+- 1.4 GB of disk ≈ 707 + 649 (MB): disk usage in 00-image-sizes.txt
+- 6 partitions, three brokers, Kafka 4.4.0, JDK 25: 01-topic-describe.txt, tools/lab (KAFKA_IMAGE, JDK_IMAGE)
+- whether a crash bills twice or not at all: source: lesson 3 of this course (promised in plan.md)
+
+# Lesson 1
+- 100 a second ≈ 1000 / 10: at most, with 10 ms per record (01-slow-source.txt)
+- 2,259 after 20 s = 580 + 164 + 235 + 587 + 456 + 237      LAG column of 01-slow1-t20.txt
+- 4,771 after 40 s, 6,800 after 60 s: LAG columns of 01-slow1-t40.txt, 01-slow1-t60.txt
+- 118 ≈ (9313 - 2259) / 60
+- 67 ≈ 200 / 3
+- 80 seconds: 01-slow1-t80.txt / 01-slow3-t80.txt (describe at 20, 40, 60, 80 s)
+- 600 records: 01-produce.txt; 296 + 304 = 600 (01-member-b1.txt, 01-member-b2.txt); 296 + 296 + 8 = 600 (01-offsets.txt)
+- 6 partitions, three partitions each, two each: 01-topic-describe.txt; 01-billing-describe-members.txt (3 each); 01-slow3-member-sm*.txt (2 each)
+- sticky producer without a key, one partition's batch before the next: source: KIP-480 introduced the idea, https://cwiki.apache.org/confluence/display/KAFKA/KIP-480%3A+Sticky+Partitioner ; seen in 01-offsets.txt (600 records in partitions 1, 4, 5 only)
+- since Kafka 3.3 the built-in partitioner works as KIP-794 describes: switch "every time batch.size bytes got produced to partition", adaptive (partitioner.adaptive.partitioning.enable, default true): source: KIP-794, https://cwiki.apache.org/confluence/display/KAFKA/KIP-794%3A+Strictly+Uniform+Sticky+Partitioner ; shipped in 3.3.0 as KAFKA-10888 (the KIP's JIRA), https://archive.apache.org/dist/kafka/3.3.0/RELEASE_NOTES.html
+- new billing member read 0: 01-member-b3.txt (only "read 0" lines); audit read 600 = 508 + 92: 01-member-a1.txt
+- __consumer_offsets absent before the first group: 01-topics-list-fresh.txt (empty), 01-topics-list-after.txt
+- 50 partitions, 3 replicas, cleanup.policy=compact: 01-offsets-topic-describe.txt
+- compaction keeps the newest record per key; the key is (group, topic, partition): source: Kafka docs, design, log compaction https://kafka.apache.org/44/design/design/ and offsets.topic.* in https://kafka.apache.org/44/configuration/broker-configs/
+- retention.bytes applies only with the delete policy: source: topic config retention.bytes, "if we are using the delete retention policy", https://kafka.apache.org/44/configuration/topic-configs/
+- the seventh member got no partition: 02-seven-describe-members.txt (w7, #PARTITIONS 0)
+- 4 members on 6 partitions, two get 2 and two get 1: 02-asgrange-members-before.txt
+- one hour stop: example: Check yourself 2
+
+# Lesson 2
+- partition = abs(hash) % 50; 17, 9, 5: 02-hash-source.txt, 02-hash-output.txt
+- leaders 3, 2, 1 of partitions 17, 9, 5: 02-offsets-topic-describe.txt; coordinators: 02-coordinator-watchers.txt, 02-coordinator-billing.txt, 02-coordinator-audit.txt
+- heartbeat.interval.ms 3 s = 3000 ms: 02-defaults-log.txt (heartbeat.interval.ms = 3000)
+- group.protocol = classic by default in the 4.4 client, and the KIP-848 banner: 02-defaults-log.txt
+- default partition.assignment.strategy [RangeAssignor, CooperativeStickyAssignor]: 02-defaults-log.txt; the group used range: 01-billing-describe-state.txt (ASSIGNMENT-STRATEGY range)
+- classic: coordinator answers heartbeats with "rebalance in progress", JoinGroup, leader runs the assignor, SyncGroup: source: https://cwiki.apache.org/confluence/display/KAFKA/Kafka+Client-side+Assignment+Proposal
+- the rebalance happens inside poll(): source: KafkaConsumer javadoc, "Detecting Consumer Failures" / rebalance callbacks run during poll, https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html ; seen: 02-se3-w1.txt waits until the slow member's poll ends
+- four members, then w2 left: 02-asgrange-members-before.txt, 02-asgrange-members-after.txt (and the same for asgrr, asgcoop, asgnew)
+- changed owner besides w2's, range 1 (4: w3 to w4), round-robin 3 (2: w3 to w4, 3: w4 to w1, 4: w1 to w3), cooperative-sticky 0: 02-asgrr-members-before.txt, 02-asgrr-members-after.txt, 02-asgcoop-members-after.txt
+- 11 ms: 02-pe-w1.txt, revoked 05:25:20.090, assigned 05:25:20.101; 9 to 14 ms in three runs: 02-pe2-w1.txt 14 ms (05:26:10.714 to 05:26:10.728), 02-pe3-w1.txt 9 ms (06:12:36.060 to 06:12:36.069)
+- 100 ms poll: source: Watcher.java in Practical 0, poll(Duration.ofMillis(100))
+- slow member: 10 ms per record, 500 records per poll, 5 s ≈ 500 × 10 ms: 01-slow-source.txt, max.poll.records = 500 in 02-defaults-log.txt; 02-se3-s2.txt ("read 500" about 5 s apart)
+- eager, slow member with a backlog, 26 runs, 10 to 4,420 ms: 26 = 15 + 11 (15 with Slow.java here, 11 with Committer.java at 500 in Lesson 4, 10 ms in 04-r3-mp500-summary.txt; the independent validator's four, outside captures/, were 11, 14, 2,364 and 1,434 ms: inside the range). Four with w1 and s2 started together and a random 0-5 s wait before w3 (so w1's and s2's phases never varied): 3,438 ms 02-r2-se-1-w1.txt (03:51:06.566 to 03:51:10.004); 2,554 ms 02-r2-se-2-w1.txt (03:51:57.222 to 03:51:59.776); 3,401 ms 02-r2-se-3-w1.txt (03:52:41.243 to 03:52:44.644); 3,457 ms 02-r2-se-4-w1.txt (03:53:25.431 to 03:53:28.888)
+- the same, ten runs with random waits (0-5.2 s, milliseconds) both between s2's and w1's start and before w3: 288, 240, 213, 244, 3214, 230, 221, 218, 242, 200 ms (02-r3-se-summary.txt); one earlier run 4,420 ms (02-se3-w1.txt, 06:33:04.246 to 06:33:08.666); 02-se-w1.txt (85 ms) and 02-se2-w1.txt (9 ms) had no backlog, a different setup, so they aren't counted
+- the excerpt and "the 55 were read before the revoke": 02-r2-se-1-w1.txt lines 22-26 (read 55 from [3, 4, 5] at 03:51:07.047, the second that contains the revoke)
+- up to one of the slow member's batches, 5 s: 5000 = 500 × 10 (Lesson 4); the longest of the 26 runs, 4,420 ms, and of lesson 4's max.poll.records runs, stay under one batch: 04-r2b-mp500-1-w1.txt, 04-r2b-mp50-1-w1.txt (and -2, -3)
+- cooperative, second rebalance: source: KIP-429 "assigned to its final owner in the second rebalance", https://cwiki.apache.org/confluence/display/KAFKA/KIP-429%3A+Kafka+Consumer+Incremental+Rebalance+Protocol
+- 2,989 to 3,027 ms at the default 3 s, 16 runs (16 = 5 + 5 + 6): six of 00-walk2-p0-coop-c3-1.txt to 00-walk2-p0-coop-c3-6.txt (2,989 to 3,027, from 00-walk2-p0-coop-c1-5.txt and 00-walk2-p0-coop-c1-1.txt revokes; runs 4-6 at random join times); 02-sc-s2.txt's [4] 2,995 ms (06:34:05.170 to 06:34:08.165); five with a random 0-3.2 s wait before w3: 3,006 to 3,011 ms (02-r3-pc-summary.txt); five earlier: 02-sc-w1.txt revoked [5] 06:34:05.161, 02-sc-w3.txt assigned [4, 5] 06:34:08.165 (3,004); 02-sc2 3,001 ms; 02-pc, 02-pc2, 02-pc3: 3,005, 3,004, 3,007 ms (earlier runs, without the random start wait)
+- 1,001 to 1,012 ms with heartbeat.interval.ms=1000, three runs with a wait of 0 or 1 whole second before w3 (so the 1 s phase isn't varied beyond startup jitter): 02-r2-ch-1-w1.txt, 02-r2-ch-1-w2.txt, 02-r2-ch-1-w3.txt (w1 revoked [4] 03:56:45.473, w2 revoked [5] 03:56:45.474, w3 assigned [4, 5] 03:56:46.484: 1,011 and 1,010 ms); 02-r2-ch-2-w3.txt (03:57:26.717 / 03:57:26.716 to 03:57:27.718: 1,001 and 1,002 ms); 02-r2-ch-3-w3.txt (03:58:11.274 to 03:58:12.286: 1,012 ms)
+- one full heartbeat interval in every run: 02-r2-ch-1-w3.txt, 02-r2-ch-2-w3.txt, 02-r2-ch-3-w3.txt (1 s) and 02-r3-pc-summary.txt (3 s): within 30 ms of the interval in every run; the 3 s phase was varied in milliseconds (tools/measure/drivers/r3-drive.py)
+- 10.1 to 15.2 s with the slow member (backlog, 5 s batches), eleven runs with a completed move; eight of them in 02-r3-sc-summary.txt (w1's partition 15,147 to 15,172 ms, s2's 10,106 to 10,124 ms; three more runs, sc-1, sc-2, sc-4, were stopped at 30 s before the move ended, so sc-7 to sc-11 ran 60 s); three earlier: 02-r2-sc-1-w1.txt, 02-r2-sc-1-w3.txt (w1 revoked [5] 03:54:18.357, w3 assigned [5] 03:54:28.605: 10.248 s); 02-r2-sc-2-s2.txt, 02-r2-sc-2-w3.txt (s2 revoked [4] 03:55:13.866, w1 revoked [5] 03:55:13.872, w3 assigned [4, 5] 03:55:24.125: 10.259 and 10.253 s); 02-r2-sc-3-w3.txt (03:55:59.144 to 03:56:09.271: 10.127 s); both old members kept reading: no "read 0 from" line with partitions in 02-r2-sc-1-w1.txt, 02-r2-sc-2-w1.txt, 02-r2-sc-3-w1.txt, 02-r2-sc-1-s2.txt, 02-r2-sc-2-s2.txt, 02-r2-sc-3-s2.txt after the revoke
+- the new protocol on by default in brokers since 4.0: source: "The new consumer protocol is automatically enabled on the server since Apache Kafka 4.0." https://kafka.apache.org/44/operations/consumer-rebalance-protocol/ ; group.coordinator.rebalance.protocols=classic,consumer,streams in 02-broker-configs.txt
+- the broker computes the assignment, uniform default, range: source: same page ("uniform is the default one"); group.consumer.assignors=uniform,range in 02-broker-configs.txt; 02-pn-describe-state.txt (uniform)
+- members told in heartbeat responses, no barrier: source: KIP-848 "each member will independently reconcile their current assignment with their new target assignment", https://cwiki.apache.org/confluence/display/KAFKA/KIP-848%3A+The+Next+Generation+of+the+Consumer+Rebalance+Protocol
+- new protocol, 5,010 to 5,060 ms in 14 runs (14 = 4 + 3 + 6 + 1): 02-pn-w3.txt 5,013, 02-pn2-w3.txt 5,014, 02-pn3-w3.txt 5,011; 00-walk2-p0-new-n3-1.txt to 00-walk2-p0-new-n3-6.txt 5,010 to 5,022; 00-walk-p0-n3.txt 5,015; and four with a wait of 0-5 whole seconds before w3: w3 "assigned []" to "assigned [2, 5]": 5,060 ms 02-r2-pn-1-w3.txt (03:58:55.177 to 03:59:00.237), 5,022 ms 02-r2-pn-2-w3.txt (03:59:43.662 to 03:59:48.684), 5,025 ms 02-r2-pn-3-w3.txt (04:00:32.724 to 04:00:37.749), 5,014 ms 02-r2-pn-4-w3.txt (04:01:21.567 to 04:01:26.581); 5 s heartbeat: 02-broker-configs.txt (group.consumer.heartbeat.interval.ms=5000)
+- revoke to w3's assignment, 0.6 to 4.0 s in the captured runs (the validator's, outside captures/, were 4.20 to 4.44 s): run 1 w2 revoked [2] 03:58:59.592 (645 ms), w1 revoked [5] 03:58:59.643 (594 ms); run 2 w2 03:59:44.856 (3,828 ms), w1 03:59:44.850 (3,834 ms); run 3 w2 04:00:33.761 (3,988 ms), w1 04:00:33.956 (3,793 ms); run 4 w2 04:01:25.731 (850 ms), w1 04:01:26.013 (568 ms): 02-r2-pn-1-w1.txt, 02-r2-pn-1-w2.txt and the same for runs 2-4 (02-r2-pn-4-w1.txt, 02-r2-pn-4-w2.txt)
+- partitions that stayed read without a gap: 02-r2-pn-1-w1.txt ... 02-r2-pn-4-w2.txt (no "read 0 from" with partitions after the revoke)
+- ConfigException partition.assignment.strategy: 02-newrr-w1.txt
+- static membership keeps partitions until session.timeout.ms: source: KIP-345 "There would not be a full rebalance if the lagging consumer sends a JoinGroupRequest within the session timeout.", https://cwiki.apache.org/confluence/display/KAFKA/KIP-345%3A+Introduce+static+membership+protocol+to+reduce+consumer+rebalances
+- rolling deploy: two rebalances per member (a leave and a join): source: KIP-345 motivation (same URL)
+- w2 back with [2, 3], 439: 02-st-w2b.txt; w2 had [2, 3] before: 02-st-w2.txt; no lines on w1, w3 between: 02-st-w1.txt, 02-st-w3.txt
+- static member stopped cleanly, 30.1 to 31.1 s, three runs: 02-r2-st-1-stop.txt 04:02:09.397 to 02-r2-st-1-w1.txt assigned [0, 1, 2] 04:02:40.518 (31.12 s); 02-r2-st-2-stop.txt, 02-r2-st-2-w1.txt: 04:03:17.263 to 04:03:47.394 (30.13 s); 02-r2-st-3-stop.txt, 02-r2-st-3-w1.txt: 04:04:23.065 to 04:04:54.006 (30.94 s); session.timeout.ms=30000 in the commands
+- epochs equal current and target, 6: 02-asgnew-members-after.txt
+- group.consumer.heartbeat.interval.ms=5000, group.consumer.session.timeout.ms=45000, group.consumer.migration.policy=bidirectional: 02-broker-configs.txt
+- when w2 left asg-new only its two partitions moved: 02-asgnew-members-before.txt, 02-asgnew-members-after.txt
+- InconsistentGroupProtocolException line: 02-mixed2-w3.txt
+- classic to consumer conversion, empty groups and rolling restart: source: "Consumer groups are automatically converted from Classic to Consumer and vice versa when they are empty." and "can be upgraded without downtime by rolling out the consumer with group.protocol=consumer", https://kafka.apache.org/44/operations/consumer-rebalance-protocol/
+- eager to cooperative in two rolling restarts: source: KIP-429 upgrade section (same URL as above)
+- 10 members, 40 s: example: Check yourself 1
+
+# Practical 0
+- eager, 10 to 25 ms: 12 to 21 ms in 00-walk2-p0-eager-w1-1.txt and runs 2-3; 25 ms ≈ 323 - 298 in the page's own block, 00-walk-p0-w1.txt (06:50:20.298 to 06:50:20.323)
+- Ctrl-C in a terminal stops ./kafka's tool: 00-r4-ctrlc-1.txt, 00-r4-ctrlc-2.txt, 00-r4-ctrlc-3.txt (before the fix it ran on: 00-walk2-p0-producer-ctrlc.txt, 00-r3-ctrlc-1.txt)
+- five terminals: example: the page's own count (terminal 1 the producer, 2 to 4 the members, 5 for docker kill and ./kafka)
+- 100 = 360000 / 3600      orders a second for an hour: the producer command's --num-records
+- 3 s, 3,000 ms initial delay: 02-broker-configs.txt (group.initial.rebalance.delay.ms=3000)
+- about 3 seconds cooperative, one heartbeat interval: 00-walk-p0-c3.txt (06:51:25.065 to 06:51:28.068); heartbeat.interval.ms = 3000 in 02-defaults-log.txt; one full interval: Lesson 2
+- about 5 seconds new protocol: 00-walk-p0-n3.txt (06:51:59.582 to 06:52:04.597); 5 s, set by the broker: 02-broker-configs.txt (group.consumer.heartbeat.interval.ms=5000)
+- 5 seconds between producer lines ≈ 1001 / 200.2      01-slow1-producer.txt (a line per 1001 records at 200.2 records/sec)
+- 45 s session timeout = 45000 ms: 02-defaults-log.txt (session.timeout.ms = 45000)
+- 4 MB segments, more than 8 MB, under about 12 MB: tools/lab KAFKA_LOG_SEGMENT_BYTES=4194304, KAFKA_LOG_RETENTION_BYTES=8388608 and its comment "at most ~12 MB a partition"; 12 = 8 + 4 (retention deletes only closed segments: source: topic config retention.bytes, https://kafka.apache.org/44/configuration/topic-configs/)
+- 25 seconds: source: tools/lab, p0() runs Watcher under timeout 25
+- 22/22: 00-walk-p0-check-after.txt
+- 10 seconds before restarting s2: example: the instruction itself
+
+# Lesson 2, after review
+- 5 s in the new protocol, set by the broker: 02-broker-configs.txt (group.consumer.heartbeat.interval.ms=5000); members learn from heartbeat responses: source: KIP-848 (URL above)
+
+# Lesson 3
+(Measured again with tools/measure/Committer.java and count.py, 03-r2-* captures; drivers in tools/measure/drivers/03-r2-*.)
+- 600 records, 100 per partition, offsets 0-99, last processed 99, committed 100: 03-r2-c-one-count.txt, 03-r2-c-one-describe.txt, 03-r2-c-one-records.txt (offset 100)
+- a commit record's key is (group, topic, partition), value holds the offset: 03-r2-c-one-records.txt
+- the Problem's 41 fetched, 23 billed twice, 18 never billed if committed first: 18 = 41 - 23      03-r2-k-after-1-a.txt (last "polled 41" at 04:10:03.405, killed 04:10:03.621 in 03-r2-k-after-1-kill.txt), 03-r2-k-after-1-count.txt (23 duplicates)
+- committed {0=29524, ...} before the kill and resumed at it: 03-r2-k-after-1-a.txt, 03-r2-k-after-1-b.txt
+- defaults enable.auto.commit=true, auto.commit.interval.ms=5000, auto.offset.reset=latest, max.poll.records=500: 02-defaults-log.txt
+- 4,987 to 5,001 ms between auto-commits, three runs, 21 gaps, random wait before each: 03-r3-c-auto-gaps-1.txt, 03-r3-c-auto-gaps-2.txt, 03-r3-c-auto-gaps-3.txt, line 2 without its last value (the shorter 03-r2-c-auto runs, with one full gap or none each, aren't used)
+- plus one as each run closed (the last gap, 3041, 4856, 4541): last commitTimestamp 1796018362082 = 05:59:22.082 UTC in 03-r3-c-auto-records-1.txt, "leaving the group" 05:59:22.075 in 03-r3-c-auto-run-1.txt; the same 4 and 5 ms after it in runs 2 and 3
+- 20,105 to 20,150 ms, three runs: 03-r2-c-autoslow-gaps-1.txt (20150, 20119, 20113), 03-r2-c-autoslow-gaps-2.txt (20105, 20141, 20144), 03-r2-c-autoslow-gaps-3.txt (20120, 20140, 20110)
+- 20000 = 500 × 40      ms per batch of c-autoslow: work.ms=40 on its command (03-r2-c-autoslow-run-1.txt), 500 records per poll (max.poll.records in 02-defaults-log.txt)
+- auto-commit is at-least-once only when everything poll() returned is processed before the next poll: source: KafkaConsumer javadoc, Automatic Offset Committing, "you must consume all data returned from each call to poll(Duration) before any subsequent calls", https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html
+- kills, three runs each: auto 304, 380, 7 duplicates, 0 missing (03-r2-k-auto-1-count.txt, 03-r2-k-auto-2-count.txt, 03-r2-k-auto-3-count.txt); after 23, 20, 8 duplicates, 0 missing (03-r2-k-after-1-count.txt, 03-r2-k-after-2-count.txt, 03-r2-k-after-3-count.txt); before 0 duplicates, 2, 30, 9 missing (03-r2-k-before-1-count.txt, 03-r2-k-before-2-count.txt, 03-r2-k-before-3-count.txt)
+- killed 5 to 14 s after getting its partitions (assigned line in 03-r2-k-auto-1-a.txt etc., kill time in 03-r2-k-auto-1-kill.txt etc.): auto 8.1, 9.0, 5.1; after 13.1, 12.1, 6.1; before 11.1, 13.2, 14.1 (e.g. 13.1 ≈ 63.621 - 50.547, 03-r2-k-after-1-kill.txt); the wait was random (sleep 5 + RANDOM % 10 after "assigned", 03-r2-exp3.sh in tools/measure/drivers)
+- 100 a second producer, 10 ms per record, session.timeout.ms=10000: 03-r2-producer-bg.txt, the commands in 03-r2-k-after-1-a.txt
+- killed before the first commit, 1.1 to 3.1 s after getting partitions: 1.19 ≈ 30.709 - 29.524 (03-r2-k-early-1-kill.txt, 03-r2-k-early-1-a.txt), 1.13 ≈ 52.507 - 51.379 (03-r2-k-early-2-kill.txt), 3.14 ≈ 60.263 - 57.124 (03-r2-k-early-3-kill.txt); missing 1781, 1781, 1779, about 1,780 (03-r2-k-early-1-count.txt, 03-r2-k-early-2-count.txt, 03-r2-k-early-3-count.txt); restart had no bookmark: "committed {0=none, ...}" in 03-r2-k-early-1-b.txt
+- auto.offset.reset: 289,729 = 48289 + 48289 + 48289 + 48288 + 48287 + 48287      03-r2-offsets-before-r.txt; latest 0 lines (03-r2-r-latest-count.txt); earliest 289729 lines (03-r2-r-earliest-count.txt); none: NoOffsetForPartitionException line (03-r2-r-none-run.txt); c-one with earliest resumed at 100 (03-r2-r-cone-run.txt)
+- commitSync and commitAsync, 1 to 22 ms, median 2 ms in each run, about 1,450 commits a run (1447 to 1460), three runs each, 0 FAILED: 03-r2-s-sync-stats-1.txt, 03-r2-s-sync-stats-2.txt, 03-r2-s-sync-stats-3.txt (max 18, 18, 21), 03-r2-s-async-stats-1.txt, 03-r2-s-async-stats-2.txt, 03-r2-s-async-stats-3.txt (max 16, 15, 22)
+- commitAsync reports errors only to its callback: source: KafkaConsumer javadoc, commitAsync (same URL as above)
+- rebalance, three runs each: every 1,000 records 138, 573, 1,208 duplicates (03-r2-rb-manual-1-count.txt, 03-r2-rb-manual-2-count.txt, 03-r2-rb-manual-3-count.txt; run 1 also 55 missing); commit in onPartitionsRevoked 0, 0, 0 (03-r2-rb-revoke-1-count.txt, 03-r2-rb-revoke-2-count.txt, 03-r2-rb-revoke-3-count.txt); auto 0, 0, 0 (03-r2-rb-auto-1-count.txt, 03-r2-rb-auto-2-count.txt, 03-r2-rb-auto-3-count.txt)
+- m1 got 0-2 back from its commit of 1.6 s before: 1.6 ≈ 27.127 - 25.519      03-r2-rb-manual-2-m1-run.txt (committed 04:22:25.519, revoked 04:22:27.127, assigned [0, 1, 2] committed {0=41897, ...})
+- and again from its commit of 6.4 s before: 6.4 ≈ 48.167 - 41.794      03-r2-rb-manual-2-m1-run.txt (committed {0=42176, ...} 04:22:41.794, revoked [0, 1, 2] 04:22:48.167, assigned all six committed {0=42176, ...})
+- the 55 never processed: 03-r2-rb-manual-1-count.txt; the first rebalance came before any commit (m1 revoked 04:21:34.962, its first "committed {" line after it, 03-r2-rb-manual-1-m1-run.txt), 25 on m1's partitions 0-2 ("assigned [0, 1, 2]  committed {0=none, 1=none, 2=none}", same file) and 30 on m2's 3-5: 55 = 25 + 30; m2 "assigned [3, 4, 5]  committed {3=none, 4=none, 5=none}" (03-r2-rb-manual-1-m2-run.txt), auto.offset.reset=latest by default (02-defaults-log.txt)
+- committed on revoke {0=43579, ...}, new owners resumed at it: 03-r2-rb-revoke-1-m1-run.txt, 03-r2-rb-revoke-1-m2-run.txt
+- commit in onPartitionsRevoked recommended: source: ConsumerRebalanceListener javadoc, "It is recommended that offsets should be committed in this callback", https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/consumer/ConsumerRebalanceListener.html
+- leaderEpoch 0, metadata "", commitTimestamp: 03-r2-c-one-records.txt
+- offsets.retention.minutes=10080, 7 days = 10080 / 60 / 24; expired once the group is empty: 02-broker-configs.txt; source: broker config offsets.retention.minutes, "committed offset of a specific partition will be expired and discarded when", https://kafka.apache.org/44/configuration/broker-configs/
+- 500 ≈ 5 × 100: example: Check yourself 1 (5 s of auto-commit interval at 100 records a second)
+- 7 to 380, 2 to 30, about 1,780 each (Check yourself): 03-r2-k-auto-3-count.txt (7), 03-r2-k-auto-2-count.txt (380), 03-r2-k-before-1-count.txt (2), 03-r2-k-before-2-count.txt (30), 03-r2-k-early-1-count.txt (1781)
+- 2 s after start: example: Check yourself 3
+- the animation: partition 0 bookmark 29524 and 7 repeated (29524 to 29530 = 29524 + 7 - 1): 03-r2-k-after-1-a.txt (committed {0=29524, ...}), 03-r2-k-after-1-count.txt (partition 0: 7 duplicates); 29517-29523, 29531: example: neighbouring offsets drawn around them; 138 to 1,208: the rebalance row above
+
+# Lesson 4
+(Dead, stuck, eager-pause and lag results measured again with tools/measure/Committer.java, CommitterR.java, run-ts and Watcher.java: 04-r2a-*, 04-r2b-* captures; drivers in tools/measure/drivers/04-r2a-*, 04-r2b-*.)
+- defaults heartbeat.interval.ms 3 s, session.timeout.ms 45 s, max.poll.interval.ms 300000 = 5 minutes, max.poll.records 500: 02-defaults-log.txt; 5 = 300000 / 60000
+- classic heartbeats from a background thread: the WARN's thread name [kafka-coordinator-heartbeat-thread | pi-2] in 04-r2b-pi-2-m1.txt; new protocol: [consumer_background_thread] in 04-r2b-pi-new-1-m1.txt
+- dead, three runs each, kill (line 6 of each capture, the date before docker kill, e.g. 04-r2a-dead-dyn-1.txt) to the first assigned line holding the killed member's partitions (random wait before each kill: 0-2 s, 0-5 s for the new protocol: tools/measure/drivers/04-r2a-dead.sh, 04-r2a-static.sh):
+  - session.timeout.ms=10000, 9.8 to 12.2 s, four runs: 9.77 ≈ 64.610 - 54.836 (an earlier run, 04-sess-kill-time.txt, 04-sess-w1.txt); 12.2 ≈ 58.740 - 46.543 (04-r2a-dead-dyn-1.txt); 12.0 ≈ 44.933 - 32.900 (04-r2a-dead-dyn-2.txt); 10.6 ≈ 31.418 - 20.823 (04-r2a-dead-dyn-3.txt)
+  - default 45 s, 43.3 to 43.8 s: 43.8 ≈ 111.814 - 67.970 (04-r2a-dead-def-1.txt, 03:42:07.970 to 03:42:51.814); 43.7 ≈ 71.308 - 27.633 (04-r2a-dead-def-2.txt); 43.3 ≈ 89.680 - 46.416 (04-r2a-dead-def-3.txt)
+  - static, session.timeout.ms=30000, 29.8 to 30.8 s, four runs: 29.76 ≈ 49.298 - 19.536 (an earlier run, 04-sess-static-kill-time.txt, 04-sess-static-w1.txt); 30.3 ≈ 41.188 - 10.852 (04-r2a-static-1.txt); 30.2 ≈ 43.645 - 13.448 (04-r2a-static-2.txt); 30.8 ≈ 44.723 - 13.970 (04-r2a-static-3.txt)
+  - new protocol, 40.7 to 44.4 s and 44.4 to 46.9 s, four runs: 44.4 ≈ 50.625 - 6.229 and 46.9 ≈ 53.117 - 6.229 (an earlier run, 04-sess-new-kill-time.txt, 04-sess-new-w3.txt, 04-sess-new-w1.txt); 41.9 ≈ 68.745 - 26.872 and 45.4 ≈ 72.279 - 26.872 (04-r2a-dead-new-1.txt); 42.5 ≈ 91.016 - 48.553 and 44.4 ≈ 92.984 - 48.553 (04-r2a-dead-new-2.txt); 40.7 ≈ 52.968 - 12.278 and 44.9 ≈ 57.191 - 12.278 (04-r2a-dead-new-3.txt); others not revoked: same captures (no revoked line between the kill and the final stop)
+- still listed with 2 partitions 12 s after the kill, all three runs: 12.2 ≈ 23.083 - 10.852 (04-r2a-static-1.txt); 12.2 ≈ 25.658 - 13.448 (04-r2a-static-2.txt); 12.2 ≈ 26.183 - 13.970 (04-r2a-static-3.txt)
+- new protocol: ConfigException session.timeout.ms: 04-sess-refuse.txt
+- group.consumer.session.timeout.ms=45000, min 45000, max 60000; group.consumer.heartbeat.interval.ms=5000: 02-broker-configs.txt
+- consumer.session.timeout.ms and consumer.heartbeat.interval.ms group configs, defaults 45000 and 5000: source: https://kafka.apache.org/44/configuration/group-configs/ (not run in this course)
+- max.poll.interval.ms, three runs (04-r2b-pi-2, -3, -4; pi-1 isn't used: its group already had bookmarks, {0=10000, ...}, so it polled nothing, 04-r2b-pi-1-m1.txt): polled 500 to the WARN 9.99 to 10.05 s: 10.034 ≈ 17.062 - 7.028 (04-r2b-pi-2-m1.txt), 9.992 ≈ 18.892 - 8.900 (04-r2b-pi-3-m1.txt), 10.052 ≈ 31.428 - 21.376 (04-r2b-pi-4-m1.txt); m2 assigned all six 27 to 55 ms later: 40 = 102 - 62 (04-r2b-pi-2-m2.txt 03:46:17.102), 27 = 919 - 892 (04-r2b-pi-3-m2.txt), 55 = 483 - 428 (04-r2b-pi-4-m2.txt)
+- the excerpt: 04-r2b-pi-2-m1.txt, 04-r2b-pi-2-m2.txt
+- 15000 = 500 × 30      ms per batch: work.ms=30 on the command in 04-r2b-pi-2-m1.txt, polled 500
+- CommitFailedException text, the same in all three runs: 04-r2b-pi-2-m1.txt, 04-r2b-pi-3-m1.txt, 04-r2b-pi-4-m1.txt
+- a member that catches the exception rejoins within a second, 0.89 to 0.93 s: 0.901 ≈ 27.228 - 26.327 (04-r2b-pi-r-1-m1.txt), 0.893 ≈ 30.155 - 29.262 (04-r2b-pi-r-2-m1.txt), 0.931 ≈ 31.134 - 30.203 (04-r2b-pi-r-3-m1.txt); the group rebalances again: m2's revoked/assigned lines in 04-r2b-pi-r-1-m2.txt
+- new protocol, three runs: polled 500 to WARN 14.7 to 14.9 s: 14.764 ≈ 31.916 - 17.152, 14.891, 14.903, 14.903 (04-r2b-pi-new-1-m1.txt); 14.826, 14.897, 14.896, 14.903 (04-r2b-pi-new-2-m1.txt); 14.740, 14.893 (04-r2b-pi-new-3-m1.txt); commit failed with unknown member ID: same captures; rejoined 0.1 s later: 0.104 ≈ 32.463 - 32.359 (04-r2b-pi-new-1-m1.txt; all eight rejoins 0.104 to 0.108 s); partitions 0-2 in 7 of 8 rejoins (the 8th "assigned []", 04-r2b-pi-new-3-m1.txt 03:55:00.700); never committed: no "m1 committed" line in the three captures; about 15 s apart: the polled lines (e.g. 15.436 ≈ 32.588 - 17.152)
+- static member over max.poll.interval.ms: partitions not reassigned until the session timeout: source: consumer config max.poll.interval.ms, "partitions will not be immediately reassigned", https://kafka.apache.org/44/configuration/consumer-configs/
+- eager pause with a slow member, 11 runs each, 10 to 4,282 ms and 233 to 419 ms. Two earlier ones each: 1,346 and 1,347 ms (04-mp500-r1-w1.txt, 04-mp500-r2-w1.txt), 419 and 333 ms (04-mp50-r1-w1.txt, 04-mp50-r2-w1.txt). Six with random waits between s2 and w1 and before w3: 3333, 349, 342, 3350, 10, 3322 ms (04-r3-mp500-summary.txt; in the 10 ms run s2 was the one that waited, 2,681 ms), 369, 383, 376, 360, 364, 372 ms (04-r3-mp50-summary.txt). Three with a random wait before w3 only (a first attempt with w1 started first wasn't kept: its driver is tools/measure/drivers/04-r2b-e4.sh): max.poll.records=500: 4,281 ms (04:14:17.506 to 04:14:21.787, 04-r2b-mp500-1-w1.txt), 1,326 ms (04:15:02.017 to 04:15:03.343, 04-r2b-mp500-2-w1.txt), 4,282 ms (04:15:40.760 to 04:15:45.042, 04-r2b-mp500-3-w1.txt); max.poll.records=50: 250 ms (04:16:18.382 to 04:16:18.632, 04-r2b-mp50-1-w1.txt), 297 ms (04:16:52.881 to 04:16:53.178, 04-r2b-mp50-2-w1.txt), 233 ms (04:17:28.810 to 04:17:29.043, 04-r2b-mp50-3-w1.txt)
+- 5000 = 500 × 10      ms per batch at 10 ms per record, 500 per poll; 0.5 s:
+- 500 = 50 × 10      ms per batch at 50 per poll (04-r2b-mp50-1-s2.txt: work.ms=10 max.poll.records=50)
+- stays under one batch: 04-r2b-mp500-3-w1.txt (4,282 < 5,000 ms), 04-mp50-r1-w1.txt (419 < 500 ms), the largest of each
+- lag: producer 200/s, Committer work.ms=10 (at most 100 a second per member): 04-r2b-lag-3-producer.txt, the commands in 04-r2b-lag-3-c1.txt
+- the describe excerpt: 04-r2b-lag-3-describe-1member.txt (04:10:53.636)
+- read every 10 to 15 s: the sleep 12 / sleep 8 loops of 04-r2b-lag-3-describe-1member.txt and 04-r2b-lag-3-describe-3members.txt (each describe itself takes 1 to 3 s: the times in them)
+- one run (lag-3), 1 member: 699 = 116 + 117 + 117 + 117 + 116 + 116 (04:10:53.636), 7,181 = 1173 + 1343 + 1003 + 1173 + 1146 + 1343 (04:11:53.830): 04-r2b-lag-3-describe-1member.txt; 60.2 ≈ 113.830 - 53.636
+- 1 member, +96 to +108 a second, three runs, first to last describe: 102 ≈ (6682 - 1791) / 47.8 (04-r2b-lag-1-describe-1member.txt, 04:04:54.185 to 04:05:41.971); 96 ≈ (6220 - 1827) / 45.6 (04-r2b-lag-2-describe-1member.txt, 04:07:58.782 to 04:08:44.404); 108 ≈ (7181 - 699) / 60.2 (lag-3)
+- one run (lag-3), 3 members: 8,207 = 1826 + 671 + 842 + 2172 + 841 + 1855 (04:12:32.901), 5,173 = 465 + 688 + 1192 + 976 + 1000 + 852 (04:13:06.261): 04-r2b-lag-3-describe-3members.txt; 33.4 ≈ 66.261 - 32.901
+- 3 members, −80 to −118 a second, three runs, third to last describe (c2 and c3 had their partitions by then): 80 ≈ (7663 - 5090) / 32.2 (04-r2b-lag-1-describe-3members.txt, 04:06:22.009 to 04:06:54.201); 118 ≈ (7504 - 3577) / 33.4 (04-r2b-lag-2-describe-3members.txt, 04:09:23.270 to 04:09:56.657); 91 ≈ (8207 - 5173) / 33.4 (lag-3)
+- 300 = 100 × 3      at most, processed a second by 3 members at 100 each
+- 100 = 300 - 200      at most, the lag shrinks a second with 200 produced
+- about −80 between most readings (8 of the 12 steps in the three runs from the second reading on are −78 to −81): 80 ≈ (6806 - 5965) / 10.7 (04-r2b-lag-1-describe-3members.txt)
+- one stretch at −198 (lag-2; the batch cause is inferred, not measured): 198 ≈ (6638 - 4532) / 10.65 (04-r2b-lag-2-describe-3members.txt, 04:09:34.018 to 04:09:44.669)
+- 0 within 15 s of the producer stopping, each run (upper bound: first zero describe): 14.3 ≈ 19.080 - 4.825 (04-r2b-lag-1-stop-producer.txt 04:07:04.825, 04-r2b-lag-1-describe-drain.txt 04:07:19.080); 14.0 ≈ 22.451 - 8.418 (04-r2b-lag-2-describe-drain.txt, 04:10:08.418 to 04:10:22.451); 13.9 ≈ 30.939 - 17.020 (04-r2b-lag-3-describe-drain.txt, 04:13:17.020 to 04:13:30.939); 2,895 = 291 + 461 + 779 + 451 + 451 + 462 at 04:13:17.074 (04-r2b-lag-3-describe-drain.txt)
+- the highest of lag-3, 8,849 = 1433 + 1278 + 1449 + 1779 + 1448 + 1462 (04-r2b-lag-3-describe-3members.txt, 04:12:21.906)
+- 44 ≈ 8849 / 200      seconds of production at 200 a second
+- 88 ≈ 8849 / 100      seconds to zero at 100 a second net
+- 100 a second net = 300 - 200      three members at up to 100 each (work.ms=10 in 04-r2b-lag-3-c1.txt), 200 produced (04-r2b-lag-3-producer.txt)
+- has no active members, CONSUMER-ID '-', state Empty: 04-r2b-lag-3-describe-final.txt, 04-r2b-lag-3-describe-state.txt; also 04-lag-after-stop.txt, 04-lag-after-stop-state.txt
+- states seen: classic Stable, PreparingRebalance, Stable (04-st-poll-a.txt, 04-st-poll-b.txt, 04-st-poll-c.txt; again in 04-r2a-state-classic-1.txt, 04-r2a-state-classic-2.txt, 04-r2a-state-classic-3.txt); consumer Stable, Reconciling, Stable, Assigning, Empty (04-st-new-poll-a.txt, 04-st-new-poll-b.txt, 04-st-new-poll-c.txt; again in 04-r2a-state-consumer-1.txt, 04-r2a-state-consumer-2.txt, 04-r2a-state-consumer-3.txt); CompletingRebalance not caught in a sample (nor in the 04-r2a runs)
+- Reconciling about 5 s when w3 joined: 04-st-new-poll-a.txt, 04-st-new-poll-b.txt, 04-st-new-poll-c.txt, w3 got [2, 5] at 07:37:00.059 (04-st-new-w3-start.txt); in the three 04-r2a-state-consumer runs, two samples about 2.6 s apart (e.g. 04:25:56.850, 04:25:59.426 in 04-r2a-state-consumer-1.txt) and w3's partitions 5.0 s after its empty assignment (04-r2a-state-consumer-1.txt lines 35, 41)
+- state meanings, consumer: source: KIP-848 ("When the group epoch is larger than the assignment epoch, the consumer group is ASSIGNING", "Until all the members have converged to the group epoch, the consumer group is RECONCILING", EMPTY, STABLE, DEAD), URL above; classic: source: KIP-345 background (PREPARE_REBALANCE "wait for all the members to rejoin the group", COMPLETING_REBALANCE "All current members are informed to send SyncGroupRequest"), URL above; all states: GroupState javadoc, https://kafka.apache.org/44/javadoc/org/apache/kafka/common/GroupState.html
+- seventh member idle: 02-seven-describe-members.txt
+- about 45 s after a crash (checklist): the default session.timeout.ms 45000 (02-defaults-log.txt); 43.3 to 43.8 s classic, 40.7 to 46.9 s new protocol, above
+- 25 = 500 × 0.05      seconds per batch, Check yourself 1 (example)
+- 500 = 500 × 1      seconds per batch at 1 s per record, Check yourself 1 (example)
+- 60 = 6000 / 100      Check yourself 2 (example)
+- the animation: 9.8-12.2 s, 43.3-43.8 s, 29.8-30.8 s, 9.99-10.05 s, 27-55 ms, 233-419 ms, 10-4,282 ms: the rows above; m1 polled 500 at 03:46:07.028: 04-r2b-pi-2-m1.txt; bars 699, 2188, 4128, 5724, 7181 (04-r2b-lag-3-describe-1member.txt), 8849, 7365, 5173 (04-r2b-lag-3-describe-3members.txt), 0 (04-r2b-lag-3-describe-drain.txt)
+- 2,188 = 320 + 319 + 448 + 333 + 448 + 320      04-r2b-lag-3-describe-1member.txt (04:11:08.857, animation)
+- 4,128 = 506 + 675 + 809 + 652 + 810 + 676      04-r2b-lag-3-describe-1member.txt (04:11:23.593, animation)
+- 5,724 = 961 + 850 + 1021 + 1021 + 1021 + 850      04-r2b-lag-3-describe-1member.txt (04:11:38.286, animation)
+- 7,365 = 1226 + 991 + 990 + 1742 + 991 + 1425      04-r2b-lag-3-describe-3members.txt (04:12:44.688, animation)
+
+# Practical 1
+- four terminals: example: the page's own count (s1 in terminal 1, s2 and s3 in 2 and 3, the --describe from a fourth)
+- 11,700 = 2000 + 1700 + 2000 + 2000 + 2000 + 2000      total lag, first look (05-walk-p1-lag1a.txt)
+- 11,300 = 2000 + 1300 + 2000 + 2000 + 2000 + 2000      total lag, second look (05-walk-p1-lag1b.txt)
+- 12.4 ≈ 52.352 - 39.981      seconds between the two looks (the "# run at" lines of 05-walk-p1-lag1a.txt and 05-walk-p1-lag1b.txt)
+- 32 ≈ 400 / 12.4      orders a second, one member
+- 353 ≈ 11300 / 32      seconds at that rate: "about 6 minutes"
+- 9,600 = 1600 + 1900 + 1600 + 2000 + 1900 + 600      total lag, three members, first look (05-walk-p1-lag3a.txt)
+- 8,400 = 1200 + 1900 + 1200 + 2000 + 1900 + 200      second look (05-walk-p1-lag3b.txt)
+- 10.4 ≈ 28.709 - 18.326      seconds between them
+- 33 ≈ 100 / 3.03      orders a second, one member: processed 100 every 3.03 s (33.505 → 36.534 → 39.570 in 05-walk-p1-s1-tuned.txt; s2, s3 the same)
+- 100 ≈ 3 * 33      three members
+- 85 ≈ 8400 / 100      seconds at that rate
+- 96 ≈ 64.782 - 28.709 + 60      s3's last processed 100 at 08:21:04.782 (05-walk-p1-s3.txt) after the second look at 08:19:28.709
+- 3,200 = 1200 + 2000      s3's partitions 4 and 5 at the second look (05-walk-p1-lag3b.txt)
+- 19 = 12019 - 12000      repeats, auto (05-walk-p1-auto-count.txt); the first run's file had 4019 lines (the walker's report), the restart's bookmarks sum to 4000 (05-walk-p1-a1-run2.txt)
+- 18 = 12018 - 12000      repeats, after (05-walk-p1-after-count.txt)
+- 500 = 12500 - 12000      repeats, slow (05-walk-p1-slow-count.txt): the failed run's file holds its 500 lines (05-walk-p1-s1-fail.txt), never committed
+- 493 = 12000 - 11507      missing, before (05-walk-p1-before-count.txt); = 500 - 7, offsets 7-499 of partition 0 (05-walk-p1-before-awk.txt, bookmarks in 05-walk-p1-b1-run2.txt)
+- 15 s after its poll: 15.2 ≈ 07.887 + 60 - 52.736      assigned to stopped (05-walk-p1-s1-fail.txt); a batch is 500 × 30 ms
+- 15 = 500 * 30 / 1000      seconds per batch of 500 at 30 ms
+- 3 = 100 * 30 / 1000      seconds per batch of 100
+- 2.5 s per batch at 5 ms: 2.557 ≈ 15.089 - 12.532      (05-walk-p1-a1-run1.txt)
+- 10 s instead of 45: source: 45 s is session.timeout.ms's default (lesson 4, https://kafka.apache.org/44/configuration/consumer-configs/); 10000 is on the command
+- 5 s auto.commit.interval.ms: source: the default, https://kafka.apache.org/44/configuration/consumer-configs/

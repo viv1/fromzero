@@ -1,0 +1,3 @@
+$ date +%T.%3N; docker kill fzv-kafka-consumer-groups-deep-m5-run-k-before-2-a
+04:13:46.803
+fzv-kafka-consumer-groups-deep-m5-run-k-before-2-a

@@ -1,0 +1,23 @@
+$ docker exec -i fzv-pg-explain-in-depth-p2 psql -U postgres -d shop <<'SQL'
+PREPARE by_status(text) AS SELECT count(*), sum(total_cents) FROM orders WHERE status = $1;
+EXPLAIN EXECUTE by_status('delivered');
+EXPLAIN EXECUTE by_status('pending');
+SQL
+PREPARE
+                                        QUERY PLAN                                        
+------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=32326.53..32326.54 rows=1 width=16)
+   ->  Gather  (cost=32326.31..32326.52 rows=2 width=16)
+         Workers Planned: 2
+         ->  Partial Aggregate  (cost=31326.31..31326.32 rows=1 width=16)
+               ->  Parallel Seq Scan on orders  (cost=0.00..27578.67 rows=749528 width=4)
+                     Filter: (status = 'delivered'::text)
+(6 rows)
+
+                                              QUERY PLAN                                              
+------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=1217.33..1217.34 rows=1 width=16)
+   ->  Index Scan using orders_status_created_at_idx on orders  (cost=0.43..1214.66 rows=533 width=4)
+         Index Cond: (status = 'pending'::text)
+(3 rows)
+

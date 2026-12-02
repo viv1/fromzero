@@ -1,0 +1,12 @@
+$ KCG_PREFIX=fzv-kafka-consumer-groups-deep-walk1x ./lab setup p1
+found the network fzv-kafka-consumer-groups-deep-walk1x-net without the label fromzero.course=kafka-consumer-groups-deep.
+./lab setup didn't create them, so setup won't use them. Nothing was changed.
+If they're this course's, made by hand: remove them yourself (docker network rm fzv-kafka-consumer-groups-deep-walk1x-net), then ./lab setup p1 again.
+If they're something else of yours: leave them, and run the lab under other names: KCG_PREFIX=kcg2 ./lab setup p1
+[exit 1]
+$ KCG_PREFIX=fzv-kafka-consumer-groups-deep-walk1x ./lab reset p1 --yes
+found the network fzv-kafka-consumer-groups-deep-walk1x-net without the label fromzero.course=kafka-consumer-groups-deep.
+./lab setup didn't create them, so reset won't remove them. Nothing was changed.
+If they're this course's, made by hand: remove them yourself (docker network rm fzv-kafka-consumer-groups-deep-walk1x-net), then ./lab reset p1 again.
+If they're something else of yours: leave them, and run the lab under other names: KCG_PREFIX=kcg2 ./lab reset p1
+[exit 1]

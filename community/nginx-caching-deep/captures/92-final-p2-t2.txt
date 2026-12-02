@@ -1,0 +1,6 @@
+$ curl -si http://localhost:18591/products/1 | grep -E 'X-Cache|path'
+X-Cache-Status: MISS
+{"path": "/products/1", "host": "localhost", "user": "nobody", "answer": 1}
+$ curl -si http://localhost:18591/products/1 | grep -E 'X-Cache|path'
+X-Cache-Status: HIT
+{"path": "/products/1", "host": "localhost", "user": "nobody", "answer": 1}

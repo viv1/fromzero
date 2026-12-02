@@ -1,0 +1,4 @@
+$ cat sink/before2-*.txt | wc -l
+11519
+$ cut -d' ' -f1 sink/before2-*.txt | sort -u | wc -l
+11519

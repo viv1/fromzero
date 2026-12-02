@@ -1,0 +1,7 @@
+$ docker exec fzv-nginx-caching-deep-final0-nginx find /var/cache/nginx/api -type f -delete
+$ curl -si -b session=alice http://localhost:18590/account | grep -E 'X-Cache|user'
+X-Cache-Status: MISS
+{"page": "account", "user": "alice", "made_at": "12:11:42"}
+$ curl -si -b session=bob http://localhost:18590/account | grep -E 'X-Cache|user'
+X-Cache-Status: MISS
+{"page": "account", "user": "bob", "made_at": "12:11:43"}

@@ -1,0 +1,6 @@
+$ docker exec fzv-linux-networking-zero-fix-lab bash -c '(ip netns exec green timeout 4 tcpdump -lnni veth-green udp port 53 2>/dev/null &); sleep 1; ip netns exec red curl -sS -o /dev/null http://web.lab:8080/; sleep 1'
+10:50:57.199692 IP 10.0.1.2.52509 > 10.0.1.3.53: 55361+ A? web.lab. (25)
+10:50:57.199716 IP 10.0.1.2.52509 > 10.0.1.3.53: 19266+ AAAA? web.lab. (25)
+10:50:57.199772 IP 10.0.1.3.53 > 10.0.1.2.52509: 55361* 1/0/0 A 10.0.2.2 (41)
+10:50:57.199809 IP 10.0.1.3.53 > 10.0.1.2.52509: 19266 Refused 0/0/0 (25)
+

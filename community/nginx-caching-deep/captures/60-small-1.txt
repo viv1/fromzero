@@ -1,0 +1,24 @@
+$ ~/fromzero/my-guides/nginx-caching-deep/tools/measure/scripts/l5-small.sh s1   # run 1, fresh nginx container
+right after: files 40, 4224 KB
+t=1 s: files 40, 4224 KB
+t=2 s: files 40, 4224 KB
+t=3 s: files 10, 1224 KB
+t=4 s: files 10, 1224 KB
+t=5 s: files 10, 1224 KB
+t=6 s: files 10, 1224 KB
+t=7 s: files 10, 1224 KB
+t=8 s: files 10, 1224 KB
+t=9 s: files 10, 1224 KB
+t=10 s: files 10, 1224 KB
+t=11 s: files 10, 1224 KB
+t=12 s: files 10, 1224 KB
+t=13 s: files 10, 1224 KB
+t=14 s: files 10, 1224 KB
+t=15 s: files 10, 1224 KB
+t=16 s: files 10, 1224 KB
+t=17 s: files 10, 1224 KB
+t=18 s: files 10, 1224 KB
+t=19 s: files 10, 1224 KB
+t=20 s: files 10, 1224 KB
+n still on disk:
+31 32 33 34 35 36 37 38 39 40 

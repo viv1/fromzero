@@ -1,0 +1,25 @@
+$ ./lab check p1
+
+checking p1
+  PASS llama.cpp build 12774 in llama/
+  PASS models/qwen2.5-0.5b-instruct-fp16.gguf
+  PASS models/qwen2.5-0.5b-instruct-q8_0.gguf is a GGUF file, 50%-56% of fp16's size
+  PASS models/qwen2.5-0.5b-instruct-q4_k_m.gguf is a GGUF file, 36%-42% of fp16's size
+  PASS report/ is next to lab
+  PASS report/bench.jsonl has a prefill and a decode test for fp16, q8_0 and q4_k_m
+  PASS report/kv-2048.txt: the KV cache is 24.00 MiB
+  PASS report/kv-8192.txt: the KV cache is 96.00 MiB
+  PASS report/kv-32768.txt: the KV cache is 384.00 MiB
+  PASS report/ppl-fp16.txt has a final perplexity
+  PASS report/ppl-q8_0.txt has a final perplexity
+  PASS report/ppl-q4_k_m.txt has a final perplexity
+  PASS report/answer-fp16.txt has the answer to the sky question
+  PASS report/answer-q8_0.txt has the answer to the sky question
+  PASS report/answer-q4_k_m.txt has the answer to the sky question
+  PASS report/report.py exists
+  PASS python3 report/report.py prints a row for fp16, q8_0 and q4_k_m
+  PASS its fp16 row: 1266 MB, decode 190 t/s, perplexity 14.1747 (the file, bench.jsonl, ppl-fp16.txt)
+  PASS its q8_0 row: 676 MB, decode 298 t/s, perplexity 14.2517 (the file, bench.jsonl, ppl-q8_0.txt)
+  PASS its q4_k_m row: 491 MB, decode 320 t/s, perplexity 14.8644 (the file, bench.jsonl, ppl-q4_k_m.txt)
+
+20/20 passed

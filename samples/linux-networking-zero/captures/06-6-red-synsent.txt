@@ -1,0 +1,3 @@
+$ docker exec fzv-linux-networking-zero-m6-lab bash -c 'ip netns exec red ss -tn state syn-sent'
+Recv-Q Send-Q Local Address:Port  Peer Address:Port
+0      1           10.0.0.1:57948     10.0.0.2:8080

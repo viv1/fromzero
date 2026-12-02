@@ -1,0 +1,6 @@
+$ cat .git/HEAD
+ref: refs/heads/main
+$ cat .git/refs/heads/main
+785c39812d3433a188dc61c2616b1dd81e00dce3
+$ wc -c < .git/refs/heads/main
+      41

@@ -1,0 +1,54 @@
+$ bash tools/measure/scripts/l3-nosep.sh
+$ curl -si -b session=23 http://localhost:18093/nosep/9871
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:47 GMT
+Content-Type: application/json
+Content-Length: 93
+Connection: keep-alive
+X-Cache-Status: MISS
+
+{"user": "23", "host": "cache-origin:9000", "lang": "", "answer": 78, "made_at": "10:39:47"}
+
+$ curl -si -b session=3 http://localhost:18093/nosep/98712
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:47 GMT
+Content-Type: application/json
+Content-Length: 93
+Connection: keep-alive
+X-Cache-Status: HIT
+
+{"user": "23", "host": "cache-origin:9000", "lang": "", "answer": 78, "made_at": "10:39:47"}
+
+$ curl -si -b session=23 http://localhost:18093/userkey/9871
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:47 GMT
+Content-Type: application/json
+Content-Length: 93
+Connection: keep-alive
+X-Cache-Status: MISS
+
+{"user": "23", "host": "cache-origin:9000", "lang": "", "answer": 79, "made_at": "10:39:47"}
+
+$ curl -si -b session=3 http://localhost:18093/userkey/98712
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:48 GMT
+Content-Type: application/json
+Content-Length: 92
+Connection: keep-alive
+X-Cache-Status: MISS
+
+{"user": "3", "host": "cache-origin:9000", "lang": "", "answer": 80, "made_at": "10:39:48"}
+
+$ docker exec fzv-nginx-caching-deep-m3-nginx sh -c 'grep -la /nosep/987 $(find /var/cache/nginx/api -type f) | wc -l'
+1
+
+$ docker exec fzv-nginx-caching-deep-m3-nginx sh -c 'for f in $(grep -la /nosep/987 $(find /var/cache/nginx/api -type f)); do echo $f; strings $f | head -3; done'
+/var/cache/nginx/api/c/12/290fe6aaed129a284779527e42a2712c
+KEY: localhost/nosep/987123
+HTTP/1.1 200 OK
+Content-Type: application/json
+

@@ -1,0 +1,3 @@
+$ llama/llama-completion -m models/qwen2.5-0.5b-instruct-fp16.gguf -p 'Once upon a time' -n 30 -no-cnv --no-display-prompt --temp 0 2>/dev/null
+, there was a young man named John who lived in a small village. John was very curious and loved to explore the world around him. One day
+

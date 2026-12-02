@@ -1,0 +1,152 @@
+$ NAME=mp50-r2-s2 ./run Committer.java mp50 s2 after /work/mp50-r2-s2.out work.ms=10 auto.offset.reset=earliest max.poll.records=50 </dev/null
+07:39:39.096 s2 processed 0
+07:39:40.018 s2 processed 0
+07:39:41.024 s2 processed 0
+07:39:42.029 s2 processed 0
+07:39:43.034 s2 processed 0
+07:39:44.038 s2 processed 0
+07:39:45.002 s2 assigned [0, 1, 2]  committed {0=none, 1=none, 2=none}
+07:39:45.043 s2 processed 0
+07:39:45.069 s2 polled 50
+07:39:45.590 s2 committed {1=50} in 5 ms
+07:39:45.591 s2 polled 50
+07:39:46.102 s2 committed {1=100} in 2 ms
+07:39:46.102 s2 processed 100
+07:39:46.103 s2 polled 50
+07:39:46.613 s2 committed {1=150} in 2 ms
+07:39:46.614 s2 polled 50
+07:39:47.125 s2 committed {1=200} in 3 ms
+07:39:47.125 s2 processed 100
+07:39:47.125 s2 polled 50
+07:39:47.635 s2 committed {1=250} in 2 ms
+07:39:47.636 s2 polled 50
+07:39:48.146 s2 committed {1=300} in 2 ms
+07:39:48.146 s2 processed 100
+07:39:48.147 s2 polled 50
+07:39:48.656 s2 committed {1=350} in 2 ms
+07:39:48.657 s2 polled 50
+07:39:49.166 s2 committed {1=400} in 3 ms
+07:39:49.166 s2 processed 100
+07:39:49.167 s2 polled 50
+07:39:49.677 s2 committed {1=450} in 3 ms
+07:39:49.678 s2 polled 50
+07:39:50.187 s2 committed {1=500} in 2 ms
+07:39:50.187 s2 processed 100
+07:39:50.188 s2 polled 50
+07:39:50.697 s2 committed {1=550} in 2 ms
+07:39:50.698 s2 polled 50
+07:39:51.206 s2 committed {1=600} in 2 ms
+07:39:51.207 s2 processed 100
+07:39:51.207 s2 polled 50
+07:39:51.719 s2 committed {1=650} in 3 ms
+07:39:51.719 s2 polled 50
+07:39:52.239 s2 committed {1=700} in 7 ms
+07:39:52.239 s2 processed 100
+07:39:52.239 s2 polled 50
+07:39:52.767 s2 committed {1=750} in 2 ms
+07:39:52.768 s2 polled 50
+07:39:53.280 s2 committed {1=800} in 2 ms
+07:39:53.280 s2 processed 100
+07:39:53.281 s2 polled 50
+07:39:53.791 s2 committed {1=850} in 2 ms
+07:39:53.792 s2 polled 50
+07:39:54.301 s2 committed {1=900} in 2 ms
+07:39:54.302 s2 processed 100
+07:39:54.303 s2 revoked  [0, 1, 2]
+07:39:54.315 s2 assigned [0, 1]  committed {0=none, 1=900}
+07:39:54.332 s2 polled 50
+07:39:54.843 s2 committed {1=950} in 3 ms
+07:39:54.843 s2 polled 50
+07:39:55.353 s2 committed {1=1000} in 2 ms
+07:39:55.353 s2 processed 100
+07:39:55.353 s2 polled 50
+07:39:55.862 s2 committed {1=1050} in 2 ms
+07:39:55.863 s2 polled 50
+07:39:56.372 s2 committed {1=1100} in 2 ms
+07:39:56.372 s2 processed 100
+07:39:56.372 s2 polled 50
+07:39:56.881 s2 committed {1=1150} in 2 ms
+07:39:56.882 s2 polled 50
+07:39:57.391 s2 committed {1=1200} in 2 ms
+07:39:57.391 s2 processed 100
+07:39:57.391 s2 polled 50
+07:39:57.900 s2 committed {1=1250} in 2 ms
+07:39:57.901 s2 polled 50
+07:39:58.409 s2 committed {1=1300} in 2 ms
+07:39:58.409 s2 processed 100
+07:39:58.410 s2 polled 50
+07:39:58.918 s2 committed {1=1350} in 2 ms
+07:39:58.919 s2 polled 50
+07:39:59.427 s2 committed {1=1400} in 2 ms
+07:39:59.427 s2 processed 100
+07:39:59.428 s2 polled 50
+07:39:59.937 s2 committed {1=1450} in 2 ms
+07:39:59.937 s2 polled 50
+07:40:00.446 s2 committed {1=1500} in 2 ms
+07:40:00.446 s2 processed 100
+07:40:00.447 s2 polled 50
+07:40:00.956 s2 committed {1=1550} in 2 ms
+07:40:00.956 s2 polled 50
+07:40:01.465 s2 committed {1=1600} in 2 ms
+07:40:01.465 s2 processed 100
+07:40:01.466 s2 polled 50
+07:40:01.988 s2 committed {1=1650} in 2 ms
+07:40:01.988 s2 polled 50
+07:40:02.498 s2 committed {1=1700} in 2 ms
+07:40:02.498 s2 processed 100
+07:40:02.498 s2 polled 50
+07:40:03.007 s2 committed {1=1750} in 2 ms
+07:40:03.007 s2 processed 50
+07:40:03.008 s2 polled 50
+07:40:03.516 s2 committed {1=1800} in 2 ms
+07:40:03.517 s2 polled 50
+07:40:04.026 s2 committed {1=1850} in 2 ms
+07:40:04.026 s2 processed 100
+07:40:04.026 s2 polled 50
+07:40:04.535 s2 committed {1=1900} in 2 ms
+07:40:04.535 s2 polled 50
+07:40:05.044 s2 committed {1=1950} in 2 ms
+07:40:05.044 s2 processed 100
+07:40:05.044 s2 polled 50
+07:40:05.553 s2 committed {1=2000} in 2 ms
+07:40:05.554 s2 polled 50
+07:40:06.063 s2 committed {1=2050} in 2 ms
+07:40:06.063 s2 processed 100
+07:40:06.063 s2 polled 50
+07:40:06.573 s2 committed {1=2100} in 3 ms
+07:40:06.574 s2 polled 50
+07:40:07.083 s2 committed {1=2150} in 2 ms
+07:40:07.083 s2 processed 100
+07:40:07.083 s2 polled 50
+07:40:07.593 s2 committed {1=2200} in 2 ms
+07:40:07.594 s2 polled 50
+07:40:08.104 s2 committed {1=2250} in 3 ms
+07:40:08.104 s2 processed 100
+07:40:08.104 s2 polled 50
+07:40:08.613 s2 committed {1=2300} in 2 ms
+07:40:08.613 s2 polled 50
+07:40:09.122 s2 committed {1=2350} in 2 ms
+07:40:09.122 s2 processed 100
+07:40:09.123 s2 polled 50
+07:40:09.633 s2 committed {1=2400} in 2 ms
+07:40:09.634 s2 polled 50
+07:40:10.142 s2 committed {1=2450} in 2 ms
+07:40:10.142 s2 processed 100
+07:40:10.142 s2 polled 50
+07:40:10.651 s2 committed {1=2500} in 2 ms
+07:40:10.651 s2 polled 50
+07:40:11.159 s2 committed {1=2550} in 2 ms
+07:40:11.159 s2 processed 100
+07:40:11.160 s2 polled 50
+07:40:11.668 s2 committed {1=2600} in 2 ms
+07:40:11.668 s2 polled 50
+07:40:12.177 s2 committed {1=2650} in 2 ms
+07:40:12.177 s2 processed 100
+07:40:12.178 s2 polled 50
+07:40:12.687 s2 committed {1=2700} in 2 ms
+07:40:12.687 s2 polled 50
+07:40:13.196 s2 committed {1=2750} in 2 ms
+07:40:13.196 s2 processed 100
+07:40:13.196 s2 polled 50
+07:40:13.704 s2 leaving the group
+07:40:13.708 s2 revoked  [0, 1]

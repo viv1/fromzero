@@ -1,0 +1,3 @@
+$ grep -o 'after [0-9]* ms' ~/fromzero/my-guides/kafka-consumer-groups-deep/captures/03-r2-s-async-run-1.txt | awk '{print $2}' | sort -n | awk '{a[NR]=$1} END {print NR" commits, min "a[1]", median "a[int((NR+1)/2)]", max "a[NR]}'; echo FAILED lines: $(grep -c FAILED ~/fromzero/my-guides/kafka-consumer-groups-deep/captures/03-r2-s-async-run-1.txt)
+1450 commits, min 1, median 2, max 16
+FAILED lines: 0

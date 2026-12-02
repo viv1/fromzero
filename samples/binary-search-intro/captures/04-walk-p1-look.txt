@@ -1,0 +1,8 @@
+$ head -3 events.txt
+08:00:00
+08:00:00
+08:00:00
+$ tail -1 events.txt
+17:59:59
+$ wc -l events.txt
+100000 events.txt

@@ -1,0 +1,4 @@
+$ python3 count.py events.txt 12:00:00 12:00:00
+0 events from 12:00:00 to 12:00:00
+$ python3 count.py events.txt 09:00:00 09:59:59
+10098 events from 09:00:00 to 09:59:59

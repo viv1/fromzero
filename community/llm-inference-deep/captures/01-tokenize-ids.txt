@@ -1,0 +1,2 @@
+$ llama/llama-tokenize -m models/qwen2.5-0.5b-instruct-fp16.gguf -p "Schadenfreude 12345678 ☕" --ids --log-disable
+[30124, 21140, 24716, 793, 220, 16, 17, 18, 19, 20, 21, 22, 23, 25125, 243]

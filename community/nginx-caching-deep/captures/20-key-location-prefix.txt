@@ -1,0 +1,9 @@
+$ sh tools/measure/scripts/e9b.sh
+$ curl -s -D - -o /dev/null http://localhost:18088/v200/a?case=col | grep X-Cache
+X-Cache-Status: MISS
+$ curl -s -D - -o /dev/null http://localhost:18088/any/a?case=col | grep X-Cache
+X-Cache-Status: HIT
+$ curl -s -D - -o /dev/null http://localhost:18088/any/a?case=col2 | grep X-Cache
+X-Cache-Status: MISS
+$ curl -s -D - -o /dev/null http://localhost:18088/v200/a?case=col2 | grep X-Cache
+X-Cache-Status: HIT

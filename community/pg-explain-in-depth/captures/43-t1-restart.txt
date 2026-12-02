@@ -1,0 +1,2 @@
+$ docker restart fzv-pg-explain-in-depth-w3
+fzv-pg-explain-in-depth-w3

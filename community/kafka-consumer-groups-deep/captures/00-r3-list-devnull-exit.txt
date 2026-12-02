@@ -1,0 +1,4 @@
+$ ./kafka kafka-topics --list </dev/null; echo "exit $?"
+__consumer_offsets
+orders
+exit 0

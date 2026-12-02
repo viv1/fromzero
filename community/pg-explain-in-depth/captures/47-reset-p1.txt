@@ -1,0 +1,14 @@
+$ ./lab reset p1
+This removes the container fzv-pg-explain-in-depth-q1 and the volume fzv-pg-explain-in-depth-q1-data (all the data in it), then creates them again and replays the solution of p0.
+Your files in /tmp/fzv-pg-explain-in-depth/q1 stay as they are.
+Go on? [y/N]   ✓ removed the container fzv-pg-explain-in-depth-q1 and the volume fzv-pg-explain-in-depth-q1-data
+  starting Postgres 19.0 (a few seconds; longer the first time, while Docker downloads postgres:19.0)…
+  ✓ Postgres 19.0 in a container named fzv-pg-explain-in-depth-q1, data in the volume fzv-pg-explain-in-depth-q1-data (5 s)
+  kept your sql/shop.sql (delete it first for a fresh copy)
+  loading shop data from sql/shop.sql (about a minute)…
+  ✓ shop data loaded: 200,000 customers, 2,000,000 orders (67 s)
+  ✓ p0's solution again: 1 statement from its page (3 s)
+
+reset to the start of p1 in 1 min 16 s. psql in the container:  docker exec -it fzv-pg-explain-in-depth-q1 psql -U postgres -d shop
+(every command is in lab.log; ./lab reset p1 -v shows them as they run)
+[exit 0]

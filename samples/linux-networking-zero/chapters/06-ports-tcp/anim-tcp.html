@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ports, sockets and TCP</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+const card = (id, x, y, label, lines, tone, w) => ({ id, kind: "obj", x, y, w: w || 270, h: 30 + 15 * lines.length, label, lines, tone });
+const pkt = (id, label, tone) => ({ id, kind: "obj", x: 360, y: 200, w: 240, h: 45, label, lines: [], tone });
+Stage.run({
+  title: "A connection: opened, refused, timed out",
+  w: 960, h: 500,
+  prompt: "root@netlab:/#",
+  steps: [
+    { caption: "Blue runs a server: <code>nc</code> asks the kernel to <b>listen</b> on port 8080. <code>ss</code> shows the listening <b>socket</b>: port 8080 on every address (<code>0.0.0.0</code>).",
+      cmd: "ip netns exec blue ss -tlnp",
+      add: [{ id: "red", kind: "node", x: 30, y: 40, w: 300, h: 420, label: "red  10.0.0.1", tone: "bad" },
+            { id: "blue", kind: "node", x: 630, y: 40, w: 300, h: 420, label: "blue  10.0.0.2", tone: "svc" },
+            card("bs", 645, 90, "blue's sockets", ["LISTEN 0.0.0.0:8080  nc"], "pvc")] },
+    { caption: "Red connects. Its kernel picks a free <b>ephemeral port</b> (55578) and sends a <b>SYN</b>: \"let's talk\", from <code>10.0.0.1:55578</code> to <code>10.0.0.2:8080</code>.",
+      cmd: "echo hello | nc -N 10.0.0.2 8080",
+      add: [pkt("p", "[S]  SYN  :55578 -> :8080", "deploy")],
+      flows: [{ from: "red", to: "blue", n: 1, color: "deploy" }] },
+    { caption: "Blue's kernel answers <b>SYN-ACK</b>: \"yes, let's\".",
+      update: [{ id: "p", label: "[S.]  SYN-ACK", tone: "svc" }],
+      flows: [{ from: "blue", to: "red", n: 1, color: "svc" }] },
+    { caption: "Red sends <b>ACK</b>. Three packets, and both sides have the connection: <code>ESTAB</code>, the same four numbers seen from each end.",
+      update: [{ id: "p", label: "[.]  ACK", tone: "deploy" },
+               { id: "bs", h: 60, lines: ["LISTEN 0.0.0.0:8080  nc", "ESTAB  :8080 <-> 10.0.0.1:55578"] }],
+      add: [card("rs", 45, 90, "red's sockets", ["ESTAB  :55578 <-> 10.0.0.2:8080"], "pvc")],
+      flows: [{ from: "red", to: "blue", n: 1, color: "deploy" }] },
+    { caption: "Data (<code>[P.]</code>, 6 bytes), then each side sends <b>FIN</b>. Red closed first, so red keeps the connection as <code>TIME-WAIT</code> for a while.",
+      update: [{ id: "p", label: "[P.] hello  then  [F.]", tone: "deploy" },
+               { id: "rs", lines: ["TIME-WAIT :55578 -> :8080"] },
+               { id: "bs", h: 45, lines: ["LISTEN 0.0.0.0:8080  nc"] }],
+      flows: [{ from: "red", to: "blue", n: 2, color: "deploy" }, { from: "blue", to: "red", n: 1, color: "svc" }] },
+    { caption: "Stop the server and connect again. Blue's kernel answers the SYN with <b>RST</b> 13 microseconds later: <b>Connection refused</b>. The network worked; nothing listens.",
+      cmd: "ip netns exec red nc -zv -w2 10.0.0.2 8080",
+      update: [{ id: "bs", lines: ["(nothing listening)"] }, { id: "p", label: "[S] -> [R.]  RST", tone: "bad" }],
+      add: [card("res", 45, 200, "red", ["Connection refused  (at once)"], "bad")],
+      flows: [{ from: "red", to: "blue", n: 1, color: "deploy" }, { from: "blue", to: "red", n: 1, color: "bad" }] },
+    { caption: "A server on <code>127.0.0.1:8080</code> takes connections from blue itself only. Red's SYN is for <code>10.0.0.2:8080</code>, where nothing listens: refused again. Read the <b>address</b> column too.",
+      cmd: "ip netns exec blue nc -lk 127.0.0.1 8080",
+      update: [{ id: "bs", lines: ["LISTEN 127.0.0.1:8080  nc"] }],
+      add: [card("bl", 645, 200, "blue itself", ["nc -zv 127.0.0.1 8080: succeeded"], "#2f9e6b")],
+      flows: [{ from: "red", to: "blue", n: 1, color: "deploy" }, { from: "blue", to: "red", n: 1, color: "bad" }] },
+    { caption: "Back on <code>0.0.0.0</code>, but blue has <b>no route back</b> to red. Red's SYNs arrive, about one a second, and nothing comes back: <code>SYN-SENT</code>, then <b>timed out</b>.",
+      cmd: "ip netns exec red nc -zv -w5 10.0.0.2 8080",
+      remove: ["bl"],
+      update: [{ id: "bs", lines: ["LISTEN 0.0.0.0:8080  nc"] }, { id: "p", label: "[S] [S] [S] ...  no answer", tone: "warn" },
+               { id: "rs", lines: ["SYN-SENT :57948 -> :8080"] },
+               { id: "res", tone: "warn", lines: ["timed out (after 5 s)"] }],
+      flows: [{ from: "red", to: "blue", n: 5, color: "deploy" }] },
+    { caption: "The model: a <b>listening socket</b> is an address and a port; three packets open a connection. <b>Refused</b> = an RST came back (nothing listens there). <b>Timed out</b> = nothing came back (lost on the way, or the way back).",
+      focus: ["red", "blue", "bs", "rs", "res"] },
+  ],
+});
+</script></body></html>

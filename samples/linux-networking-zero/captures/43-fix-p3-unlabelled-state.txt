@@ -1,0 +1,23 @@
+$ docker exec fzv-linux-networking-zero-fix-lab bash -c '<routes, ip_forward, resolv.conf, iptables -S, state of blue processes (ps -o stat=,comm=)>' before and after ./lab-lookalike check p3; diff before.txt after.txt
+# the state:
+== red
+default via 10.0.1.1 dev veth-red 
+10.0.1.0/24 dev veth-red proto kernel scope link src 10.0.1.2 
+== blue
+default via 10.0.2.1 dev veth-blue 
+10.0.2.0/24 dev veth-blue proto kernel scope link src 10.0.2.2 
+== router
+10.0.1.0/24 dev veth-router proto kernel scope link src 10.0.1.1 
+10.0.2.0/24 dev r-blue proto kernel scope link src 10.0.2.1 
+net.ipv4.ip_forward = 1
+nameserver 10.0.1.3
+-P INPUT ACCEPT
+-P FORWARD ACCEPT
+-P OUTPUT ACCEPT
+-P INPUT ACCEPT
+-P FORWARD ACCEPT
+-P OUTPUT ACCEPT
+Ss   bash
+S    nc
+# diff before after (empty: nothing changed):
+[diff exit 0]

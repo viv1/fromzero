@@ -1,0 +1,9 @@
+$ python3 ctrlc.py
+--- sending Ctrl-C (\x03) to the pty at +6.0 s
+--- pty output (2 bytes), CR shown as \r:
+^C
+--- ./kafka client exited: yes, status 0
+--- docker exec broker-1 pgrep -fa 'throughput 50': exit 0
+6131 /opt/java/openjdk/bin/java -Xmx512m -Xms512m -server -XX:+UseG1GC -XX:MaxGCPauseMillis=20 -XX:InitiatingHeapOccupancyPercent=35 -XX:+ExplicitGCInvokesConcurrent -XX:MaxInlineLevel=15 -Dcom.sun.ma
+--- RESULT: ProducerPerformance with --throughput 50 still runs in broker 1: YES
+--- (killed it: pkill -f 'throughput 50' in broker 1)

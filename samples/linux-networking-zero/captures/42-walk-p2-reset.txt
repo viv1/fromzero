@@ -1,0 +1,8 @@
+$ ./lab reset p2 --yes
+This deletes every network namespace in fzv-linux-networking-zero-walk2-netlab, then rebuilds what p0, p1 built.
+Your files in ~/fromzero/.fz/scratch/linux-networking-zero/walk-p2/ws stay as they are.
+  ✓ deleted the namespaces in fzv-linux-networking-zero-walk2-netlab
+  ✓ rebuilt what p0 built
+  ✓ rebuilt what p1 built
+
+ready for p2

@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m8-lab bash -c 'grep hosts /etc/nsswitch.conf'
+hosts:          files dns

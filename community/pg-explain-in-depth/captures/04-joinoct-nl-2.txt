@@ -1,0 +1,40 @@
+$ docker exec fzv-pg-explain-in-depth-l4b psql -U postgres -d shop -c "SET max_parallel_workers_per_gather = 0; SET enable_hashjoin = off; SET enable_mergejoin = off" -c "EXPLAIN ANALYZE SELECT c.country, count(*) AS orders, sum(o.total_cents) AS revenue_cents FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.created_at >= '2026-10-01' AND o.created_at < '2026-11-01' GROUP BY c.country ORDER BY revenue_cents DESC"
+SET
+SET
+SET
+                                                                                    QUERY PLAN                                                                                    
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=51432.99..51433.01 rows=8 width=19) (actual time=702.208..702.213 rows=8.00 loops=1)
+   Sort Key: (sum(o.total_cents)) DESC
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=199020
+   ->  HashAggregate  (cost=51432.79..51432.87 rows=8 width=19) (actual time=702.133..702.140 rows=8.00 loops=1)
+         Group Key: c.country
+         Batches: 1  Memory Usage: 32kB
+         Buffers: shared hit=199017
+         ->  Nested Loop  (cost=1721.53..50997.46 rows=58044 width=7) (actual time=10.490..643.396 rows=56987.00 loops=1)
+               Buffers: shared hit=199017
+               ->  Bitmap Heap Scan on orders o  (cost=1721.10..19258.76 rows=58044 width=12) (actual time=8.663..31.083 rows=56987.00 loops=1)
+                     Recheck Cond: ((created_at >= '2026-10-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-11-01 00:00:00+00'::timestamp with time zone))
+                     Heap Blocks: exact=476
+                     Buffers: shared hit=784
+                     ->  Bitmap Index Scan on orders_status_created_at_idx  (cost=0.00..1706.59 rows=58044 width=0) (actual time=8.472..8.472 rows=56987.00 loops=1)
+                           Index Cond: ((created_at >= '2026-10-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-11-01 00:00:00+00'::timestamp with time zone))
+                           Index Searches: 9
+                           Buffers: shared hit=308
+               ->  Memoize  (cost=0.43..0.61 rows=1 width=11) (actual time=0.010..0.010 rows=1.00 loops=56987)
+                     Cache Key: o.customer_id
+                     Cache Mode: logical
+                     Estimates: capacity=50174 distinct keys=50174 lookups=58044 hit percent=13.56%
+                     Hits: 7423  Misses: 49564  Evictions: 0  Overflows: 0  Memory Usage: 5809kB
+                     Buffers: shared hit=198233
+                     ->  Index Scan using customers_pkey on customers c  (cost=0.42..0.60 rows=1 width=11) (actual time=0.009..0.009 rows=1.00 loops=49564)
+                           Index Cond: (id = o.customer_id)
+                           Index Searches: 49564
+                           Buffers: shared hit=198233
+ Planning:
+   Buffers: shared hit=184
+ Planning Time: 2.200 ms
+ Execution Time: 704.318 ms
+(32 rows)
+

@@ -1,0 +1,9 @@
+$ KCG_PREFIX=fzv-kafka-consumer-groups-deep-walk0 python3 ctrlc.py
+ProducerPerformance processes in the broker before: 1
+while running: 2
+terminal: Option --producer-props has been deprecated and will be removed in a future version. Use --command-property instead.
+501 records sent, 100.1 records/sec (0.01 MB/sec), 12.2 ms avg latency, 505.0 ms max latency.
+^C
+CLI exit: (19, 0)
+after Ctrl-C, 3 s more: 2
+after Ctrl-C, 15 s more: 2

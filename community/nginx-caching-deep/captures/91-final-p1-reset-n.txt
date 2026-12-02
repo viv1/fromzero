@@ -1,0 +1,4 @@
+$ ./lab reset p1
+This removes the container fzv-nginx-caching-deep-final0-nginx and the container fzv-nginx-caching-deep-final0-origin and creates them again (nginx's cache goes with its container).
+Your files in ~/fromzero/.fz/scratch/nginx-caching-deep/final-p01/ws (origin/ and nginx/) move into a new folder before-reset-<date>/; nothing is deleted.
+Go on? [y/N] 

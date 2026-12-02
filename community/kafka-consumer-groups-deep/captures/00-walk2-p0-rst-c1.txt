@@ -1,0 +1,12 @@
+$ NAME=c1 ./run Watcher.java watchers-coop c1 partition.assignment.strategy=org.apache.kafka.clients.consumer.CooperativeStickyAssignor
+05:05:33.096 c1 read 0 from []
+05:05:34.001 c1 read 0 from []
+05:05:35.006 c1 read 0 from []
+05:05:35.979 c1 assigned [0, 1, 2, 3, 4, 5]  now [0, 1, 2, 3, 4, 5]
+05:05:36.016 c1 read 0 from []
+05:05:37.007 c1 read 29633 from [0, 1, 2, 3, 4, 5]
+05:05:38.008 c1 read 200 from [0, 1, 2, 3, 4, 5]
+05:05:39.009 c1 read 201 from [0, 1, 2, 3, 4, 5]
+05:05:40.000 c1 read 199 from [0, 1, 2, 3, 4, 5]
+05:05:41.000 c1 read 199 from [0, 1, 2, 3, 4, 5]
+05:05:42.001 c1 read 200 from [0, 1, 2, 3, 4, 5]

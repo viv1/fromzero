@@ -1,0 +1,6 @@
+$ docker exec fzv-linux-networking-zero-m5-lab bash -c 'ip -n switch -br addr'
+lo               DOWN           
+br0              UP             fe80::501b:31ff:fe43:18d9/64 
+sw-red@if4       UP             fe80::58b7:c4ff:fe4b:c368/64 
+sw-blue@if6      UP             fe80::dc04:85ff:fe2a:bca6/64 
+sw-green@if8     UP             fe80::503c:54ff:fe50:a527/64 

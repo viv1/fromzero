@@ -1,0 +1,12 @@
+$ NAME=nr1 ./run Watcher.java newrr w1 group.protocol=consumer partition.assignment.strategy=org.apache.kafka.clients.consumer.RoundRobinAssignor
+Exception in thread "main" org.apache.kafka.common.config.ConfigException: partition.assignment.strategy cannot be set when group.protocol=CONSUMER
+	at org.apache.kafka.clients.consumer.ConsumerConfig.checkUnsupportedConfigsPostProcess(ConsumerConfig.java:839)
+	at org.apache.kafka.clients.consumer.ConsumerConfig.checkUnsupportedConfigsPostProcess(ConsumerConfig.java:824)
+	at org.apache.kafka.clients.consumer.ConsumerConfig.postProcessParsedConfig(ConsumerConfig.java:755)
+	at org.apache.kafka.common.config.AbstractConfig.<init>(AbstractConfig.java:121)
+	at org.apache.kafka.common.config.AbstractConfig.<init>(AbstractConfig.java:138)
+	at org.apache.kafka.clients.consumer.ConsumerConfig.<init>(ConsumerConfig.java:859)
+	at org.apache.kafka.clients.consumer.KafkaConsumer.<init>(KafkaConsumer.java:612)
+	at org.apache.kafka.clients.consumer.KafkaConsumer.<init>(KafkaConsumer.java:593)
+	at org.apache.kafka.clients.consumer.KafkaConsumer.<init>(KafkaConsumer.java:573)
+	at Watcher.main(Watcher.java:35)

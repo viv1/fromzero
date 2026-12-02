@@ -1,0 +1,1 @@
+$ docker exec fzv-linux-networking-zero-m8-lab bash -c 'kill $(cat /run/dnsmasq-green.pid)'

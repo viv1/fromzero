@@ -1,0 +1,25 @@
+$ docker exec demo redis-cli GET writes
+1000
+$ docker kill demo
+== cut the last 3 bytes off the incr file (a write cut short)
+$ docker run --rm -v demo-data:/data redis:8.10.3 truncate -s -3 /data/appendonlydir/appendonly.aof.1.incr.aof
+$ docker start demo
+$ docker logs demo (this start)
+1:M 26 Nov 2026 10:53:32.039 * monotonic clock: ARM CNTVCT @ 24 ticks/us
+1:M 26 Nov 2026 10:53:32.040 * Running mode=standalone, port=6379.
+1:M 26 Nov 2026 10:53:32.043 * Reading RDB base file on AOF loading...
+1:M 26 Nov 2026 10:53:32.043 * Loading RDB produced by version 8.10.3
+1:M 26 Nov 2026 10:53:32.043 * RDB age 1 seconds
+1:M 26 Nov 2026 10:53:32.043 * RDB memory usage when created 1.35 Mb
+1:M 26 Nov 2026 10:53:32.043 * RDB is base AOF
+1:M 26 Nov 2026 10:53:32.043 * Done loading RDB, keys loaded: 0, keys expired: 0.
+1:M 26 Nov 2026 10:53:32.043 * DB loaded from base file appendonly.aof.1.base.rdb: 0.000 seconds
+1:M 26 Nov 2026 10:53:32.043 # !!! Warning: short read while loading the AOF file appendonly.aof.1.incr.aof!!!
+1:M 26 Nov 2026 10:53:32.043 # !!! Truncating the AOF appendonly.aof.1.incr.aof at offset 25997 !!!
+1:M 26 Nov 2026 10:53:32.043 # AOF appendonlydir/appendonly.aof.1.incr.aof loaded anyway because aof-load-truncated is enabled
+1:M 26 Nov 2026 10:53:32.043 * DB loaded from incr file appendonly.aof.1.incr.aof: 0.000 seconds
+1:M 26 Nov 2026 10:53:32.043 * DB loaded from append only file: 0.001 seconds
+1:M 26 Nov 2026 10:53:32.043 * Opening AOF incr file appendonly.aof.1.incr.aof on server start
+1:M 26 Nov 2026 10:53:32.043 * Ready to accept connections tcp
+$ docker exec demo redis-cli GET writes
+999

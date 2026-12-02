@@ -1,0 +1,21 @@
+$ docker exec -i fzv-pg-explain-in-depth-p3 psql -U postgres -d shop <<'SQL'
+SELECT calls, round(total_exec_time) AS total_ms, round(mean_exec_time::numeric, 1) AS mean_ms, left(query, 50) AS query FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 5;
+SELECT calls, round(total_exec_time) AS total_ms, round(mean_exec_time::numeric, 1) AS mean_ms, left(query, 50) AS query FROM pg_stat_statements ORDER BY mean_exec_time DESC LIMIT 5;
+SQL
+ calls  | total_ms | mean_ms |                       query                        
+--------+----------+---------+----------------------------------------------------
+  63474 |    59141 |     0.9 | SELECT id, status, total_cents, created_at FROM or
+ 101167 |    16866 |     0.2 | SELECT id, country FROM customers WHERE lower(emai
+   3368 |     7837 |     2.3 | SELECT status, count(*), sum(total_cents) FROM ord
+      1 |        0 |     0.3 | SELECT pg_stat_statements_reset()
+(4 rows)
+
+ calls  | total_ms | mean_ms |                       query                        
+--------+----------+---------+----------------------------------------------------
+   3368 |     7837 |     2.3 | SELECT status, count(*), sum(total_cents) FROM ord
+      1 |        1 |     0.9 | SELECT calls, round(total_exec_time) AS total_ms, 
+  63474 |    59141 |     0.9 | SELECT id, status, total_cents, created_at FROM or
+      1 |        0 |     0.3 | SELECT pg_stat_statements_reset()
+ 101167 |    16866 |     0.2 | SELECT id, country FROM customers WHERE lower(emai
+(5 rows)
+

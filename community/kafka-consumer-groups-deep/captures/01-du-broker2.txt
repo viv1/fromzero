@@ -1,0 +1,2 @@
+$ docker exec fzv-kafka-consumer-groups-deep-m1-2 du -sh /var/lib/kafka/data
+5.9M	/var/lib/kafka/data

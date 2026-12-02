@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Persistence in production</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+Stage.run({
+  title: "What Redis loads, and how long it takes",
+  w: 960, h: 500,
+  steps: [
+    { caption: "A Redis with snapshots only: 1000 keys, all in <code>dump.rdb</code>. You decide to add the log, so you put <code>appendonly yes</code> in redis.conf and restart.",
+      add: [{ id: "redis", kind: "node", x: 40, y: 40, w: 300, h: 140, label: "redis-server", sub: "1000 keys", tone: "deploy" },
+            { id: "data", kind: "zone", x: 420, y: 20, w: 520, h: 230, label: "/data", tone: "ns" },
+            { id: "rdb", kind: "disk", x: 450, y: 70, w: 180, h: 110, label: "dump.rdb", sub: "1000 keys", tone: "pvc" }] },
+    { caption: "With <code>appendonly yes</code>, Redis loads <b>only the AOF</b>. There is none, so it creates an empty one, and starts with <b>0 keys</b>. <code>dump.rdb</code> is still there, ignored, until the next snapshot overwrites it.",
+      add: [{ id: "aof", kind: "disk", x: 700, y: 70, w: 200, h: 110, label: "appendonlydir/", sub: "empty base", tone: "warn" },
+            { id: "load", kind: "arrow", from: "aof", to: "redis", label: "loaded", tone: "warn", bend: -40 }],
+      update: [{ id: "redis", sub: "0 keys", tone: "bad" }, { id: "rdb", opacity: 0.4 }] },
+    { caption: "The safe way: on the running Redis, <code>CONFIG SET appendonly yes</code>. Redis rewrites its memory into a new AOF; then put the same line in redis.conf, and restart. 1000 keys.",
+      remove: ["load"],
+      update: [{ id: "redis", sub: "1000 keys", tone: "deploy" }, { id: "aof", sub: "base: 1000 keys", tone: "pvc" }, { id: "rdb", opacity: 1 }],
+      flows: [{ from: "redis", to: "aof", n: 3, color: "pvc" }] },
+    { caption: "How long a restart takes depends on what Redis has to read. The same 3,160,831 keys (506 MB in memory), loaded four ways:",
+      add: [{ id: "bars", kind: "bars", x: 60, y: 270, w: 840, h: 200, max: 4.5, unit: " s",
+              labels: ["dump.rdb", "AOF, RDB base", "AOF, base as commands", "AOF, 5M SETs not rewritten"],
+              values: [0, 0, 0, 0], tones: ["pvc", "pvc", "warn", "bad"] }] },
+    { caption: "A snapshot, or an AOF whose base is a snapshot: about <b>1.5 s</b>. Replaying commands is slower: <b>2.2 s</b> for one command per key, about <b>4 s</b> for the 5,000,000 SETs that built the dataset. Rewrites keep the log short.",
+      update: [{ id: "bars", values: [1.49, 1.54, 2.26, 4.16] }] },
+    { caption: "Until it's loaded, Redis answers every command with <code>LOADING</code>. For your clients, a restart is downtime of about that long.",
+      update: [{ id: "redis", sub: "LOADING…", tone: "warn" }],
+      focus: ["redis", "bars"] },
+    { caption: "Every snapshot and rewrite forks. With <code>vm.overcommit_memory</code> 0, Linux can refuse the fork when free memory looks too small, and the failed save becomes <code>MISCONF</code>; with huge pages, a few writes copy almost all of memory. Set overcommit to 1, THP to never.",
+      add: [{ id: "fork", kind: "obj", x: 40, y: 200, w: 300, h: 50, label: "fork()", tone: "warn", lines: ["overcommit 1 · THP never"] }] },
+    { caption: "A crash mid-write leaves half a command at the end of the log. Redis drops it and starts (<code>aof-load-truncated yes</code>): one write lost.",
+      update: [{ id: "redis", sub: "999 of 1000 writes", tone: "deploy" }, { id: "aof", sub: "tail cut: dropped", tone: "warn" }] },
+    { caption: "Damage in the <b>middle</b> of the log: Redis refuses to start. <code>redis-check-aof --fix</code> cuts the log at the damage, and everything after it goes: 384 of 1000 writes were left. <b>Back up first.</b>",
+      update: [{ id: "redis", sub: "won't start", tone: "bad" }, { id: "aof", sub: "bad at offset 10007", tone: "bad" }] },
+    { caption: "The model: with the AOF on, <b>the AOF is the truth</b>; switch to it on the live server; restart time is the time to read the files; a damaged log gets checked, backed up, then fixed.",
+      update: [{ id: "redis", sub: "1000 keys", tone: "deploy" }, { id: "aof", sub: "base + incr", tone: "pvc" }],
+      focus: ["redis", "aof", "bars"] },
+  ],
+});
+</script></body></html>

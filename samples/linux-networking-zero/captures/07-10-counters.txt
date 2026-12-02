@@ -1,0 +1,4 @@
+$ docker exec fzv-linux-networking-zero-m7-lab bash -c 'ip netns exec router iptables -t nat -L PREROUTING -n -v'
+Chain PREROUTING (policy ACCEPT 1 packets, 60 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+    2   120 DNAT       tcp  --  r-red  *       0.0.0.0/0            0.0.0.0/0            tcp dpt:9090 to:10.0.2.2:8080

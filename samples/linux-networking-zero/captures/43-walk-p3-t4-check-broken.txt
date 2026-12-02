@@ -1,0 +1,62 @@
+$ ./lab check p3
+
+checking p3
+  PASS docker is installed
+  PASS Docker is running
+  PASS a container named fzv-linux-networking-zero-walk3-lab exists
+  PASS fzv-linux-networking-zero-walk3-lab is running
+  PASS dnsmasq is installed in netlab
+  PASS namespace red exists
+  PASS lo is up in red
+  PASS namespace green exists
+  PASS lo is up in green
+  PASS namespace router exists
+  PASS lo is up in router
+  PASS namespace blue exists
+  PASS lo is up in blue
+  PASS veth-red is in red
+  PASS veth-red has 10.0.1.2/24
+  PASS veth-red is up, with its other end up too (LOWER_UP)
+  PASS veth-green is in green
+  PASS veth-green has 10.0.1.3/24
+  PASS veth-green is up, with its other end up too (LOWER_UP)
+  PASS veth-router is in router
+  PASS veth-router has 10.0.1.1/24
+  PASS veth-router is up, with its other end up too (LOWER_UP)
+  PASS r-blue is in router
+  PASS r-blue has 10.0.2.1/24
+  PASS r-blue is up, with its other end up too (LOWER_UP)
+  PASS veth-blue is in blue
+  PASS veth-blue has 10.0.2.2/24
+  PASS veth-blue is up, with its other end up too (LOWER_UP)
+  PASS namespace switch exists
+  PASS sw-red is plugged into br0 and up
+  PASS sw-green is plugged into br0 and up
+  PASS sw-router is plugged into br0 and up
+  PASS red's default route goes via 10.0.1.1
+  PASS green's default route goes via 10.0.1.1
+  PASS blue's default route goes via 10.0.2.1
+  PASS router forwards packets
+  PASS red's resolv.conf names 10.0.1.3 (green)
+  PASS green's DNS server answers web.lab with 10.0.2.2
+  PASS red gets hello from http://web.lab:8080/
+  PASS p3.sh is in your workspace
+  PASS p3.sh starts clean, builds the lab and starts both services
+  PASS netcheck/netcheck is in your workspace and executable
+  PASS on the working lab, netcheck ends with OK and exits 0
+  now the checker breaks the lab one way at a time (about 40 s); each break is undone after
+  PASS red's resolv.conf names 10.0.1.9, where no DNS server is: netcheck says BROKEN dns (naming 10.0.1.9)
+  PASS a name the DNS server doesn't know (nosuch.lab): netcheck says BROKEN dns
+  PASS red's default route deleted: netcheck says BROKEN route (naming red)
+  PASS blue's default route deleted (the way back): netcheck says BROKEN route (naming blue)
+  FAIL forwarding off on router: netcheck says BROKEN forward (naming router)
+       its last line: BROKEN  route: router doesn't forward (net.ipv4.ip_forward = 0) (exit 1)
+  PASS blue's cable down (veth-blue): netcheck says BROKEN arp (naming 10.0.2.2)
+  PASS a DROP rule for port 8080 on blue: netcheck says BROKEN drop (naming blue)
+  PASS a DROP rule on router, in FORWARD: netcheck says BROKEN drop (naming router)
+  PASS a REJECT rule for port 8080 on blue: netcheck says BROKEN reject (naming blue)
+  PASS a port nothing listens on (8081): netcheck says BROKEN port (naming 8081)
+  PASS blue's web service frozen (kill -STOP: the kernel still accepts, the program never answers): netcheck says BROKEN app
+  PASS after the breaks, the lab works again (netcheck ends with OK)
+
+54/55 passed

@@ -1,0 +1,26 @@
+$ EXPLAIN_DB=fzv-pg-explain-in-depth-l4b ./explaincheck p2
+
+checking p2
+  PASS docker is installed
+  PASS a container named fzv-pg-explain-in-depth-l4b exists
+  PASS fzv-pg-explain-in-depth-l4b is running
+  PASS Postgres in it answers, and a database named shop exists
+  FAIL the backlog is shipped: 211 pending orders left (1200)
+       UPDATE orders SET status = 'shipped' WHERE status = 'pending' AND created_at < '2026-12-20';  (task 1)
+  FAIL orders has fresh statistics (20000 rows changed since the last ANALYZE)
+       VACUUM ANALYZE orders;
+  FAIL no old row versions left in orders (20000 dead)
+       VACUUM ANALYZE orders;  (ANALYZE alone refreshes the statistics, VACUUM removes the old versions)
+  FAIL the pending orders with their emails: a Nested Loop over the index, not a Bitmap scan and a Hash Join
+       EXPLAIN SELECT o.id, o.created_at, c.email FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending';  (no Nested Loop over an Index Scan yet? VACUUM ANALYZE orders;)
+  FAIL customers have cities: 8,333 in Berlin (no city column)
+       curl -fo sql/cities.sql http://localhost:8800/pg-explain-in-depth/labs/lab-02-when-the-planner-guesses-wrong/cities.sql, then in psql: \i /sql/cities.sql  (task 2)
+  FAIL extended statistics of kind dependencies on customers (country, city)
+       CREATE STATISTICS customers_country_city_stats (dependencies) ON country, city FROM customers;
+  FAIL and ANALYZE has filled them
+       ANALYZE customers;
+  FAIL the planner now expects about 8,333 Berlin customers (None)
+       EXPLAIN SELECT * FROM customers WHERE country = 'DE' AND city = 'Berlin';
+  PASS work_mem is still 4MB for everyone else (4MB)
+
+5/13 passed

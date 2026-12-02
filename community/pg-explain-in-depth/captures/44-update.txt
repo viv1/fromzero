@@ -1,0 +1,9 @@
+$ ./lab check p3; ./lab update && cmp lab <guide>/tools/lab && echo same as tools/lab && ./lab check p3 | head -3
+this copy of lab doesn't know p3 yet: ./lab update
+  $ curl -fsSo /tmp/fzv-pg-explain-in-depth/upd/lab.new http://localhost:8800/pg-explain-in-depth/tools/lab
+updated
+same as tools/lab
+
+checking p3
+  PASS docker is installed
+[exit 0]

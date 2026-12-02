@@ -1,0 +1,9 @@
+$ python3 probs.py "Once upon a time, there was a" 8 1.5
+ 1  chose ' young'     ' young' 0.075 | ' man' 0.057 | ' little' 0.040 | ' group' 0.034 | ' farmer' 0.025
+ 2  chose ' boy'       ' man' 0.243 | ' boy' 0.162 | ' girl' 0.136 | ' woman' 0.073 | ' lady' 0.043
+ 3  chose ' named'     ' named' 0.857 | ' who' 0.073 | ',' 0.018 | ' with' 0.010 | ' called' 0.008
+ 4  chose ' Billy'     ' Tom' 0.053 | ' Jack' 0.052 | ' John' 0.046 | ' Tim' 0.045 | ' Sam' 0.033
+ 5  chose ' who'       '.' 0.528 | ' who' 0.336 | ',' 0.047 | ' and' 0.025 | ' whose' 0.010
+ 6  chose ' lived'     ' loved' 0.444 | ' lived' 0.179 | ' was' 0.111 | ' had' 0.075 | ' wanted' 0.036
+ 7  chose ' in'        ' in' 0.811 | ' with' 0.114 | ' on' 0.030 | ' near' 0.010 | ' a' 0.008
+ 8  chose ' a'         ' a' 0.845 | ' the' 0.113 | ' an' 0.019 | ' his' 0.005 | ' New' 0.002

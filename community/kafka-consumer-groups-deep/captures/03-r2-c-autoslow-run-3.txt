@@ -1,0 +1,16 @@
+$ NAME=c-autoslow-3 timeout -s INT 70 ./run Committer.java c-autoslow-3 m1 auto c-autoslow-3.txt work.ms=40 auto.offset.reset=earliest
+04:05:14.034 m1 processed 0
+04:05:15.066 m1 processed 0
+04:05:16.076 m1 processed 0
+04:05:17.091 m1 processed 0
+04:05:17.258 m1 assigned [0, 1, 2, 3, 4, 5]  committed {0=none, 1=none, 2=none, 3=none, 4=none, 5=none}
+04:05:17.353 m1 polled 500
+04:05:37.477 m1 processed 500
+04:05:37.487 m1 polled 500
+04:05:57.597 m1 processed 500
+04:05:57.609 m1 polled 500
+04:06:17.738 m1 processed 500
+04:06:17.741 m1 polled 500
+04:06:37.844 m1 processed 500
+04:06:37.845 m1 leaving the group
+04:06:37.852 m1 revoked  [0, 1, 2, 3, 4, 5]

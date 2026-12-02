@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m2-lab bash -c 'cat /proc/sys/net/ipv4/ip_forward'
+1

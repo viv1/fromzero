@@ -1,0 +1,49 @@
+$ docker logs --since 1m fzv-pg-explain-in-depth-p2 2>&1 | grep -A40 'plan:' | tail -48
+	                                            Index Cond: ((created_at >= '2026-10-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-11-01 00:00:00+00'::timestamp with time zone))
+	                                            Index Searches: 9
+	                                            Buffers: shared hit=315
+	                                ->  Parallel Hash  (cost=4807.33..4807.33 rows=83333 width=11) (actual time=287.486..287.488 rows=100000.00 loops=2)
+	                                      Buckets: 262144  Batches: 1  Memory Usage: 11456kB
+	                                      Buffers: shared hit=3974
+--
+2026-11-24 16:27:07.861 UTC [1257] LOG:  duration: 257.056 ms  plan:
+	Query Text: SELECT c.country, count(*) AS orders, sum(o.total_cents) AS revenue_cents
+	FROM orders o JOIN customers c ON c.id = o.customer_id
+	WHERE o.created_at >= '2026-10-01' AND o.created_at < '2026-11-01'
+	GROUP BY c.country ORDER BY revenue_cents DESC;
+	Sort  (cost=26326.06..26326.08 rows=8 width=19) (actual time=247.870..257.024 rows=8.00 loops=1)
+	  Sort Key: (sum(o.total_cents)) DESC
+	  Sort Method: quicksort  Memory: 25kB
+	  Buffers: shared hit=4828
+	  ->  Finalize GroupAggregate  (cost=26323.50..26325.94 rows=8 width=19) (actual time=247.825..257.008 rows=8.00 loops=1)
+	        Group Key: c.country
+	        Buffers: shared hit=4828
+	        ->  Gather Merge  (cost=26323.50..26325.72 rows=19 width=19) (actual time=247.804..256.972 rows=24.00 loops=1)
+	              Workers Planned: 2
+	              Workers Launched: 2
+	              Buffers: shared hit=4828
+	              ->  Sort  (cost=25323.48..25323.50 rows=8 width=19) (actual time=210.950..210.958 rows=8.00 loops=3)
+	                    Sort Key: c.country
+	                    Sort Method: quicksort  Memory: 25kB
+	                    Buffers: shared hit=4828
+	                    Worker 0:  Sort Method: quicksort  Memory: 25kB
+	                    Worker 1:  Sort Method: quicksort  Memory: 25kB
+	                    ->  Partial HashAggregate  (cost=25323.28..25323.36 rows=8 width=19) (actual time=210.826..210.835 rows=8.00 loops=3)
+	                          Group Key: c.country
+	                          Batches: 1  Memory Usage: 32kB
+	                          Buffers: shared hit=4812
+	                          Worker 0:  Batches: 1  Memory Usage: 32kB
+	                          Worker 1:  Batches: 1  Memory Usage: 32kB
+	                          ->  Parallel Hash Join  (cost=7572.05..25147.39 rows=23452 width=7) (actual time=159.188..197.138 rows=18995.67 loops=3)
+	                                Hash Cond: (o.customer_id = c.id)
+	                                Buffers: shared hit=4812
+	                                ->  Parallel Bitmap Heap Scan on orders o  (cost=1723.06..19236.83 rows=23452 width=12) (actual time=9.413..20.213 rows=18995.67 loops=3)
+	                                      Recheck Cond: ((created_at >= '2026-10-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-11-01 00:00:00+00'::timestamp with time zone))
+	                                      Heap Blocks: exact=201
+	                                      Buffers: shared hit=838
+	                                      Worker 0:  Heap Blocks: exact=133
+	                                      Worker 1:  Heap Blocks: exact=157
+	                                      ->  Bitmap Index Scan on orders_status_created_at_idx  (cost=0.00..1708.99 rows=56284 width=0) (actual time=8.934..8.934 rows=56987.00 loops=1)
+	                                            Index Cond: ((created_at >= '2026-10-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-11-01 00:00:00+00'::timestamp with time zone))
+	                                            Index Searches: 9
+	                                            Buffers: shared hit=347

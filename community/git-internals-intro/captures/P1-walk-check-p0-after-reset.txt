@@ -1,0 +1,10 @@
+$ ./lab check p0
+
+checking p0
+  [32mPASS[0m git version 2.39.3 (Apple Git-146) (2.28 or newer)
+  [32mPASS[0m ~/fromzero/.fz/scratch/git-internals-intro/walk-p1/byhand is a git repository
+  [32mPASS[0m HEAD is on branch main (refs/heads/main)
+  [31mFAIL[0m branch main exists
+       [2mPractical 0, task 5: git update-ref refs/heads/main <commit id>[0m
+
+[33m3/4 passed[0m

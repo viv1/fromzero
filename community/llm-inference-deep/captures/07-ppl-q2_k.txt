@@ -1,0 +1,11 @@
+$ ~/fromzero/.fz/scratch/llm-inference-deep/dl/llama/llama-b12774/llama-perplexity -m ~/fromzero/.fz/scratch/llm-inference-deep/cap/qwen2.5-0.5b-instruct-q2_k.gguf -f ~/fromzero/.fz/scratch/llm-inference-deep/measure-4/wikitext/wikitext-2-raw/wiki.test.raw -c 512 --chunks 40 --log-file ~/fromzero/.fz/scratch/llm-inference-deep/ctx/ppl-q2k.log
+0.00.146.862 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.00.183.748 I cmn          init: llama threadpool init, n_threads = 10
+0.00.301.920 I
+0.00.301.960 I system_info: n_threads = 10 (n_threads_batch = 10) / 14 | MTL : EMBED_LIBRARY = 1 | CPU : NEON = 1 | ARM_FMA = 1 | DOTPROD = 1 | LLAMAFILE = 1 | ACCELERATE = 1 | REPACK = 1 |
+0.00.302.039 I perplexity: tokenizing the input ..
+0.00.450.653 I perplexity: tokenization took 148.687 ms
+0.00.450.670 I perplexity: calculating perplexity over 40 chunks, n_ctx=512, batch_size=2048, n_seq=4
+0.00.802.395 I perplexity: 0.35 seconds per pass - ETA 0.05 minutes
+[1]11.1706,[2]14.9122,[3]15.7741,[4]15.4911,[5]15.6879,[6]16.3356,[7]16.6494,[8]18.0179,[9]19.2207,[10]19.8647,[11]20.3191,[12]20.3030,[13]21.1001,[14]20.6007,[15]20.4370,[16]20.9729,[17]19.3903,[18]19.4451,[19]19.1819,[20]19.1863,[21]18.7711,[22]18.8319,[23]18.0002,[24]17.1581,[25]16.8398,[26]16.4148,[27]15.9710,[28]15.6837,[29]15.8052,[30]15.8467,[31]15.6736,[32]15.6979,[33]15.4622,[34]15.6246,[35]15.7935,[36]15.9815,[37]16.2827,[38]16.3702,[39]16.1549,[40]16.2309,
+0.04.100.877 I Final estimate: PPL = 16.2309 +/- 0.47492

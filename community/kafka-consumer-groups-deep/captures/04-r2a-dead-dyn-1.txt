@@ -1,0 +1,19 @@
+$ ./dead.sh se-dyn-1 25 session.timeout.ms=10000
+all read, last lines before kill:
+03:39:46.050 w1 read 34 from [0, 1]
+03:39:46.013 w2 read 34 from [2, 3]
+03:39:46.033 w3 read 34 from [4, 5]
+03:39:46.543
+fzv-kafka-consumer-groups-deep-m6-run-se-dyn-1-w2
+--- assigned/revoked lines of all members:
+11:03:39:40.737 w1 assigned [0, 1]  now [0, 1]
+7:03:39:40.738 w3 assigned [4, 5]  now [4, 5]
+9:03:39:40.740 w2 assigned [2, 3]  now [2, 3]
+26:03:39:58.719 w3 revoked  [4, 5]  now []
+30:03:39:58.727 w1 revoked  [0, 1]  now []
+31:03:39:58.740 w1 assigned [0, 1, 2]  now [0, 1, 2]
+27:03:39:58.740 w3 assigned [3, 4, 5]  now [3, 4, 5]
+46:03:40:11.889 w1 revoked  [0, 1, 2]  now []
+42:03:40:11.901 w3 revoked  [3, 4, 5]  now []
+--- w2's partitions before kill:
+03:39:46.013 w2 read 34 from [2, 3]

@@ -1,0 +1,2 @@
+$ python3 count.py events.txt 08:00:00 9:59:59
+9:59:59 is not HH:MM:SS: write it with two digits each, like 09:05:00

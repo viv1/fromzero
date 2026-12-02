@@ -1,0 +1,2 @@
+$ git cat-file -t 785c39812d3433a188dc61c2616b1dd81e00dce3
+commit

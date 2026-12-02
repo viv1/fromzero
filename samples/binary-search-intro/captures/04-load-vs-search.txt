@@ -1,0 +1,2 @@
+$ python3 timing.py
+read the file: 38.5 ms; two searches: 51.1 us (10099); one scan of the list: 18.5 ms (10099)

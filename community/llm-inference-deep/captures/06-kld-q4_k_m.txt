@@ -1,0 +1,41 @@
+$ llama/llama-perplexity -m models/qwen2.5-0.5b-instruct-q4_k_m.gguf -f wikitext/wikitext-2-raw/wiki.test.raw -c 512 --chunks 40 --kl-divergence --kl-divergence-base ~/fromzero/.fz/scratch/llm-inference-deep/measure-4/fp16-logits.kld > ~/fromzero/.fz/scratch/llm-inference-deep/measure-4/kld-q4_k_m-full.txt 2>&1; sed -n '/^====== Perplexity statistics/,$p' ~/fromzero/.fz/scratch/llm-inference-deep/measure-4/kld-q4_k_m-full.txt
+====== Perplexity statistics ======
+Mean PPL(Q)                   :  14.827854 ±   0.429708
+Mean PPL(base)                :  14.148869 ±   0.403745
+Cor(ln(PPL(Q)), ln(PPL(base))):  99.48%
+Mean ln(PPL(Q)/PPL(base))     :   0.046873 ±   0.002973
+Mean PPL(Q)/PPL(base)         :   1.047989 ±   0.003116
+Mean PPL(Q)-PPL(base)         :   0.678985 ±   0.049876
+
+====== KL divergence statistics ======
+Mean    KLD:   0.028848 ±   0.000471
+Maximum KLD:   1.656414
+99.9%   KLD:   0.521829
+99.0%   KLD:   0.210836
+95.0%   KLD:   0.091816
+90.0%   KLD:   0.060761
+Median  KLD:   0.017368
+10.0%   KLD:   0.001403
+ 5.0%   KLD:   0.000414
+ 1.0%   KLD:   0.000051
+ 0.1%   KLD:   0.000005
+Minimum KLD:  -0.000000
+
+====== Token probability statistics ======
+Mean    Δp: -0.465 ± 0.042 %
+Maximum Δp: 57.754%
+99.9%   Δp: 27.202%
+99.0%   Δp: 11.563%
+95.0%   Δp:  4.741%
+90.0%   Δp:  2.483%
+75.0%   Δp:  0.382%
+Median  Δp: -0.018%
+25.0%   Δp: -0.995%
+10.0%   Δp: -4.007%
+ 5.0%   Δp: -6.823%
+ 1.0%   Δp: -15.664%
+ 0.1%   Δp: -31.993%
+Minimum Δp: -48.411%
+RMS Δp    :  4.312 ± 0.102 %
+Same top p: 91.186 ± 0.281 %
+

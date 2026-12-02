@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m3b-lab bash -c 'ip -n blue neigh'
+10.0.0.1 dev veth-blue lladdr be:e5:e0:0f:53:d8 DELAY 

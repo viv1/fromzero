@@ -1,0 +1,23 @@
+# fromzero isn't published as a package: ./fz runs it from this folder and installs its dependencies into .fz/venv
+# from requirements.txt. This file records the project's metadata and the settings of the tools used to check it.
+# Keep `dependencies` the same as requirements.txt (a test checks it).
+
+[project]
+name = "fromzero"
+version = "0.1.0"
+description = "Have Claude write you a hands-on course on any technology, read it as a book, and correct it as you read"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT (code); CC BY 4.0 (sample courses): see LICENSE and LICENSE-content" }
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "tomli>=1.1; python_version < '3.11'",
+]
+
+[tool.pytest.ini_options]          # the tests are plain unittest; pytest runs them too, if you have it
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"

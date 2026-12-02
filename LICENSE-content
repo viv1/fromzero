@@ -1,0 +1,14 @@
+The guides in samples/ and community/ (their text, pictures, animations, captures and checkers) are licensed under
+the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+
+You may share and adapt them for any purpose, including commercially, as long as you credit the author named in
+the guide's guide.toml, link to the licence, and say whether you changed anything.
+
+Summary:     https://creativecommons.org/licenses/by/4.0/
+Legal code:  https://creativecommons.org/licenses/by/4.0/legalcode
+
+Each guide's author keeps their copyright. By opening a pull request that adds or changes a guide, you agree that
+your contribution is licensed under CC BY 4.0.
+
+The code of the kit (everything else, including the animation engine in .claude/skills/fromzero-guide/assets/ and
+its copies inside the guides) is under the MIT License in LICENSE.

@@ -1,0 +1,4 @@
+$ python3 -c "import bisect; events = [(5, 'boot'), (12, 'login'), (12, 'click'), (30, 'logout'), (41, 'boot')]; print(bisect.bisect_left(events, 12, key=lambda e: e[0])); print(bisect.bisect_right(events, 12, key=lambda e: e[0])); print(bisect.bisect_left(events, 20, key=lambda e: e[0]))"
+1
+3
+3

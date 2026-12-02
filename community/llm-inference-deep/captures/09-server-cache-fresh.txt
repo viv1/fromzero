@@ -1,0 +1,13 @@
+$ for r in 1 2 3; do python3 cache.py; echo ---; done    # against a llama-server just started: llama/llama-server -m models/qwen2.5-0.5b-instruct-fp16.gguf --host 127.0.0.1 --port 8811 -c 2048 (GPU, 2026-11-29)
+1st same prompt {'prompt_n': 487, 'prompt_ms': 82.688}
+2nd same prompt {'prompt_n': 1, 'prompt_ms': 6.619}
+3rd, last sentence changed {'prompt_n': 12, 'prompt_ms': 9.119}
+---
+1st same prompt {'prompt_n': 42, 'prompt_ms': 14.647}
+2nd same prompt {'prompt_n': 1, 'prompt_ms': 5.715}
+3rd, last sentence changed {'prompt_n': 12, 'prompt_ms': 8.656}
+---
+1st same prompt {'prompt_n': 42, 'prompt_ms': 14.756}
+2nd same prompt {'prompt_n': 1, 'prompt_ms': 5.675}
+3rd, last sentence changed {'prompt_n': 12, 'prompt_ms': 8.772}
+---

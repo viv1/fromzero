@@ -1,0 +1,14 @@
+$ NAME=c3 ./run Watcher.java watchers-coop c3 partition.assignment.strategy=org.apache.kafka.clients.consumer.CooperativeStickyAssignor
+04:51:31.014 c3 read 0 from []
+04:51:32.020 c3 read 0 from []
+04:51:32.511 c3 assigned []  now []
+04:51:33.043 c3 read 0 from []
+04:51:34.051 c3 read 0 from []
+04:51:35.060 c3 read 0 from []
+04:51:35.506 c3 assigned [2, 5]  now [2, 5]
+04:51:36.017 c3 read 118 from [2, 5]
+04:51:37.008 c3 read 33 from [2, 5]
+04:51:38.020 c3 read 34 from [2, 5]
+04:51:39.012 c3 read 33 from [2, 5]
+04:51:39.492 c3 leaving the group
+04:51:39.504 c3 revoked  [2, 5]  now []

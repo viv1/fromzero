@@ -1,0 +1,6 @@
+$ python3 vs_bisect.py
+lists: 10000  queries: 120000  mismatches: 0
+bug_le lower_bound vs bisect_left: queries: 120000  mismatches: 80120
+bug_le upper_bound vs bisect_right: queries: 120000  mismatches: 80120
+example lower_bound: a=[1, 1, 4, 6, 7, 7, 7, 9] x=1 bug_le=2 bisect=0
+example upper_bound: a=[1, 1, 4, 6, 7, 7, 7, 9] x=1 bug_le=0 bisect=2

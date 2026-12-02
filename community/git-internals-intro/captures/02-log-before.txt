@@ -1,0 +1,4 @@
+$ git log --oneline
+785c398 three
+6c13f26 two
+8de11ef one

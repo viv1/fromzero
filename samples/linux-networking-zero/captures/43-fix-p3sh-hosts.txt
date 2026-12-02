@@ -1,0 +1,2 @@
+$ ip netns exec red curl -sS http://web.lab:8080/   # after p3.sh, with a leftover /etc/netns/red/hosts line "10.0.0.9 web.lab"
+hello

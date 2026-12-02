@@ -1,0 +1,6 @@
+$ llama/llama-completion -m models/qwen2.5-0.5b-instruct-fp16.gguf -p Hi -n 1 -no-cnv -c 8192 -v -fa off -ctk q8_0 -ctv q8_0 2>&1 | grep -E 'kv_cache: size|n_ctx_seq|memory_breakdown|Host \||warn|WARN|rror|flash|V cache'; echo "exit ${PIPESTATUS[0]}"
+0.00.086.136 E llama_init_from_model: quantized V cache requires flash_attn to be enabled
+0.00.090.750 E common_fit_params: encountered an error while trying to fit params to free device memory: failed to create llama_context from model
+0.00.181.730 E llama_init_from_model: quantized V cache requires flash_attn to be enabled
+0.00.181.732 E llama_completion: error: unable to create context
+exit 1

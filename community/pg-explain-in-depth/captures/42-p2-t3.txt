@@ -1,0 +1,83 @@
+$ docker exec -i fzv-pg-explain-in-depth-w2 psql -U postgres -d shop <<'E'
+EXPLAIN ANALYZE SELECT customer_id, sum(total_cents) AS spent FROM orders GROUP BY customer_id ORDER BY spent DESC LIMIT 10;
+SET work_mem = '64MB';
+EXPLAIN ANALYZE SELECT customer_id, sum(total_cents) AS spent FROM orders GROUP BY customer_id ORDER BY spent DESC LIMIT 10;
+EXPLAIN ANALYZE SELECT customer_id, sum(total_cents) AS spent FROM orders GROUP BY customer_id ORDER BY spent DESC LIMIT 10;
+E
+docker exec -i fzv-pg-explain-in-depth-w2 psql -U postgres -d shop <<'E'
+SHOW work_mem;
+EXPLAIN SELECT customer_id, sum(total_cents) AS spent FROM orders GROUP BY customer_id ORDER BY spent DESC LIMIT 10;
+E
+                                                                               QUERY PLAN                                                                                
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=123264.39..123264.41 rows=10 width=16) (actual time=7600.391..7600.399 rows=10.00 loops=1)
+   Buffers: shared hit=1892578 read=109132 written=477
+   ->  Sort  (cost=123264.39..123702.92 rows=175412 width=16) (actual time=7600.388..7600.392 rows=10.00 loops=1)
+         Sort Key: (sum(total_cents)) DESC
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=1892578 read=109132 written=477
+         ->  GroupAggregate  (cost=0.43..119473.80 rows=175412 width=16) (actual time=0.324..7452.223 rows=199990.00 loops=1)
+               Group Key: customer_id
+               Buffers: shared hit=1892575 read=109132 written=477
+               ->  Index Scan using orders_customer_id_idx on orders  (cost=0.43..107719.68 rows=2000000 width=12) (actual time=0.113..6581.967 rows=2000000.00 loops=1)
+                     Index Searches: 1
+                     Buffers: shared hit=1892575 read=109132 written=477
+ Planning:
+   Buffers: shared hit=120 read=11
+ Planning Time: 2.067 ms
+ Execution Time: 7600.611 ms
+(16 rows)
+
+SET
+                                                               QUERY PLAN                                                               
+----------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=52706.71..52706.74 rows=10 width=16) (actual time=2299.163..2299.170 rows=10.00 loops=1)
+   Buffers: shared hit=16252 read=910
+   ->  Sort  (cost=52706.71..53145.24 rows=175412 width=16) (actual time=2299.160..2299.164 rows=10.00 loops=1)
+         Sort Key: (sum(total_cents)) DESC
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=16252 read=910
+         ->  HashAggregate  (cost=47162.00..48916.12 rows=175412 width=16) (actual time=2123.714..2230.340 rows=199990.00 loops=1)
+               Group Key: customer_id
+               Batches: 1  Memory Usage: 12313kB
+               Buffers: shared hit=16252 read=910
+               ->  Seq Scan on orders  (cost=0.00..37162.00 rows=2000000 width=12) (actual time=0.057..400.515 rows=2000000.00 loops=1)
+                     Buffers: shared hit=16252 read=910
+ Planning Time: 0.314 ms
+ Execution Time: 2305.984 ms
+(14 rows)
+
+                                                               QUERY PLAN                                                               
+----------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=52706.71..52706.74 rows=10 width=16) (actual time=2343.186..2343.194 rows=10.00 loops=1)
+   Buffers: shared hit=16235 read=927
+   ->  Sort  (cost=52706.71..53145.24 rows=175412 width=16) (actual time=2343.182..2343.186 rows=10.00 loops=1)
+         Sort Key: (sum(total_cents)) DESC
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=16235 read=927
+         ->  HashAggregate  (cost=47162.00..48916.12 rows=175412 width=16) (actual time=2181.102..2278.140 rows=199990.00 loops=1)
+               Group Key: customer_id
+               Batches: 1  Memory Usage: 12313kB
+               Buffers: shared hit=16235 read=927
+               ->  Seq Scan on orders  (cost=0.00..37162.00 rows=2000000 width=12) (actual time=0.046..416.665 rows=2000000.00 loops=1)
+                     Buffers: shared hit=16235 read=927
+ Planning Time: 0.382 ms
+ Execution Time: 2348.208 ms
+(14 rows)
+
+ work_mem 
+----------
+ 4MB
+(1 row)
+
+                                                    QUERY PLAN                                                     
+-------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=123264.39..123264.41 rows=10 width=16)
+   ->  Sort  (cost=123264.39..123702.92 rows=175412 width=16)
+         Sort Key: (sum(total_cents)) DESC
+         ->  GroupAggregate  (cost=0.43..119473.80 rows=175412 width=16)
+               Group Key: customer_id
+               ->  Index Scan using orders_customer_id_idx on orders  (cost=0.43..107719.68 rows=2000000 width=12)
+(6 rows)
+
+[exit 0]

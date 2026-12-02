@@ -1,0 +1,22 @@
+$ docker exec -i fzv-pg-explain-in-depth-p3 psql -U postgres -d shop <<'SQL'
+SELECT calls, round(total_exec_time) AS total_ms, round(mean_exec_time::numeric, 1) AS mean_ms, left(query, 50) AS query FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 5;
+SELECT calls, round(total_exec_time) AS total_ms, round(mean_exec_time::numeric, 1) AS mean_ms, left(query, 50) AS query FROM pg_stat_statements ORDER BY mean_exec_time DESC LIMIT 5;
+SQL
+ calls | total_ms | mean_ms |                       query                        
+-------+----------+---------+----------------------------------------------------
+   568 |   218591 |   384.8 | SELECT id, country FROM customers WHERE lower(emai
+    17 |    18682 |  1098.9 | SELECT status, count(*), sum(total_cents) FROM ord
+   378 |     1404 |     3.7 | SELECT id, status, total_cents, created_at FROM or
+     1 |        9 |     8.8 | ALTER SYSTEM SET log_min_duration_statement = $1
+     1 |        0 |     0.2 | SELECT count(*) FROM pg_stat_statements
+(5 rows)
+
+ calls | total_ms | mean_ms |                       query                        
+-------+----------+---------+----------------------------------------------------
+    17 |    18682 |  1098.9 | SELECT status, count(*), sum(total_cents) FROM ord
+   568 |   218591 |   384.8 | SELECT id, country FROM customers WHERE lower(emai
+     1 |        9 |     8.8 | ALTER SYSTEM SET log_min_duration_statement = $1
+   378 |     1404 |     3.7 | SELECT id, status, total_cents, created_at FROM or
+     1 |        0 |     0.4 | SELECT calls, round(total_exec_time) AS total_ms, 
+(5 rows)
+

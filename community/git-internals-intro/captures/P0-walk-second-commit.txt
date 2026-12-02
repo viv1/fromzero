@@ -1,0 +1,5 @@
+$ git update-ref refs/heads/main 22b548d499ab9973606fb45017cde98ce759b49b
+$ git restore .
+$ git log --oneline
+22b548d Add notes
+1d8b58e Built by hand

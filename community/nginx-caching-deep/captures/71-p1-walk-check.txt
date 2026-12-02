@@ -1,0 +1,46 @@
+$ docker restart -t 1 fzv-nginx-caching-deep-walk1-origin && until curl -sf http://localhost:18097/health; do sleep 1; done
+fzv-nginx-caching-deep-walk1-origin
+ok
+$ docker exec fzv-nginx-caching-deep-walk1-nginx nginx -s reload
+2026/11/30 11:12:54 [notice] 116#116: signal process started
+$ docker exec fzv-nginx-caching-deep-walk1-nginx find /var/cache/nginx/api -type f -delete
+$ ./lab check p1
+
+checking p1
+  PASS docker is installed
+  PASS fzv-nginx-caching-deep-walk1-nginx is running
+  PASS a container named fzv-nginx-caching-deep-walk1-origin exists
+  PASS nginx's config is valid
+  PASS nginx passes /health to the origin
+  PASS /account: alice, bob and nobody each get their own answer
+  PASS /account: the API says Cache-Control: private
+  PASS /recommendations: alice, bob and nobody each get their own answer
+  PASS /recommendations: the API says Cache-Control: private
+  PASS a request with a session cookie doesn't use the cache
+  PASS and its answer isn't kept for the next person
+  PASS a request with an Authorization header doesn't use the cache either
+  PASS and that answer isn't kept
+  PASS a cookie whose value is 0 counts as logged in
+  PASS the old copy is sent for errors, timeouts, 500s and during a refresh
+  PASS 10 people asking for a new product at once share one answer
+  PASS /products/keep has a copy (for the other half)
+  now docker stop fzv-nginx-caching-deep-walk1-origin, and run this again: it checks the other half
+
+17/17 passed
+$ docker stop -t 1 fzv-nginx-caching-deep-walk1-origin
+fzv-nginx-caching-deep-walk1-origin
+$ ./lab check p1
+
+checking p1
+  PASS docker is installed
+  PASS fzv-nginx-caching-deep-walk1-nginx is running
+  PASS a container named fzv-nginx-caching-deep-walk1-origin exists
+  PASS with the API stopped, /products/keep still answers, from its stale copy
+  PASS and at once
+  PASS with the API stopped, /account is an error: nothing of alice's was kept
+  PASS and it doesn't make alice wait
+
+7/7 passed
+$ docker start fzv-nginx-caching-deep-walk1-origin && until curl -sf http://localhost:18097/health; do sleep 1; done
+fzv-nginx-caching-deep-walk1-origin
+ok

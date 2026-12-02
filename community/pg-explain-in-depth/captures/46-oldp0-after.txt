@@ -1,0 +1,8 @@
+$ ./lab check p0 | grep -E 'volume|passed'; docker ps -a --filter name=explain-db --format '{{.Names}}'; docker volume ls -q | grep explain-data
+  PASS the data lives in a named volume at /var/lib/postgresql
+9/11 passed
+explain-db
+explain-db-old
+explain-data
+explain-data-2
+[exit 0]

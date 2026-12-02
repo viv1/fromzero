@@ -1,0 +1,5 @@
+$ ./lab setup p1
+  ✓ Python 3.13.5 (3.9 or newer)
+  ✓ ranges/events.txt: 100,000 event times from one day, sorted, one per line
+
+ready for p1. Next: write ranges/bounds.py (task 2), then ./lab check p1

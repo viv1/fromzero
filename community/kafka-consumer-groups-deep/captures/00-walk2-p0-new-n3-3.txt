@@ -1,0 +1,18 @@
+$ NAME=n3 ./run Watcher.java watchers-new n3 group.protocol=consumer
+04:53:44.089 n3 read 0 from []
+04:53:44.201 n3 assigned []  now []
+04:53:45.098 n3 read 0 from []
+04:53:46.000 n3 read 0 from []
+04:53:47.003 n3 read 0 from []
+04:53:48.005 n3 read 0 from []
+04:53:49.008 n3 read 0 from []
+04:53:49.223 n3 assigned [2, 5]  now [2, 5]
+04:53:50.000 n3 read 125 from [2, 5]
+04:53:51.014 n3 read 34 from [2, 5]
+04:53:52.006 n3 read 33 from [2, 5]
+04:53:53.019 n3 read 34 from [2, 5]
+04:53:54.011 n3 read 33 from [2, 5]
+04:53:55.001 n3 read 33 from [2, 5]
+04:53:56.026 n3 read 34 from [2, 5]
+04:53:56.200 n3 leaving the group
+04:53:56.217 n3 revoked  [2, 5]  now []

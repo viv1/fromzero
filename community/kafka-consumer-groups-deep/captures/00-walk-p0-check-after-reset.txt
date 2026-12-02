@@ -1,0 +1,31 @@
+$ ./lab check p0
+
+checking p0
+  PASS docker is installed
+  PASS broker fzv-kafka-consumer-groups-deep-walk0-1 is running
+  PASS fzv-kafka-consumer-groups-deep-walk0-1 runs apache/kafka:4.4.0
+  PASS broker fzv-kafka-consumer-groups-deep-walk0-2 is running
+  PASS fzv-kafka-consumer-groups-deep-walk0-2 runs apache/kafka:4.4.0
+  PASS broker fzv-kafka-consumer-groups-deep-walk0-3 is running
+  PASS fzv-kafka-consumer-groups-deep-walk0-3 runs apache/kafka:4.4.0
+  PASS the 3 controllers agree on a leader (KRaft quorum)
+  FAIL a topic named orders exists
+       task 1: ./kafka kafka-topics --create --topic orders ...
+  PASS lib/kafka-clients-4.4.0.jar is there
+  PASS lib/slf4j-api-1.7.36.jar is there
+  PASS lib/slf4j-simple-1.7.36.jar is there
+  PASS ~/kafka-groups/Watcher.java exists
+  PASS Watcher.java compiles
+  FAIL Watcher, alone in a new group, prints that it was assigned partitions [0, 1, 2, 3, 4, 5]
+       it should print a line with 'assigned [...]' from onPartitionsAssigned (task 2); its output ended: 06:56:09.619 checker leaving the group | 06:56:09.628 checker revoked  [0]  now [] | [main] WARN org.apache.kafka.clients.NetworkClient - [Consumer clientId=checker, groupId=lab-check-1795935344] The metadata response from the cluster reported a recoverable issue with correlation id 2 : {orders=UNKNOWN_TOPIC_OR_PARTITION}
+  PASS ... and a 'read N from [...]' line every second
+  FAIL the group watchers exists, a classic group (missing)
+       task 2
+  FAIL the group watchers-coop exists, a classic group (missing)
+       task 3
+  FAIL the group watchers-new exists, a consumer group (missing)
+       task 4
+  FAIL the group watchers-static exists, a classic group (missing)
+       task 5
+
+14/20 passed

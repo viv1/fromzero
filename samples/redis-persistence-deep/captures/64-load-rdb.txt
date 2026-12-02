@@ -1,0 +1,15 @@
+== RDB only: dump.rdb from SAVE, Redis started with --appendonly no
+$ docker exec demo ls -l /data/dump.rdb
+-rw------- 1 redis redis 379299818 Nov 26 10:43 /data/dump.rdb
+1:M 26 Nov 2026 10:43:25.929 * Loading RDB produced by version 8.10.3
+1:M 26 Nov 2026 10:43:27.418 * Done loading RDB, keys loaded: 3160831, keys expired: 0.
+1:M 26 Nov 2026 10:43:27.418 * DB loaded from disk: 1.489 seconds
+1:M 26 Nov 2026 10:43:27.418 * Ready to accept connections tcp
+docker start to first PONG: 1.71 s
+DBSIZE: 3160831
+1:M 26 Nov 2026 10:43:27.917 * Loading RDB produced by version 8.10.3
+1:M 26 Nov 2026 10:43:29.443 * Done loading RDB, keys loaded: 3160831, keys expired: 0.
+1:M 26 Nov 2026 10:43:29.443 * DB loaded from disk: 1.526 seconds
+1:M 26 Nov 2026 10:43:29.443 * Ready to accept connections tcp
+docker start to first PONG: 1.70 s
+DBSIZE: 3160831

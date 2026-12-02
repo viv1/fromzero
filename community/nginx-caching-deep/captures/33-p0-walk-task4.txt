@@ -1,0 +1,9 @@
+$ docker restart fzv-nginx-caching-deep-walk0c-origin && until curl -sf http://localhost:18093/health; do sleep 1; done
+fzv-nginx-caching-deep-walk0c-origin
+ok
+$ sleep 0; curl -si http://localhost:18093/products/30 | grep X-Cache
+X-Cache-Status: MISS
+$ sleep 0; curl -si http://localhost:18093/products/30 | grep X-Cache
+X-Cache-Status: HIT
+$ sleep 6; curl -si http://localhost:18093/products/30 | grep X-Cache
+X-Cache-Status: EXPIRED

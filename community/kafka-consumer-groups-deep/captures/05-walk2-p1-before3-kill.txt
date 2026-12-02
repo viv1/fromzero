@@ -1,0 +1,2 @@
+$ docker kill fzv-kafka-consumer-groups-deep-walk1-run-b3
+fzv-kafka-consumer-groups-deep-walk1-run-b3

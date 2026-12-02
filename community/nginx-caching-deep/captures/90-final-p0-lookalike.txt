@@ -1,0 +1,18 @@
+$ ./lab reset p0 --yes
+found the container fzv-nginx-caching-deep-final0-nginx without the label fromzero.course=nginx-caching-deep.
+./lab setup didn't create it, so reset won't touch it. Nothing was changed.
+If it's this course's, made by hand: remove it yourself, then run the same ./lab command again.
+If it's something of yours: rename it, or use other names here, e.g.
+  CACHE_NGINX=my-nginx CACHE_ORIGIN=my-origin CACHE_NET=my-net CACHE_GOCACHE=my-gobuild ./lab setup p0
+$ ./lab reset p1 --yes
+found the container fzv-nginx-caching-deep-final0-nginx without the label fromzero.course=nginx-caching-deep.
+./lab setup didn't create it, so reset won't touch it. Nothing was changed.
+If it's this course's, made by hand: remove it yourself, then run the same ./lab command again.
+If it's something of yours: rename it, or use other names here, e.g.
+  CACHE_NGINX=my-nginx CACHE_ORIGIN=my-origin CACHE_NET=my-net CACHE_GOCACHE=my-gobuild ./lab setup p0
+$ ./lab setup p0
+found the container fzv-nginx-caching-deep-final0-nginx without the label fromzero.course=nginx-caching-deep.
+./lab setup didn't create it, so setup won't touch it. Nothing was changed.
+If it's this course's, made by hand: remove it yourself, then run the same ./lab command again.
+If it's something of yours: rename it, or use other names here, e.g.
+  CACHE_NGINX=my-nginx CACHE_ORIGIN=my-origin CACHE_NET=my-net CACHE_GOCACHE=my-gobuild ./lab setup p0

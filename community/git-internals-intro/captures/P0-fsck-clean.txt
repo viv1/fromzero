@@ -1,0 +1,5 @@
+$ git log --oneline
+de1c3fb Add notes
+4da4bb4 Built by hand
+$ git fsck --full
+exit 0

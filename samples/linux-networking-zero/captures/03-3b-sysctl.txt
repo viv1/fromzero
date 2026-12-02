@@ -1,0 +1,5 @@
+$ docker exec fzv-linux-networking-zero-m3b-lab bash -c 'ip netns exec blue sysctl net.ipv4.conf.veth-blue.arp_ignore net.ipv4.conf.veth-blue.arp_filter net.ipv4.conf.veth-blue.rp_filter net.ipv4.conf.all.rp_filter'
+net.ipv4.conf.veth-blue.arp_ignore = 0
+net.ipv4.conf.veth-blue.arp_filter = 0
+net.ipv4.conf.veth-blue.rp_filter = 2
+net.ipv4.conf.all.rp_filter = 2

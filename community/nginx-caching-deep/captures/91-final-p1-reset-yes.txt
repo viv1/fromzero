@@ -1,0 +1,14 @@
+$ ./lab reset p1 --yes
+This removes the container fzv-nginx-caching-deep-final0-nginx and the container fzv-nginx-caching-deep-final0-origin and creates them again (nginx's cache goes with its container).
+Your files in ~/fromzero/.fz/scratch/nginx-caching-deep/final-p01/ws (origin/ and nginx/) move into a new folder before-reset-<date>/; nothing is deleted.
+  ✓ your files are in before-reset-20261130-174424/
+  ✓ origin/main.go in your workspace
+  ✓ origin/go.mod in your workspace
+  ✓ nginx/api.conf in your workspace
+  ✓ P0's solutions: nginx/api.conf and Cache-Control in origin/main.go
+  starting the slow API (the first time it downloads Go and compiles: about a minute, plus the download)...
+  ✓ Go 1.27.4 running your origin/main.go in a container named fzv-nginx-caching-deep-final0-origin (2 s)
+  ✓ nginx 1.30.8 in a container named fzv-nginx-caching-deep-final0-nginx, on port 18590 of this computer
+  ✓ origin/account.go in your workspace
+
+reset to the start of p1

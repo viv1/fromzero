@@ -1,0 +1,5 @@
+$ docker stats --no-stream --format '{{.Name}} {{.MemUsage}}' fzv-kafka-consumer-groups-deep-m1-1 fzv-kafka-consumer-groups-deep-m1-2 fzv-kafka-consumer-groups-deep-m1-3 fzv-kafka-consumer-groups-deep-m1-run-sm1
+fzv-kafka-consumer-groups-deep-m1-1 626.9MiB / 23.42GiB
+fzv-kafka-consumer-groups-deep-m1-2 646.7MiB / 23.42GiB
+fzv-kafka-consumer-groups-deep-m1-3 630.1MiB / 23.42GiB
+fzv-kafka-consumer-groups-deep-m1-run-sm1 164MiB / 23.42GiB

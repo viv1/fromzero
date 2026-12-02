@@ -1,0 +1,2 @@
+$ ./kafka kafka-topics --create --topic orders --partitions 6 --replication-factor 3
+Created topic orders.

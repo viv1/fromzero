@@ -1,0 +1,16 @@
+$ KCG_PREFIX=fzv-kafka-consumer-groups-deep-walk1 ./lab check p1
+
+checking p1
+  PASS docker is installed
+  PASS broker fzv-kafka-consumer-groups-deep-walk1-1 is running
+  PASS fzv-kafka-consumer-groups-deep-walk1-1 runs apache/kafka:4.4.0
+  PASS broker fzv-kafka-consumer-groups-deep-walk1-2 is running
+  PASS fzv-kafka-consumer-groups-deep-walk1-2 runs apache/kafka:4.4.0
+  PASS broker fzv-kafka-consumer-groups-deep-walk1-3 is running
+  PASS fzv-kafka-consumer-groups-deep-walk1-3 runs apache/kafka:4.4.0
+  PASS the 3 controllers agree on a leader (KRaft quorum)
+  PASS topic shop-orders: 6 partitions, 12,000 orders
+  FAIL ~/kafka-groups/sink/OrderSink.java exists
+       task 1
+
+9/10 passed

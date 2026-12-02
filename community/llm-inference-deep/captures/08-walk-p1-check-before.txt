@@ -1,0 +1,13 @@
+$ ./lab check p1
+
+checking p1
+  PASS llama.cpp build 12774 in llama/
+  PASS models/qwen2.5-0.5b-instruct-fp16.gguf
+  FAIL models/qwen2.5-0.5b-instruct-q8_0.gguf is a GGUF file, 50%-56% of fp16's size
+       task 1: llama/llama-quantize ... Q8_0
+  FAIL models/qwen2.5-0.5b-instruct-q4_k_m.gguf is a GGUF file, 36%-42% of fp16's size
+       task 1: llama/llama-quantize ... Q4_K_M
+  FAIL report/ is next to lab
+       task 1: mkdir report
+
+2/5 passed

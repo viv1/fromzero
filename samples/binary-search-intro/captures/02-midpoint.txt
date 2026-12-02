@@ -1,0 +1,6 @@
+$ python3 midpoint.py
+lo=0 hi=10 mid=5 lo <= mid < hi: True
+lo=0 hi=1 mid=0 lo <= mid < hi: True
+lo=5 hi=6 mid=5 lo <= mid < hi: True
+lo=5 hi=7 mid=6 lo <= mid < hi: True
+lo=3 hi=3: window empty, loop does not run

@@ -1,0 +1,11 @@
+$ llama/llama-completion -m models/qwen2.5-0.5b-instruct-fp16.gguf -p "The capital of France is" -n 30 -no-cnv --no-display-prompt --temp 1.5 --seed 1 2>/dev/null
+ ( C )
+A. Paris
+B. Strasbourg
+C. Nice
+D. Paris
+
+The capital of France is Paris. 
+
+To clarify
+

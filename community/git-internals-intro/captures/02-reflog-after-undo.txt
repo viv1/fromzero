@@ -1,0 +1,6 @@
+$ git reflog main
+785c398 main@{0}: reset: moving to main@{1}
+8de11ef main@{1}: reset: moving to HEAD~2
+785c398 main@{2}: commit: three
+6c13f26 main@{3}: commit: two
+8de11ef main@{4}: commit (initial): one

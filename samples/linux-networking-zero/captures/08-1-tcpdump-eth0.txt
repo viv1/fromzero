@@ -1,0 +1,10 @@
+$ docker exec fzv-linux-networking-zero-m8-lab bash -c 'timeout 6 tcpdump -n -c 2 -i eth0 port 53 & sleep 1; dig +short example.com; wait'
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+172.66.147.243
+104.20.23.154
+2 packets captured
+2 packets received by filter
+0 packets dropped by kernel
+16:17:26.448765 IP 172.17.0.2.56001 > 169.254.169.254.53: 7661+ [1au] A? example.com. (52)
+16:17:26.449206 IP 169.254.169.254.53 > 172.17.0.2.56001: 7661$ 2/0/1 A 172.66.147.243, A 104.20.23.154 (72)

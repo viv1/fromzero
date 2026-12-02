@@ -1,0 +1,6 @@
+$ ./on 'ps -e -o pid,comm | grep -E "dnsmasq|nc$"; ip netns list'
+   7348 nc
+red (id: 1)
+blue (id: 3)
+green (id: 4)
+switch (id: 2)

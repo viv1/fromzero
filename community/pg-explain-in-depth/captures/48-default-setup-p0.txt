@@ -1,0 +1,9 @@
+$ ./lab setup p0
+  starting Postgres 19.0 (a few seconds; longer the first time, while Docker downloads postgres:19.0)…
+  ✓ Postgres 19.0 in a container named explain-db, data in the volume explain-data (5 s)
+  loading shop data from sql/shop.sql (about a minute)…
+  ✓ shop data loaded: 200,000 customers, 2,000,000 orders (65 s)
+
+ready for p0. psql in the container:  docker exec -it explain-db psql -U postgres -d shop
+(every command is in lab.log; ./lab setup p0 -v shows them as they run)
+[exit 0]

@@ -1,0 +1,5 @@
+$ git stash
+git stash drop
+git stash list
+Saved working directory and index state WIP on main: 643b851 three
+Dropped refs/stash@{0} (e5c446815d28454956273cc01633cf630995d7e0)

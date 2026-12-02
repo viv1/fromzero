@@ -1,0 +1,53 @@
+$ for i in 1 2 3 4 5 6 7 8 9 10 11; do python3 analyze.py 02-r3-sc-$i coop w1 s2; done
+02-r3-sc-1 coop: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [] at +16005 ms (w3 file line 17)
+  w1: partition 5 revoked +16001 ms (line 60) -> w3 assigned never before stop
+  s2: partition 2 revoked +21046 ms (line 23) -> w3 assigned never before stop
+02-r3-sc-2 coop: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [] at +16433 ms (w3 file line 17)
+  w1: partition 5 revoked +16429 ms (line 59) -> w3 assigned never before stop
+  s2: partition 2 revoked +21474 ms (line 23) -> w3 assigned never before stop
+02-r3-sc-3 coop: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [] at +14562 ms (w3 file line 15)
+  w3 assigned [2, 5] at +29711 ms (w3 file line 31)
+  w1: partition 5 revoked +14557 ms (line 58) -> w3 assigned +29711 ms (w3 line 31): 15154 ms
+  s2: partition 2 revoked +19603 ms (line 24) -> w3 assigned +29711 ms (w3 line 31): 10108 ms
+02-r3-sc-4 coop: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [] at +16385 ms (w3 file line 17)
+  w1: partition 5 revoked +16381 ms (line 57) -> w3 assigned never before stop
+  s2: partition 2 revoked +21430 ms (line 22) -> w3 assigned never before stop
+02-r3-sc-5 coop: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [] at +13471 ms (w3 file line 14)
+  w3 assigned [2, 5] at +28622 ms (w3 file line 30)
+  w1: partition 5 revoked +13467 ms (line 61) -> w3 assigned +28622 ms (w3 line 30): 15155 ms
+  s2: partition 2 revoked +18511 ms (line 24) -> w3 assigned +28622 ms (w3 line 30): 10111 ms
+02-r3-sc-6 coop: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [] at +12525 ms (w3 file line 13)
+  w3 assigned [2, 5] at +27668 ms (w3 file line 29)
+  w1: partition 5 revoked +12521 ms (line 57) -> w3 assigned +27668 ms (w3 line 29): 15147 ms
+  s2: partition 2 revoked +17562 ms (line 22) -> w3 assigned +27668 ms (w3 line 29): 10106 ms
+02-r3-sc-7 coop: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [] at +15646 ms (w3 file line 15)
+  w3 assigned [2, 5] at +30800 ms (w3 file line 32)
+  w1: partition 5 revoked +15643 ms (line 59) -> w3 assigned +30800 ms (w3 line 32): 15157 ms
+  s2: partition 2 revoked +20688 ms (line 24) -> w3 assigned +30800 ms (w3 line 32): 10112 ms
+02-r3-sc-8 coop: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [] at +16169 ms (w3 file line 16)
+  w3 assigned [2, 5] at +31327 ms (w3 file line 32)
+  w1: partition 5 revoked +16165 ms (line 58) -> w3 assigned +31327 ms (w3 line 32): 15162 ms
+  s2: partition 2 revoked +21211 ms (line 23) -> w3 assigned +31327 ms (w3 line 32): 10116 ms
+02-r3-sc-9 coop: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [] at +14490 ms (w3 file line 15)
+  w3 assigned [2, 5] at +29644 ms (w3 file line 31)
+  w1: partition 5 revoked +14486 ms (line 58) -> w3 assigned +29644 ms (w3 line 31): 15158 ms
+  s2: partition 2 revoked +19530 ms (line 22) -> w3 assigned +29644 ms (w3 line 31): 10114 ms
+02-r3-sc-10 coop: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [] at +15813 ms (w3 file line 16)
+  w3 assigned [2, 5] at +30971 ms (w3 file line 33)
+  w1: partition 5 revoked +15807 ms (line 57) -> w3 assigned +30971 ms (w3 line 33): 15164 ms
+  s2: partition 2 revoked +20860 ms (line 23) -> w3 assigned +30971 ms (w3 line 33): 10111 ms
+02-r3-sc-11 coop: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [] at +13873 ms (w3 file line 14)
+  w3 assigned [2, 5] at +29042 ms (w3 file line 30)
+  w1: partition 5 revoked +13870 ms (line 60) -> w3 assigned +29042 ms (w3 line 30): 15172 ms
+  s2: partition 2 revoked +18918 ms (line 23) -> w3 assigned +29042 ms (w3 line 30): 10124 ms

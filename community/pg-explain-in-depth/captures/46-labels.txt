@@ -1,0 +1,4 @@
+$ docker inspect -f '{{json .Config.Labels}}' fzv-pg-explain-in-depth-w9; docker volume inspect -f '{{json .Labels}}' fzv-pg-explain-in-depth-w9-data
+{"fromzero.course":"pg-explain-in-depth"}
+{"fromzero.course":"pg-explain-in-depth"}
+[exit 0]

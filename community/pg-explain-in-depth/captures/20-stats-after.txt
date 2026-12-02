@@ -1,0 +1,6 @@
+$ docker exec fzv-pg-explain-in-depth-p2 psql -U postgres -d shop -c "SELECT most_common_vals, most_common_freqs FROM pg_stats WHERE tablename = 'orders' AND attname = 'status'"
+           most_common_vals            |                 most_common_freqs                 
+---------------------------------------+---------------------------------------------------
+ {delivered,shipped,cancelled,pending} | {0.8994333,0.090066664,0.010233333,0.00026666667}
+(1 row)
+

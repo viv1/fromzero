@@ -1,0 +1,2 @@
+$ grep -c '^09:' events.txt
+10099

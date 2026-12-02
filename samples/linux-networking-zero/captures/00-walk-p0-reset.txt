@@ -1,0 +1,2 @@
+$ ./lab reset p0
+Practical 0 builds the lab by hand, so there's nothing to replay: redo its tasks.

@@ -1,0 +1,6 @@
+$ ../dl/llama/llama-b12774/llama-quantize ../dl/model05/qwen2.5-0.5b-instruct-fp16.gguf qwen2.5-0.5b-instruct-q2_k.gguf Q2_K > quant-q2k.log 2>&1; grep -E 'model size|quant size|total time|fallback' quant-q2k.log; ls -l qwen2.5-0.5b-instruct-q2_k.gguf
+llama_model_quantize_impl: model size  =  1202.09 MiB (16.0018 BPW)
+llama_model_quantize_impl: quant size  =   390.28 MiB ( 5.1953 BPW)
+llama_model_quantize_impl: WARNING: 145 of 291 tensor(s) required fallback quantization
+llama_quantize:    total time =   696.23 ms
+-rw-r--r--  1 you   staff  415182688 29 Nov 09:15 qwen2.5-0.5b-instruct-q2_k.gguf

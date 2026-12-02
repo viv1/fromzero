@@ -1,0 +1,33 @@
+$ bash tools/measure/scripts/l4-inactive.sh 1
+== (a) ask every 2 s while the origin is down
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/short/x?case=sha162140r1
+code=200 status=MISS time=0.506004
+$ docker exec fzv-nginx-caching-deep-m4-origin sh -c 'touch /tmp/stop; kill $(pidof o)'
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/short/x?case=sha162140r1
+code=200 status=STALE time=0.003745
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/short/x?case=sha162140r1
+code=200 status=STALE time=0.004123
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/short/x?case=sha162140r1
+code=200 status=STALE time=0.001993
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/short/x?case=sha162140r1
+code=200 status=STALE time=0.002427
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/short/x?case=sha162140r1
+code=200 status=STALE time=0.001901
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/short/x?case=sha162140r1
+code=200 status=STALE time=0.002965
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/short/x?case=sha162140r1
+code=200 status=STALE time=0.002011
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/short/x?case=sha162140r1
+code=200 status=STALE time=0.006790
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/short/x?case=sha162140r1
+code=200 status=STALE time=0.003928
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/short/x?case=sha162140r1
+code=200 status=STALE time=0.012657
+$ docker exec fzv-nginx-caching-deep-m4-origin rm /tmp/stop
+== (b) no asking for 15 s while the origin is down
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/short/x?case=shb162140r1
+code=200 status=MISS time=0.511618
+$ docker exec fzv-nginx-caching-deep-m4-origin sh -c 'touch /tmp/stop; kill $(pidof o)'
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/short/x?case=shb162140r1
+code=502 status=MISS time=0.001596
+$ docker exec fzv-nginx-caching-deep-m4-origin rm /tmp/stop

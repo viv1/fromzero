@@ -1,0 +1,8 @@
+$ python3 count.py k-early-1.txt
+partition 0: 336 lines, offsets 34972-35603, 0 duplicates, 296 missing
+partition 1: 335 lines, offsets 34972-35602, 0 duplicates, 296 missing
+partition 2: 334 lines, offsets 34972-35602, 0 duplicates, 297 missing
+partition 3: 334 lines, offsets 34971-35602, 0 duplicates, 298 missing
+partition 4: 335 lines, offsets 34970-35601, 0 duplicates, 297 missing
+partition 5: 335 lines, offsets 34970-35601, 0 duplicates, 297 missing
+total: 2009 lines, 0 duplicates, 1781 missing

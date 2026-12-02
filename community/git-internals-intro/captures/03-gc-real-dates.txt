@@ -1,0 +1,53 @@
+$ git log --oneline
+1edeef9 three
+01d376b two
+131f58f one
+$ git reset --hard HEAD~2
+HEAD is now at 131f58f one
+$ git reflog
+131f58f HEAD@{0}: reset: moving to HEAD~2
+1edeef9 HEAD@{1}: commit: three
+01d376b HEAD@{2}: commit: two
+131f58f HEAD@{3}: commit (initial): one
+$ git count-objects -v
+count: 9
+size: 36
+in-pack: 0
+packs: 0
+size-pack: 0
+prune-packable: 0
+garbage: 0
+size-garbage: 0
+$ git gc
+$ git count-objects -v
+count: 0
+size: 0
+in-pack: 9
+packs: 1
+size-pack: 1
+prune-packable: 0
+garbage: 0
+size-garbage: 0
+$ git cat-file -t 1edeef92f49f59050b67fd8d90086bac47e40501
+commit
+$ git reflog expire --expire-unreachable=now --all
+$ git reflog
+131f58f HEAD@{0}: commit (initial): one
+$ git gc
+$ git cat-file -t 1edeef92f49f59050b67fd8d90086bac47e40501
+commit
+$ git count-objects -v
+count: 6
+size: 24
+in-pack: 3
+packs: 1
+size-pack: 1
+prune-packable: 0
+garbage: 0
+size-garbage: 0
+$ ls .git/objects/1e/
+deef92f49f59050b67fd8d90086bac47e40501
+$ git gc --prune=now
+$ git cat-file -t 1edeef92f49f59050b67fd8d90086bac47e40501; echo "exit $?"
+fatal: git cat-file: could not get object info
+exit 128

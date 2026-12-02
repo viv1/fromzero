@@ -1,0 +1,23 @@
+$ docker exec fzv-pg-explain-in-depth-l4b psql -U postgres -d shop -c "SET max_parallel_workers_per_gather = 0; SET enable_nestloop = off" -c "EXPLAIN ANALYZE SELECT c.email, o.id, o.total_cents FROM customers c JOIN orders o ON o.customer_id = c.id WHERE c.id BETWEEN 4240 AND 4249"
+SET
+SET
+                                                                  QUERY PLAN                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------
+ Hash Join  (cost=8.74..41925.86 rows=100 width=34) (actual time=8.477..742.224 rows=88.00 loops=1)
+   Hash Cond: (o.customer_id = c.id)
+   Buffers: shared hit=14654 read=2020
+   ->  Seq Scan on orders o  (cost=0.00..36667.00 rows=2000000 width=20) (actual time=0.421..332.026 rows=2000000.00 loops=1)
+         Buffers: shared hit=14647 read=2020
+   ->  Hash  (cost=8.62..8.62 rows=10 width=30) (actual time=0.265..0.268 rows=10.00 loops=1)
+         Buckets: 1024  Batches: 1  Memory Usage: 9kB
+         Buffers: shared hit=7
+         ->  Index Scan using customers_pkey on customers c  (cost=0.42..8.62 rows=10 width=30) (actual time=0.235..0.244 rows=10.00 loops=1)
+               Index Cond: ((id >= 4240) AND (id <= 4249))
+               Index Searches: 1
+               Buffers: shared hit=7
+ Planning:
+   Buffers: shared hit=203
+ Planning Time: 2.462 ms
+ Execution Time: 742.522 ms
+(16 rows)
+

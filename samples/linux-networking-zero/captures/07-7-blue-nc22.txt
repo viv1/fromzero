@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m7-lab bash -c 'ip netns exec blue nc -zv -w2 10.0.1.2 22'
+nc: connect to 10.0.1.2 port 22 (tcp) failed: Connection refused

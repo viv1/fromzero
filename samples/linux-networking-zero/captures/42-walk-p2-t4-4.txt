@@ -1,0 +1,3 @@
+$ ./on bridge -n switch link
+39: sw-red@if40: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 master br0 state forwarding priority 32 cost 2 
+43: sw-green@if44: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 master br0 state forwarding priority 32 cost 2 

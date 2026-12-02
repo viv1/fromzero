@@ -1,0 +1,4 @@
+$ echo n | ./lab reset p0
+This moves your bsearch.py, rounds.py into a new folder before-reset-<date>/ (nothing is deleted).
+Your other files in ~/fromzero/.fz/scratch/binary-search-intro/walk-p0/binary-search-intro stay as they are.
+Go on? [y/N] 

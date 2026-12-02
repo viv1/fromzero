@@ -1,0 +1,21 @@
+$ bash tools/measure/scripts/e13.sh control
+$ curl -s -D - -o /dev/null 'http://localhost:18088/a?case=control' | grep X-Cache
+X-Cache-Status: MISS
+files on disk: 2
+t=1s files on disk: 2
+t=2s files on disk: 2
+t=3s files on disk: 2
+t=4s files on disk: 2
+t=5s files on disk: 2
+t=6s files on disk: 2
+t=7s files on disk: 2
+t=8s files on disk: 1
+t=9s files on disk: 1
+t=10s files on disk: 1
+t=11s files on disk: 1
+t=12s files on disk: 1
+t=13s files on disk: 1
+t=14s files on disk: 1
+t=15s files on disk: 1
+$ curl -s -D - -o /dev/null 'http://localhost:18088/a?case=control' | grep X-Cache
+X-Cache-Status: HIT

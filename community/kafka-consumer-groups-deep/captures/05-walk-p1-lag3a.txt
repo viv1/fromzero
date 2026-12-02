@@ -1,0 +1,10 @@
+$ ./kafka kafka-consumer-groups --describe --group sink-slow
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                             HOST            CLIENT-ID
+sink-slow       shop-orders     2          400             2000            1600            s2-88007939-8e14-4c01-81ab-e7b2c7c5f861 /172.18.0.6     s2
+sink-slow       shop-orders     3          100             2000            1900            s2-88007939-8e14-4c01-81ab-e7b2c7c5f861 /172.18.0.6     s2
+sink-slow       shop-orders     4          400             2000            1600            s3-d2dd3322-1910-4bd3-9bb1-20fc55b7d189 /172.18.0.7     s3
+sink-slow       shop-orders     5          0               2000            2000            s3-d2dd3322-1910-4bd3-9bb1-20fc55b7d189 /172.18.0.7     s3
+sink-slow       shop-orders     0          100             2000            1900            s1-e008b07e-5f37-4149-ae63-7732ad7af996 /172.18.0.5     s1
+sink-slow       shop-orders     1          1400            2000            600             s1-e008b07e-5f37-4149-ae63-7732ad7af996 /172.18.0.5     s1
+# run at 08:19:18.326

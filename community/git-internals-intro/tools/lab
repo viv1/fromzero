@@ -1,0 +1,394 @@
+#!/usr/bin/env python3
+"""lab: the lab script for "Git Internals: a Quick Intro".
+
+  ./lab                 the practicals, and what each one needs
+  ./lab setup pN        check what pN needs that isn't its topic (here: git, its version, and your name and email); one line per step
+  ./lab check pN        checks your work for pN; only reads, never changes your repositories
+  ./lab reset pN        a clean start at pN: moves the repositories the practicals made into a new folder
+                        before-reset-<date>/ (nothing is deleted), then replays the earlier practicals' solutions
+                        as their pages give them
+  ./lab update          get the newest copy of this script
+
+  check p0     ~/git-internals-intro/byhand: two commits built with plumbing commands only
+  check p1     ~/git-internals-intro/rescue: everything lost in four ways is back; the doomed commit is gone
+
+Run it in ~/git-internals-intro, the folder the practicals' repositories live in. check runs read-only git commands in them
+(each one in lab.log) with a time limit.
+Every command setup, reset and update run, with its whole output, goes to lab.log next to this script; add -v to
+see them as they run (./lab setup p0 -v).
+Your book opens at another address than http://localhost:8800? LAB_BOOK=http://<address> ./lab ...
+"""
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+import time
+
+G, R, Y, D, X = "\033[32m", "\033[31m", "\033[33m", "\033[2m", "\033[0m"
+WS = os.path.dirname(os.path.realpath(__file__))     # the workspace: the lab script lives in ~/git-internals-intro
+BOOK = os.environ.get("LAB_BOOK", "http://localhost:8800").rstrip("/") + "/git-internals-intro"
+SELF_URL = BOOK + "/tools/lab"                       # where the book serves this file
+VERBOSE = "-v" in sys.argv[1:]
+LOG = os.path.join(WS, "lab.log")
+MIN_GIT = (2, 28)                                    # git init -b needs 2.28
+COURSE_REPOS = ("byhand", "rescue")                  # the repositories the practicals have you make, in order
+COURSE_FILES = ("doomed-id", "blob-backup")                        # files next to them that a practical has you write
+results = []
+
+
+def check(ok, msg, hint=""):
+    results.append(bool(ok))
+    print(f"  {G + 'PASS' + X if ok else R + 'FAIL' + X} {msg}")
+    if not ok and hint:
+        print(f"       {D}{hint}{X}")
+    return bool(ok)
+
+
+def _log(text):
+    try:
+        with open(LOG, "a") as log:
+            log.write(text)
+    except OSError:
+        pass
+
+
+def log_header():
+    _log(f"\n==== {time.strftime('%Y-%m-%d %H:%M:%S')}  ./lab {' '.join(sys.argv[1:])}\n")
+
+
+def git(repo, *args, timeout=20):
+    """Run a read-only git command in a repository of the workspace. Returns (rc, output without the last newline).
+    Logged like every command."""
+    cwd = os.path.join(WS, repo)
+    try:
+        p = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, timeout=timeout,
+                           env=dict(os.environ, GIT_OPTIONAL_LOCKS="0"))   # so even git status doesn't refresh the index
+        rc, out = p.returncode, (p.stdout + p.stderr).rstrip("\n")
+    except subprocess.TimeoutExpired:
+        rc, out = 124, f"(no answer after {timeout} s)"
+    except (FileNotFoundError, NotADirectoryError):
+        rc, out = 127, f"no folder {cwd}"
+    _log(f"$ (in {repo}) git {' '.join(args)}\n{out}\n[exit {rc}]\n")
+    return rc, out
+
+
+def git_version():
+    try:
+        out = subprocess.run(["git", "--version"], capture_output=True, text=True).stdout
+    except FileNotFoundError:
+        return None, ""
+    m = re.search(r"(\d+)\.(\d+)(?:\.(\d+))?", out)
+    return (tuple(int(x or 0) for x in m.groups()) if m else None), out.strip()
+
+
+# ---- doing things: setup and reset say one line per step; every command and its output go to lab.log ----------
+def step(text):
+    print(f"  {text}", flush=True)
+
+
+def done(text):
+    step(f"{G}✓{X} {text}")
+
+
+def run(cmd, timeout=120, cwd=WS):
+    """Run a command quietly: it and its whole output go to lab.log (and to the screen with -v).
+    If it fails, show the command and the last lines of its output, and stop the lab script."""
+    tail = []
+    with open(LOG, "a") as log:
+        log.write(f"$ {cmd}\n")
+        log.flush()
+        if VERBOSE:
+            print(f"  {D}${X} {cmd}", flush=True)
+        p = subprocess.Popen(cmd, shell=True, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                             start_new_session=True)
+
+        def copy():
+            for line in p.stdout:
+                log.write(line)
+                tail[:] = (tail + [line.rstrip("\n")])[-8:]
+                if VERBOSE:
+                    print(line, end="", flush=True)
+        reader = threading.Thread(target=copy, daemon=True)
+        reader.start()
+        try:
+            rc = p.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGKILL)
+            p.wait()
+            rc = 124
+            tail.append(f"(no answer after {timeout} s, so it was stopped)")
+        reader.join(5)
+        log.write(f"[exit {rc}]\n")
+    if rc != 0:
+        print(f"  {R}failed (exit {rc}){X}: {cmd}")
+        for line in tail:
+            print(f"    {line}")
+        print(f"  the whole run is in {LOG}; fix what it says and run the same ./lab command again")
+        sys.exit(1)
+
+
+def ready(p, nxt):
+    print(f"\n{G}ready for {p}{X}. Next: {nxt}\n"
+          f"{D}({'all of it is also' if VERBOSE else 'every command is'} in lab.log"
+          f"{'' if VERBOSE else f'; ./lab setup {p} -v shows them as they run'}){X}")
+
+
+def need_git():
+    v, text = git_version()
+    if v is None:
+        print(f"  {R}git not found{X}: install git (macOS: xcode-select --install; Linux: your package manager)")
+        sys.exit(1)
+    if v[:2] < MIN_GIT:
+        print(f"  {R}{text} is too old{X}: this course needs git {MIN_GIT[0]}.{MIN_GIT[1]} or newer")
+        sys.exit(1)
+    done(f"{text} ({MIN_GIT[0]}.{MIN_GIT[1]} or newer)")
+
+
+def need_identity():
+    """git commit and git commit-tree need a name and an email. Ask for the settings themselves: git var would pass
+    with one git makes up from the login and the computer's name (macOS does), which then warns on every commit."""
+    try:
+        got = [subprocess.run(["git", "config", k], capture_output=True, text=True, cwd=os.path.expanduser("~")).stdout.strip()
+               for k in ("user.name", "user.email")]
+    except FileNotFoundError:
+        return
+    if not all(got):
+        print(f"  {R}git doesn't know your name and email{X}, and every commit needs them. Set them once:\n"
+              '    git config --global user.name "Your Name"\n'
+              "    git config --global user.email you@example.com\n"
+              "  then run the same ./lab command again")
+        sys.exit(1)
+    done("git knows who you are (user.name and user.email)")
+
+
+def setup_p0(alone=True):
+    need_git()
+    need_identity()
+    done(f"workspace {WS}")
+    if alone:
+        ready("p0", "make the repository byhand (task 2), then ./lab check p0")
+
+
+def setup_p1(alone=True):
+    need_git()
+    need_identity()
+    done(f"workspace {WS}")
+    if os.path.isdir(os.path.join(WS, "rescue")):
+        step(f"{Y}!{X} rescue already exists: carry on with it, or ./lab reset p1 to move it aside and start again")
+    if alone:
+        ready("p1", "make the repository rescue (task 1), then ./lab check p1")
+
+
+SETUP = {"p0": setup_p0, "p1": setup_p1}
+
+# What a learner who finished pN has: pN's solution commands, copied from its page, in order. reset replays them
+# (in the workspace) to start a later practical. The commit ids commit-tree prints come from $(...).
+SOLUTIONS = {
+    "p0": [
+        "git init -b main byhand",
+        "cd byhand && echo 'hello' | git hash-object -w --stdin && printf '# notes\\n' | git hash-object -w --stdin",
+        "cd byhand && git update-index --add --cacheinfo 100644,ce013625030ba8dba906f756967f9e9ca394464a,greeting.txt"
+        " && git write-tree && git update-ref refs/heads/main $(git commit-tree 57e9529754dc514a3ec10db2ff882018fbe1fcbf -m 'Built by hand')"
+        " && git restore greeting.txt",
+        "cd byhand && git update-index --add --cacheinfo 100644,7c88e8a591766f27635a5bdab01832a59b04cf2e,docs/notes.md"
+        " && git write-tree && git update-ref refs/heads/main $(git commit-tree 618fcd781e1ab99dacdb0cc0cb55df0bcc6a1760 -p main -m 'Add notes')"
+        " && git restore .",
+    ],
+}
+FIRST_RESETTABLE = 0
+
+
+def teardown():
+    """Move the practicals' repositories into a new folder in the workspace. Nothing is deleted."""
+    have = [r for r in COURSE_REPOS if os.path.isdir(os.path.join(WS, r))]
+    have += [f for f in COURSE_FILES if os.path.isfile(os.path.join(WS, f))]
+    if not have:
+        return
+    folder = base = "before-reset-" + time.strftime("%Y%m%d-%H%M%S")
+    i = 1
+    while os.path.exists(os.path.join(WS, folder)):
+        i += 1
+        folder = f"{base}-{i}"
+    run(f"mkdir {folder}")
+    run(f"mv {' '.join(have)} {folder}/")
+    done(f"moved your {', '.join(have)} into {folder}/")
+
+
+def reset(p):
+    log_header()
+    n = int(p[1:])
+    have = [r for r in COURSE_REPOS if os.path.isdir(os.path.join(WS, r))]
+    have += [f for f in COURSE_FILES if os.path.isfile(os.path.join(WS, f))]
+    earlier = [f"p{i}" for i in range(FIRST_RESETTABLE, n)]
+    print((f"This moves your {', '.join(have)} into a new folder before-reset-<date>/ (nothing is deleted)"
+           if have else "Nothing to move")
+          + ("" if not earlier else ", then replays " + " and ".join(f"{k}'s solution" for k in earlier))
+          + f".\nYour other files in {WS} stay as they are.")
+    if "--yes" not in sys.argv and input("Go on? [y/N] ").strip().lower() != "y":
+        sys.exit(1)
+    teardown()
+    for k in earlier:
+        if k in SETUP:
+            SETUP[k](alone=False)
+        for cmd in SOLUTIONS.get(k, []):
+            run(cmd)
+        done(f"{k}'s solution from its page")
+    if p in SETUP:
+        SETUP[p](alone=False)
+    print(f"\n{G}reset to the start of {p}{X}. Next: " + ("task 2 (make byhand)" if n == 0 else "task 1") + f" of {p}, then ./lab check {p}")
+
+
+def update():
+    me = os.path.realpath(__file__)
+    log_header()
+    run(f"curl -fsSo {me}.new {SELF_URL}")
+    os.replace(me + ".new", me)
+    os.chmod(me, 0o755)
+    print(f"{G}updated{X}")
+
+
+# ---- checks -------------------------------------------------------------------------------------------------
+BLOB_HELLO = "ce013625030ba8dba906f756967f9e9ca394464a"     # "hello\n"
+BLOB_NOTES = "7c88e8a591766f27635a5bdab01832a59b04cf2e"     # "# notes\n"
+TREE_FIRST = "57e9529754dc514a3ec10db2ff882018fbe1fcbf"     # greeting.txt -> BLOB_HELLO
+
+
+def check_p0():
+    r = "byhand"
+    if not check(os.path.isdir(os.path.join(WS, r, ".git")), f"{WS}/byhand is a git repository",
+                 "Practical 0, task 2: git init -b main byhand, in this folder"):
+        return
+    rc, head = git(r, "symbolic-ref", "HEAD")
+    check(rc == 0 and head == "refs/heads/main", f"HEAD is on branch main ({head})",
+          "git switch main (a detached HEAD holds an id instead of a branch name)")
+    rc, tip = git(r, "rev-parse", "--verify", "-q", "refs/heads/main")
+    if not check(rc == 0, "branch main exists", "Practical 0, task 5: git update-ref refs/heads/main <commit id>"):
+        return
+    _, count = git(r, "rev-list", "--count", "main")
+    check(count == "2", f"main has 2 commits ({count})", "task 4 makes the first, task 6 the second, with -p main")
+    _, root = git(r, "rev-list", "--max-parents=0", "main")
+    _, rtree = git(r, "rev-parse", f"{root.splitlines()[0]}^{{tree}}") if root else (1, "")
+    check(rtree == TREE_FIRST, f"the first commit's tree is {TREE_FIRST[:7]}: greeting.txt only, containing hello",
+          f"its tree is {rtree[:7]}: ls it with git cat-file -p {rtree[:7]}; task 4 has the exact content")
+    _, ls = git(r, "ls-tree", "-r", "main")
+    want = {("greeting.txt", BLOB_HELLO), ("docs/notes.md", BLOB_NOTES)}
+    got = set()
+    for line in ls.splitlines():
+        meta, _, name = line.partition("\t")
+        parts = meta.split()
+        if len(parts) == 3:
+            got.add((name, parts[2]))
+    check(got == want, "main's snapshot: greeting.txt (hello) and docs/notes.md (# notes), nothing else",
+          "git ls-tree -r main shows what it has; task 6 adds docs/notes.md")
+    _, msgs = git(r, "log", "--format=%s", "main")
+    check(msgs.splitlines() == ["Add notes", "Built by hand"], "messages: Built by hand, then Add notes",
+          f"git log shows: {', '.join(msgs.splitlines())}")
+    _, why = git(r, "reflog", "--format=%gs", "main")
+    used_commit = [w for w in why.splitlines() if w.startswith("commit")]
+    check(not used_commit, "main was moved with update-ref, never by git commit",
+          f"its reflog says: {used_commit[0] if used_commit else ''}; this practical builds commits with commit-tree "
+          "(./lab reset p0 starts again)")
+    rc, fsck = git(r, "fsck", "--full", timeout=60)
+    check(rc == 0, "git fsck --full finds no problem",
+          (fsck.splitlines() or [""])[-1] + ": task 7 says how to put the object back")
+    _, st = git(r, "status", "--porcelain")
+    check(st == "", "your folder matches main (git status is clean)",
+          f"git status --short says: {st.splitlines()[0] if st else ''}; task 5 shows the fix")
+
+
+def check_p1():
+    r = "rescue"
+    if not check(os.path.isdir(os.path.join(WS, r, ".git")), f"{WS}/rescue is a git repository",
+                 "Practical 1, task 1: git init -b main rescue, in this folder"):
+        return
+    rc, head = git(r, "symbolic-ref", "HEAD")
+    check(rc == 0 and head == "refs/heads/main", f"HEAD is on branch main ({head})", "git switch main")
+    _, msgs = git(r, "log", "--format=%s", "main")
+    msgs = msgs.splitlines()
+    want = ["Recover notes", "three", "two", "one"]
+    check(msgs == want, "main: one, two, three, then Recover notes",
+          f"git log shows: {', '.join(msgs)}" + ("; task 6 resets doomed away" if "doomed" in msgs else
+                                                  "; task 2 puts three back with the reflog" if "three" not in msgs
+                                                  else "; task 5 commits Recover notes" if "Recover notes" not in msgs
+                                                  else ""))
+    _, a = git(r, "show", "main:a.txt")
+    check(a == "one\ntwo\nthree", "a.txt on main holds one, two, three",
+          f"it holds: {' / '.join(a.splitlines())}")
+    rc, feat = git(r, "log", "--format=%s", "main..feature")
+    _, mb = git(r, "merge-base", "main", "feature")
+    _, mbs = git(r, "log", "-1", "--format=%s", mb) if mb else (1, "")
+    check(rc == 0 and feat.splitlines() == ["f2", "f1"] and mbs == "three",
+          "branch feature: f1 and f2, on top of three",
+          "task 3: git branch feature HEAD@{n}, at the line of HEAD's reflog that says commit: f2"
+          if rc else f"main..feature shows: {', '.join(feat.splitlines())}; it starts from: {mbs}")
+    rc, sub = git(r, "log", "-1", "--format=%s", "refs/stash")
+    _, why = git(r, "log", "-g", "-1", "--format=%gs", "refs/stash")
+    check(rc == 0 and sub.startswith("WIP on main:") and why == "rescued stash",
+          "git stash list has the dropped stash back, as rescued stash",
+          "task 4: find it with git fsck --unreachable, then git stash store -m 'rescued stash' <id>"
+          if rc else f"refs/stash is '{sub}' with message '{why}': remove it with git stash clear (git stash "
+          "drop refuses a commit that isn't a stash), then store the WIP on main commit with -m 'rescued stash'")
+    _, sa = git(r, "show", "refs/stash:a.txt")
+    _, sb = git(r, "show", "refs/stash:b.txt")
+    check(sa.endswith("four, not committed yet") and sb == "a new file",
+          "the stash holds the a.txt edit and the new b.txt",
+          "store the WIP on main commit, not the index on main one (task 4)")
+    _, notes = git(r, "show", "main:notes.txt")
+    check(notes == "important notes", "notes.txt (important notes) is committed on main",
+          "task 5: git fsck --lost-found, then copy the blob from .git/lost-found/other/")
+    path = os.path.join(WS, "doomed-id")
+    doomed = open(path).read().strip() if os.path.isfile(path) else ""
+    if not check(re.fullmatch(r"[0-9a-f]{40}", doomed), f"{path} holds the doomed commit's id",
+                 "task 6: git rev-parse HEAD > ../doomed-id, right after committing doomed"):
+        return
+    rc, _ = git(r, "cat-file", "-e", doomed)
+    check(rc != 0, f"the doomed commit {doomed[:7]} is gone from the store",
+          "task 6: git reflog expire --expire-unreachable=now --all, then git gc --prune=now")
+    _, st = git(r, "status", "--porcelain")
+    check(st == "", "your folder matches main (git status is clean)",
+          f"git status --short says: {st.splitlines()[0] if st else ''}")
+
+
+CHECKS = {"p0": check_p0, "p1": check_p1}
+
+
+def listing():
+    print(__doc__)
+    for k in sorted(CHECKS, key=lambda k: int(k[1:])):
+        does = (["setup"] if k in SETUP else []) + ["check"] + (["reset"] if int(k[1:]) >= FIRST_RESETTABLE else [])
+        print(f"  {k:4} {' · '.join(does)}")
+
+
+def main():
+    verb, p = ([a for a in sys.argv[1:] if a not in ("-v", "--yes")] + ["", ""])[:2]
+    if verb == "update":
+        return update()
+    if verb not in ("setup", "check", "reset") or not re.fullmatch(r"p\d+", p):
+        listing()
+        sys.exit(2)
+    if p not in CHECKS:            # a copy from before this practical was written
+        print(f"this copy of lab doesn't know {p} yet: ./lab update")
+        sys.exit(2)
+    if verb == "setup":
+        if p not in SETUP:
+            print(f"{p} needs nothing set up: its tasks start from where you are")
+            return
+        log_header()
+        return SETUP[p]()
+    if verb == "reset":
+        return reset(p)
+    log_header()
+    print(f"\nchecking {p}")
+    v, text = git_version()
+    check(v is not None and v[:2] >= MIN_GIT, f"{text or 'git not found'} ({MIN_GIT[0]}.{MIN_GIT[1]} or newer)")
+    CHECKS[p]()
+    passed = sum(results)
+    print(f"\n{G if passed == len(results) else Y}{passed}/{len(results)} passed{X}")
+    sys.exit(0 if passed == len(results) else 1)
+
+
+if __name__ == "__main__":
+    main()

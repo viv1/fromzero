@@ -1,0 +1,6 @@
+$ llama/llama-completion -m models/qwen2.5-0.5b-instruct-fp16.gguf -no-cnv --temp 0 -n 64 -f prompt.txt 2>&1 | grep -E 'prompt eval time|eval time|load time|total time|sampling time'
+0.00.615.644 I common_perf_print:    sampling time =       5.69 ms
+0.00.615.645 I common_perf_print:        load time =      90.60 ms
+0.00.615.646 I common_perf_print: prompt eval time =      66.28 ms /   487 tokens (    0.14 ms per token,  7347.95 tokens per second)
+0.00.615.646 I common_perf_print:        eval time =     339.78 ms /    63 runs   (    5.39 ms per token,   185.41 tokens per second)
+0.00.615.647 I common_perf_print:       total time =     412.86 ms /   550 tokens

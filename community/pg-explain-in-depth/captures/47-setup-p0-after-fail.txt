@@ -1,0 +1,8 @@
+$ ./lab setup p0      # again, with the book where it is
+  ✓ kept your container fzv-pg-explain-in-depth-q3 (running), data in the volume fzv-pg-explain-in-depth-q3-data
+  loading shop data from sql/shop.sql (about a minute)…
+  ✓ shop data loaded: 200,000 customers, 2,000,000 orders (64 s)
+
+ready for p0. psql in the container:  docker exec -it fzv-pg-explain-in-depth-q3 psql -U postgres -d shop
+(every command is in lab.log; ./lab setup p0 -v shows them as they run)
+[exit 0]

@@ -1,0 +1,9 @@
+$ ./on 'ip netns exec red ping -c3 10.0.2.2'
+PING 10.0.2.2 (10.0.2.2) 56(84) bytes of data.
+64 bytes from 10.0.2.2: icmp_seq=1 ttl=63 time=0.061 ms
+64 bytes from 10.0.2.2: icmp_seq=2 ttl=63 time=0.043 ms
+64 bytes from 10.0.2.2: icmp_seq=3 ttl=63 time=0.043 ms
+
+--- 10.0.2.2 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2031ms
+rtt min/avg/max/mdev = 0.043/0.049/0.061/0.008 ms

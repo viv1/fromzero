@@ -1,0 +1,7 @@
+$ ./kafka kafka-get-offsets --topic shop-orders
+shop-orders:0:2000
+shop-orders:1:2000
+shop-orders:2:2000
+shop-orders:3:2000
+shop-orders:4:2000
+shop-orders:5:2000

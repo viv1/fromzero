@@ -1,0 +1,3 @@
+$ docker exec fzv-linux-networking-zero-m4-lab bash -c 'ip -n red route'
+default via 10.0.1.1 dev veth-red 
+10.0.1.0/24 dev veth-red proto kernel scope link src 10.0.1.2 

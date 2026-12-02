@@ -1,0 +1,13 @@
+$ git -C c2 cat-file blob 4cb29ea38f70d7c61b2a3a25b02e3bdf44905402 | git -C demo hash-object -w --stdin
+4cb29ea38f70d7c61b2a3a25b02e3bdf44905402
+$ git -C demo fsck --full; echo "exit $?"
+error: inflate: data stream error (incorrect header check)
+error: unable to unpack header of .git/objects/4c/b29ea38f70d7c61b2a3a25b02e3bdf44905402
+error: 4cb29ea38f70d7c61b2a3a25b02e3bdf44905402: object corrupt or missing: .git/objects/4c/b29ea38f70d7c61b2a3a25b02e3bdf44905402
+missing blob 4cb29ea38f70d7c61b2a3a25b02e3bdf44905402
+exit 3
+$ rm -f demo/.git/objects/4c/b29ea38f70d7c61b2a3a25b02e3bdf44905402
+$ git -C c2 cat-file blob 4cb29ea38f70d7c61b2a3a25b02e3bdf44905402 | git -C demo hash-object -w --stdin
+4cb29ea38f70d7c61b2a3a25b02e3bdf44905402
+$ git -C demo fsck --full; echo "exit $?"
+exit 0

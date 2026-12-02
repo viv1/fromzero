@@ -1,0 +1,687 @@
+#!/usr/bin/env python3
+"""lab: the lab script for "Binary Search: a Quick Intro".
+
+  ./lab                 the practicals, and what each one needs
+  ./lab setup pN        what pN needs that isn't its topic (your Python; p1's file of times); one line per step
+  ./lab check pN        checks your work for pN; only reads, never changes your files
+  ./lab reset pN        a clean start at pN: moves your files of this course into a new folder before-reset-<date>/
+                        (nothing is deleted), and writes the solutions of the practicals before pN, as their pages
+                        give them
+  ./lab update          get the newest copy of this script
+
+  check p0     search() in bsearch.py, and your rounds.py
+  check p1     the five functions in ranges/bounds.py, against Python's bisect, and your ranges/count.py
+
+Run it in ~/binary-search-intro, next to your bsearch.py. check imports your bsearch.py (p1: ranges/bounds.py) and
+calls your functions in a separate process with a time limit, so an endless loop is reported instead of hanging your
+terminal.
+Every command setup, reset and update run, with its whole output, goes to lab.log next to this script; add -v to
+see them as they run (./lab reset p0 -v).
+Your book opens at another address than http://localhost:8800? LAB_BOOK=http://<address> ./lab ...
+"""
+import json
+import math
+import os
+import random
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+import time
+
+G, R, Y, D, X = ("\033[32m", "\033[31m", "\033[33m", "\033[2m", "\033[0m") if sys.stdout.isatty() else ("",) * 5
+WS = os.path.dirname(os.path.realpath(__file__))     # the workspace: the lab script lives in ~/binary-search-intro
+SRC = os.path.join(WS, "bsearch.py")
+RANGES = os.path.join(WS, "ranges")                  # p1, the capstone: a folder of its own
+BOUNDS = os.path.join(RANGES, "bounds.py")
+EVENTS = os.path.join(RANGES, "events.txt")
+MODULE = {"p0": SRC, "p1": BOUNDS}                   # the file check imports for each practical
+BOOK = os.environ.get("LAB_BOOK", "http://localhost:8800").rstrip("/") + "/binary-search-intro"
+SELF_URL = BOOK + "/tools/lab"                       # where the book serves this file
+VERBOSE = "-v" in sys.argv[1:]
+LOG = os.path.join(WS, "lab.log")
+TIME_LIMIT = 10                                      # seconds for all of one practical's calls to your functions
+COURSE_FILES = ("bsearch.py", "rounds.py", "ranges")  # what the practicals have you make in your workspace
+results = []
+
+
+def check(ok, msg, hint=""):
+    results.append(bool(ok))
+    print(f"  {G + 'PASS' + X if ok else R + 'FAIL' + X} {msg}")
+    if not ok and hint:
+        print(f"       {D}{hint}{X}")
+    return bool(ok)
+
+
+def _log(text):
+    try:
+        with open(LOG, "a") as log:
+            log.write(text)
+    except OSError:
+        pass
+
+
+def log_header():
+    _log(f"\n==== {time.strftime('%Y-%m-%d %H:%M:%S')}  ./lab {' '.join(sys.argv[1:])}\n")
+
+
+def _shell(args, timeout, cwd=WS):
+    """Run a command in its own process group, so a timeout stops everything it started (an endless loop in your
+    code would otherwise keep running). Returns (rc, output); on a timeout rc is 124. Logged like every command."""
+    p = subprocess.Popen(args, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                         start_new_session=True)
+    try:
+        out, _ = p.communicate(timeout=timeout)
+        rc = p.returncode
+    except subprocess.TimeoutExpired:
+        os.killpg(p.pid, signal.SIGKILL)
+        out, _ = p.communicate()
+        rc = 124
+    _log(f"$ {' '.join(args)}\n{out or ''}[exit {rc}]\n")
+    return rc, out or ""
+
+
+# ---- doing things: setup and reset say one line per step; every command and its output go to lab.log ----------
+def step(text):
+    print(f"  {text}", flush=True)
+
+
+def done(text):
+    step(f"{G}✓{X} {text}")
+
+
+def run(cmd, timeout=120):
+    """Run a command in the workspace quietly: it and its whole output go to lab.log (and to the screen with -v).
+    If it fails, show the command and the last lines of its output, and stop the lab script."""
+    tail = []
+    with open(LOG, "a") as log:
+        log.write(f"$ {cmd}\n")
+        log.flush()
+        if VERBOSE:
+            print(f"  {D}${X} {cmd}", flush=True)
+        p = subprocess.Popen(cmd, shell=True, cwd=WS, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                             start_new_session=True)
+
+        def copy():
+            for line in p.stdout:
+                log.write(line)
+                tail[:] = (tail + [line.rstrip("\n")])[-8:]
+                if VERBOSE:
+                    print(line, end="", flush=True)
+        reader = threading.Thread(target=copy, daemon=True)
+        reader.start()
+        try:
+            rc = p.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGKILL)
+            p.wait()
+            rc = 124
+            tail.append(f"(no answer after {timeout} s, so it was stopped)")
+        reader.join(5)
+        log.write(f"[exit {rc}]\n")
+    if rc != 0:
+        print(f"  {R}failed (exit {rc}){X}: {cmd}")
+        for line in tail:
+            print(f"    {line}")
+        print(f"  the whole run is in {LOG}; fix what it says and run the same ./lab command again")
+        sys.exit(1)
+
+
+def write(name, text):
+    """Write a file of the course into the workspace (reset's replay of a solution): logged in full, shown with -v."""
+    with open(os.path.join(WS, name), "w") as f:
+        f.write(text)
+    _log(f"# wrote {name}:\n{text}")
+    if VERBOSE:
+        print(f"  {D}wrote {name}:{X}\n" + "\n".join("    " + line for line in text.splitlines()), flush=True)
+
+
+def ready(p, nxt):
+    print(f"\n{G}ready for {p}{X}. Next: {nxt}")
+
+
+_python_checked = []
+
+
+def setup_p0(alone=True):
+    if _python_checked and not alone:              # reset p1 runs p0's setup, then p1's: say it once
+        return
+    _python_checked.append(True)
+    v = sys.version_info
+    if v < (3, 9):
+        print(f"  {R}Python {v.major}.{v.minor} is too old{X}: this course needs 3.9 or newer (python3 --version)")
+        sys.exit(1)
+    done(f"Python {v.major}.{v.minor}.{v.micro} (3.9 or newer)")
+    if alone:
+        done("nothing to download: you write every file of this course yourself")
+        ready("p0", "write bsearch.py (task 2), then ./lab check p0")
+
+
+def make_events(path):
+    """p1's sorted file of 100,000 event times in one day, HH:MM:SS, from a fixed seed: the same file for everyone."""
+    rng = random.Random(2026)
+    secs = sorted(28800 + int(36000 * rng.random()) for _ in range(100_000))   # 08:00:00 to 17:59:59
+    with open(path + ".new", "w") as f:
+        for t in secs:
+            f.write(f"{t // 3600:02}:{t // 60 % 60:02}:{t % 60:02}\n")
+    os.replace(path + ".new", path)
+
+
+def setup_p1(alone=True):
+    setup_p0(alone=False)
+    if not os.path.isdir(RANGES):
+        run("mkdir ranges")
+    if os.path.exists(EVENTS):
+        done("ranges/events.txt is already there: kept as it is")
+    else:
+        make_events(EVENTS)
+        _log("# wrote ranges/events.txt: 100,000 sorted times, seed 2026\n")
+        done("ranges/events.txt: 100,000 event times from one day, sorted, one per line")
+    if alone:
+        ready("p1", "write ranges/bounds.py (task 2), then ./lab check p1")
+
+
+SETUP = {"p0": setup_p0, "p1": setup_p1}
+
+
+# What a learner who finished pN has: the code of pN's solutions on its page, in order, each (file, code) added to
+# that file. reset replays them. Copied from the pages, never a shortcut.
+SOLUTIONS = {
+    "p0": [("bsearch.py", '''\
+# ~/binary-search-intro/bsearch.py
+
+def search(a, x):
+    """Index of x in the sorted list a, or -1 if x isn't there."""
+    lo, hi = 0, len(a)              # the window [lo, hi): lo is in it, hi is not
+    while lo < hi:                  # the window isn't empty
+        mid = (lo + hi) // 2        # lo <= mid < hi: always inside the window
+        if a[mid] < x:
+            lo = mid + 1            # x can only be right of mid
+        elif a[mid] > x:
+            hi = mid                # x can only be left of mid; mid leaves, since hi is not in the window
+        else:
+            return mid
+    return -1                       # the window is empty: x isn't in a
+'''), ("rounds.py", '''\
+# ~/binary-search-intro/rounds.py
+import sys
+
+from bsearch import search
+
+
+class Peek(list):
+    """A list that counts how many times an element is read."""
+    looks = 0
+
+    def __getitem__(self, i):
+        Peek.looks += 1
+        return super().__getitem__(i)
+
+
+n, x = int(sys.argv[1]), int(sys.argv[2])
+a = Peek(range(n))                  # the sorted numbers 0, 1, ..., n-1
+r = search(a, x)
+print(f"n={n:,} x={x}: result {r}, looked at {Peek.looks} elements")
+''')],
+}
+FIRST_RESETTABLE = 0     # nothing in this course is built outside your files, so every practical can be reset
+
+
+def teardown():
+    """Move this course's files out of the way, into a new folder in the workspace, and nothing else: only the files
+    the practicals have you make (COURSE_FILES). Nothing is deleted."""
+    have = [f for f in COURSE_FILES if os.path.exists(os.path.join(WS, f))]
+    if not have:
+        return
+    folder = base = "before-reset-" + time.strftime("%Y%m%d-%H%M%S")
+    i = 1
+    while os.path.exists(os.path.join(WS, folder)):  # two resets in one second: never mix them in one folder
+        i += 1
+        folder = f"{base}-{i}"
+    run(f"mkdir {folder}")
+    run(f"mv {' '.join(have)} {folder}/")
+    done(f"moved your {', '.join(have)} into {folder}/")
+
+
+def replay(k):
+    """Write pK's solutions from its page into the workspace."""
+    code = {}
+    for name, text in SOLUTIONS.get(k, []):
+        code[name] = code.get(name, "") + ("\n\n" if name in code else "") + text
+    for name, text in code.items():
+        path = os.path.join(WS, name)
+        write(name, (open(path).read() + "\n\n" + text) if os.path.isfile(path) else text)
+    if code:
+        done(f"{k}'s solution from its page: {', '.join(code)}")
+
+
+def reset(p):
+    log_header()
+    n = int(p[1:])
+    have = [f for f in COURSE_FILES if os.path.exists(os.path.join(WS, f))]
+    sols = " and ".join(f"p{i}'s solution" for i in range(FIRST_RESETTABLE, n))
+    print((f"This moves your {', '.join(have)} into a new folder before-reset-<date>/ (nothing is deleted)"
+           + ("" if n == 0 else f", then writes {sols} from the pages")
+           if have else "You have none of this course's files yet"
+           + ("" if n == 0 else f". This writes {sols} from the pages"))
+          + f".\nYour other files in {WS} stay as they are.")
+    if "--yes" not in sys.argv and input("Go on? [y/N] ").strip().lower() != "y":
+        sys.exit(1)
+    teardown()
+    for k in [f"p{i}" for i in range(FIRST_RESETTABLE, n)]:
+        if k in SETUP:
+            SETUP[k](alone=False)
+        replay(k)
+    if p in SETUP:
+        SETUP[p](alone=False)
+    print(f"\n{G}reset to the start of {p}{X}. Next: "
+          + ("write bsearch.py (task 2), then ./lab check p0" if n == 0 else
+             "write ranges/bounds.py (task 2), then ./lab check p1" if p == "p1" else f"task 1, then ./lab check {p}"))
+
+
+def update():
+    me = os.path.realpath(__file__)
+    log_header()
+    run(f"curl -fsSo {me}.new {SELF_URL}")
+    os.replace(me + ".new", me)
+    os.chmod(me, 0o755)
+    print(f"{G}updated{X}")
+
+
+# ---------------------------------------------------------------------------- runs inside the worker process
+class Counted(list):
+    """A list that records which positions are read (a[i], iteration), and notices slicing."""
+    seen = set()
+    sliced = False
+
+    def __getitem__(self, i):
+        if isinstance(i, slice):
+            Counted.sliced = True
+        elif isinstance(i, int):
+            Counted.seen.add(i % max(1, len(self)))
+        return list.__getitem__(self, i)
+
+    def __iter__(self):                                # for v in a: one look per element
+        for i, v in enumerate(list.__iter__(self)):
+            Counted.seen.add(i)
+            yield v
+
+    def __contains__(self, x):
+        return any(y == x for y in self)
+
+    def index(self, x, *args):
+        for i, y in enumerate(self):
+            if y == x:
+                return i
+        raise ValueError(f"{x!r} is not in list")
+
+
+class _BigList(Counted):
+    """The sorted numbers 0..n-1 without storing them: a[i] == i (counted like Counted)."""
+    def __init__(self, n):
+        super().__init__()
+        self.n = n
+
+    def __len__(self):
+        return self.n
+
+    def __getitem__(self, i):
+        if isinstance(i, slice):
+            Counted.sliced = True
+            return list(range(self.n))[i]
+        if i < 0:
+            i += self.n
+        if not 0 <= i < self.n:
+            raise IndexError("list index out of range")
+        Counted.seen.add(i)
+        return i
+
+    def __iter__(self):
+        Counted.seen.update(range(self.n))
+        return iter(range(self.n))
+
+    def __contains__(self, x):
+        Counted.seen.update(range(self.n))
+        return isinstance(x, int) and 0 <= x < self.n
+
+
+def uses_bisect(src):
+    """An import of the bisect module (a comment that mentions bisect_left is fine)."""
+    return re.search(r"^\s*(import|from)\s+bisect\b", src, re.M) is not None
+
+
+def out(ok, msg, hint=""):
+    print(json.dumps({"ok": bool(ok), "msg": msg, "hint": hint}), flush=True)
+
+
+def trying(desc):
+    print(json.dumps({"trying": desc}), flush=True)
+
+
+def call(fn, a, x):
+    """Call fn on a counted copy of a; returns (result, positions read)."""
+    c = a if isinstance(a, Counted) else Counted(a)
+    Counted.seen = set()
+    trying(f"search({a if len(a) <= 12 else f'<{len(a):,} sorted numbers>'}, {x})")
+    r = fn(c, x)
+    return r, len(Counted.seen)
+
+
+def small_cases():
+    """Every sorted list of 0..5 distinct numbers, with targets below, at, between and above each element: where
+    off-by-ones live."""
+    for n in range(6):
+        a = [10 * (i + 1) for i in range(n)]
+        for x in sorted(set([0] + a + [v + 5 for v in a])):
+            yield a, x
+
+
+def expected(a, x):
+    return a.index(x) if x in a else -1
+
+
+FIVE = ("lower_bound", "upper_bound", "first", "last", "insert_at")
+
+
+def expected_bounds(name, a, x):
+    """What each of p1's functions must return, from Python's own bisect."""
+    import bisect
+    lo, up = bisect.bisect_left(a, x), bisect.bisect_right(a, x)
+    return {"lower_bound": lo, "upper_bound": up,
+            "first": lo if lo < len(a) and a[lo] == x else -1,
+            "last": up - 1 if up > 0 and a[up - 1] == x else -1,
+            "insert_at": lo}[name]
+
+
+def worker_p1(mod, src):
+    import itertools
+    fns = {name: getattr(mod, name, None) for name in FIVE}
+    missing = [name for name, fn in fns.items() if not callable(fn)]
+    out(not missing, "ranges/bounds.py defines " + ", ".join(FIVE),
+        f"missing: {', '.join(missing)}  (Practical 1, task 2)")
+    if missing:
+        return
+    small = [list(c) for n in range(6) for c in itertools.combinations_with_replacement((10, 20, 30), n)]
+    rng = random.Random(7)
+    rand = [sorted(rng.randrange(10) for _ in range(rng.randrange(61))) for _ in range(2000)]
+    for name, fn in fns.items():
+        bad = None
+        for a in small:                                 # smallest first, so a failure is small enough to trace
+            for x in (5, 10, 15, 20, 25, 30, 35):
+                trying(f"{name}({a}, {x})")
+                r = fn(Counted(a), x)
+                if r != expected_bounds(name, a, x):
+                    bad = (a, x, r)
+                    break
+            if bad:
+                break
+        for k, a in enumerate(rand):
+            if bad:
+                break
+            trying(f"{name} on random list {k + 1} of {len(rand)}: {a}")
+            for x in range(-1, 11):
+                r = fn(a, x)
+                if r != expected_bounds(name, a, x):
+                    bad = (a, x, r)
+                    break
+        what = "bisect_right" if name in ("upper_bound", "last") else "bisect_left"
+        out(not bad, f"{name} agrees with {what}: every list of 0-5 items, then {len(rand):,} random lists full of repeats",
+            f"{name}({bad[0]}, {bad[1]}) returned {bad[2]!r}, expected {expected_bounds(name, bad[0], bad[1])}"
+            if bad else "")
+    n = 1_000_000
+    limit = math.floor(math.log2(n)) + 1
+    for name in ("lower_bound", "upper_bound"):
+        worst = 0
+        for x in (0, n - 1, n // 3, -1, n):
+            Counted.seen = set()
+            trying(f"{name}(<{n:,} sorted numbers>, {x})")
+            fns[name](_BigList(n), x)
+            worst = max(worst, len(Counted.seen))
+        out(worst <= limit, f"{name} on {n:,} items: at most {worst} different positions read (halving allows {limit})",
+            "each round must halve the window; slicing or a scan read far more")
+    out(not Counted.sliced, "never slices the list (a[lo:hi] copies it: as much work as a scan)")
+    out(not uses_bisect(src), "doesn't use the bisect module (the checker does, to compare)")
+
+
+def worker(practical):
+    import importlib.util
+    path = MODULE[practical]
+    spec = importlib.util.spec_from_file_location(os.path.splitext(os.path.basename(path))[0], path)
+    mod = importlib.util.module_from_spec(spec)
+    trying(f"importing {os.path.relpath(path, WS)}")
+    spec.loader.exec_module(mod)
+    src = open(path).read()
+    if practical == "p1":
+        return worker_p1(mod, src)
+
+    if practical == "p0":
+        fn = getattr(mod, "search", None)
+        out(callable(fn), "bsearch.py defines search()", "def search(a, x): ...  (Practical 0, task 2)")
+        if not callable(fn):
+            return
+        bad = next(((a, x, r) for a, x in small_cases() for r in [call(fn, a, x)[0]] if r != expected(a, x)), None)
+        out(not bad, "right on every list of 0-5 items, for x below, at, between and above the elements",
+            f"wrong for a={bad[0]}, x={bad[1]}: returned {bad[2]!r}, expected {expected(bad[0], bad[1])}" if bad else "")
+        bad = None
+        rng = random.Random(11)
+        for n in (17, 100, 1000, 54321):
+            a = sorted(rng.sample(range(n * 3), n))
+            for x in rng.sample(a, min(20, n)) + [-5, a[0], a[-1], a[-1] + 1, a[n // 2] + 1]:
+                r = call(fn, a, x)[0]
+                ok = (a[r] == x) if isinstance(r, int) and 0 <= r < n else (r == -1 and x not in a)
+                if not ok:
+                    bad = (n, x, r)
+                    break
+            if bad:
+                break
+        out(not bad, "right on big lists, found and not found, first and last element",
+            f"a list of {bad[0]} numbers, x={bad[1]}: returned {bad[2]!r}" if bad else "")
+        dup = [4, 7, 7, 7, 7, 9]
+        r = call(fn, dup, 7)[0]
+        out(isinstance(r, int) and 0 <= r < len(dup) and dup[r] == 7,
+            f"with copies of x, returns the index of one of them ({r})")
+        n = 1_000_000
+        worst = max(call(fn, _BigList(n), x)[1] for x in (0, n - 1, n // 3, -1, n))
+        limit = math.floor(math.log2(n)) + 1
+        out(worst <= limit, f"{n:,} items: at most {worst} different positions read (halving allows {limit})",
+            "each round must halve the window; slicing or a scan read far more")
+        out(not Counted.sliced, "never slices the list (a[lo:hi] copies it: as much work as a scan)")
+        out(not uses_bisect(src), "doesn't use the bisect module (write it yourself here)")
+
+
+def check_rounds():
+    path = os.path.join(WS, "rounds.py")
+    if not check(os.path.isfile(path), "rounds.py is next to bsearch.py", "Practical 0, task 3"):
+        return
+    counts = []
+    for x in ("-1", "999999"):
+        rc, text = _shell([sys.executable, "rounds.py", "1000000", x], 30)
+        nums = re.findall(r"\d[\d,]*", text.strip().splitlines()[-1] if text.strip() else "")
+        looks = int(nums[-1].replace(",", "")) if nums else None
+        counts.append(looks)
+        if not check(rc == 0 and looks is not None and 1 <= looks <= 2 * 20,
+                     f"python3 rounds.py 1000000 {x} prints a count of reads, at most 2 per round: {looks}",
+                     "it ran over 30 s: an endless loop?" if rc == 124 else
+                     (text.strip().splitlines() or ["(it printed nothing)"])[-1]):
+            return
+    real = []                                          # the reads search really makes, counted here the same way
+    for x in ("-1", "999999"):
+        rc, text = _shell([sys.executable, "-c", REAL_READS, "1000000", x], 30)
+        real.append(int(text.split()[-1]) if rc == 0 and text.split() and text.split()[-1].isdigit() else None)
+    check(counts == real, "rounds.py counts every read search makes (-1 and 999999)",
+          f"rounds.py says {counts[0]} and {counts[1]}; search read an element {real[0]} and {real[1]} times. "
+          "Count each a[i] in __getitem__, and search a Peek list built from range(N)")
+
+
+REAL_READS = """import sys
+from bsearch import search
+class Reads(list):
+    n = 0
+    def __getitem__(self, i):
+        Reads.n += 1
+        return super().__getitem__(i)
+search(Reads(range(int(sys.argv[1]))), int(sys.argv[2]))
+print(Reads.n)
+"""
+
+
+def check_count():
+    """count.py, run as a program the way the page runs it: on a small file with repeats at the edges, on your
+    events.txt, with A after B, and with a time that isn't HH:MM:SS."""
+    import bisect
+    import tempfile
+    path = os.path.join(RANGES, "count.py")
+    if not check(os.path.isfile(path), "ranges/count.py is next to bounds.py", "Practical 1, task 3"):
+        return
+    tiny = ["08:00:00", "08:00:00", "09:00:00", "09:00:00", "09:00:00", "09:30:00", "10:00:00", "10:00:00",
+            "11:15:00"]
+    with tempfile.TemporaryDirectory() as tmp:
+        tiny_file = os.path.join(tmp, "tiny.txt")
+        with open(tiny_file, "w") as f:
+            f.write("\n".join(tiny) + "\n")
+        files = {tiny_file: tiny}
+        if os.path.isfile(EVENTS):
+            with open(EVENTS) as f:
+                files[EVENTS] = [line.strip() for line in f]
+        cases = [(tiny_file, "09:00:00", "10:00:00"), (tiny_file, "08:00:00", "08:00:00"),
+                 (tiny_file, "07:00:00", "12:00:00"), (tiny_file, "09:00:01", "09:59:59"),
+                 (tiny_file, "10:00:00", "09:00:00")]
+        if EVENTS in files:
+            cases += [(EVENTS, "09:00:00", "09:59:59"), (EVENTS, "12:00:00", "12:00:00")]
+        for f, a, b in cases:
+            times = files[f]
+            want = max(0, bisect.bisect_right(times, b) - bisect.bisect_left(times, a))
+            shown = "your events.txt" if f == EVENTS else "a 9-line file " + ",".join(t[:5] for t in tiny)
+            rc, text = _shell([sys.executable, path, f, a, b], 30, cwd=RANGES)
+            lines = text.strip().splitlines()
+            m = re.match(r"\s*(\d+)", lines[-1]) if lines else None
+            got = int(m.group(1)) if m else None
+            if not check(rc == 0 and got == want, f"count.py {a} {b} on {shown}: {got} (expected {want})",
+                         "it ran over 30 s: an endless loop?" if rc == 124 else
+                         f"it printed: {lines[-1]}" if got is not None else
+                         (lines or ["(it printed nothing)"])[-1] + "  (the line must start with the count)"):
+                return
+        rc, text = _shell([sys.executable, path, tiny_file, "9:00:00", "10:00:00"], 30, cwd=RANGES)
+        check(rc != 0, f"count.py refuses 9:00:00 (not HH:MM:SS): exit status {rc}",
+              "check both times with re.fullmatch(r'\\d\\d:\\d\\d:\\d\\d', t) and sys.exit() with a message")
+        rc, text = _shell([sys.executable, os.path.realpath(__file__), "_calls", tiny_file], 30, cwd=RANGES)
+        m = re.search(r"^@@calls (\d+) (\d+)$", text, re.M)
+        lo_n, up_n = (int(m.group(1)), int(m.group(2))) if m else (None, None)
+        check(lo_n == 1 and up_n == 1,
+              f"count.py answers with two searches: lower_bound called {lo_n} time(s), upper_bound {up_n}",
+              "one lower_bound for FROM and one upper_bound for TO, from bounds.py")
+    check(not uses_bisect(open(path).read()), "count.py doesn't use the bisect module", "use your own bounds.py")
+
+
+def worker_calls(tiny):
+    """Runs your count.py on a small file with lower_bound and upper_bound counting their calls."""
+    import importlib.util
+    import runpy
+    sys.path.insert(0, RANGES)
+    spec = importlib.util.spec_from_file_location("bounds", BOUNDS)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    calls = {"lower_bound": 0, "upper_bound": 0}
+
+    def counted(name):
+        fn = getattr(mod, name)
+
+        def wrapper(*args, **kwargs):
+            calls[name] += 1
+            return fn(*args, **kwargs)
+        return wrapper
+    for name in calls:
+        setattr(mod, name, counted(name))
+    sys.modules["bounds"] = mod
+    sys.argv = [os.path.join(RANGES, "count.py"), tiny, "09:00:00", "10:00:00"]
+    try:
+        runpy.run_path(sys.argv[0], run_name="__main__")
+    finally:
+        print(f"@@calls {calls['lower_bound']} {calls['upper_bound']}", flush=True)
+
+
+CHECKS = {"p0": check_rounds, "p1": check_count}     # pN: checks that run after the ones on your functions
+
+
+def check_practical(p):
+    log_header()
+    print(f"\nchecking {p}")
+    check(sys.version_info >= (3, 9), f"Python {sys.version.split()[0]} (3.9 or newer)", "install a newer python3")
+    src = MODULE[p]
+    name = os.path.relpath(src, WS)
+    if not check(os.path.isfile(src), f"{name} is next to lab" if p == "p0" else f"{name} exists",
+                 f"create {src} (Practical {p[1:]}, task 2)"):
+        return
+    rc, text = _shell([sys.executable, os.path.realpath(__file__), "_run", p], TIME_LIMIT)
+    last = "starting"
+    for line in text.splitlines():
+        try:
+            m = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(m, dict):
+            continue
+        if "trying" in m:
+            last = m["trying"]
+        else:
+            check(m["ok"], m["msg"], m["hint"])
+    if rc == 124:
+        check(False, f"a call never returned within {TIME_LIMIT} s: an endless loop?", f"last call: {last}")
+    elif rc != 0:
+        tail = [x for x in text.strip().splitlines() if not x.startswith("{")]
+        check(False, f"{name} crashed", tail[-1] if tail else "run your function yourself to see the traceback")
+    if CHECKS[p]:
+        CHECKS[p]()
+
+
+def listing():
+    print(__doc__)
+    for k in sorted(CHECKS, key=lambda k: int(k[1:])):
+        does = (["setup"] if k in SETUP else []) + ["check"] + (["reset"] if int(k[1:]) >= FIRST_RESETTABLE else [])
+        print(f"  {k:4} {' · '.join(does)}")
+
+
+def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "_calls":  # p1: count.py, with the two bounds counting their calls
+        return worker_calls(sys.argv[2])
+    if len(sys.argv) == 3 and sys.argv[1] == "_run":   # the worker: imports bsearch.py and calls your functions
+        try:
+            worker(sys.argv[2])
+        except Exception as e:  # noqa: BLE001
+            import traceback
+            tb = traceback.extract_tb(e.__traceback__)
+            yours = os.path.basename(MODULE.get(sys.argv[2], SRC))
+            mine = any(os.path.basename(f.filename) == yours for f in tb)
+            where = next((f"{yours} line {f.lineno}: {f.line}" for f in reversed(tb)
+                          if os.path.basename(f.filename) == yours), "")
+            out(False, (f"your code raised {type(e).__name__}: {e}" if mine else
+                        f"lab itself failed ({type(e).__name__}: {e}): please flag this practical"),
+                where or "run your function yourself to see the traceback")
+        return
+    verb, p = ([a for a in sys.argv[1:] if a not in ("-v", "--yes")] + ["", ""])[:2]
+    if verb == "update":
+        return update()
+    if verb not in ("setup", "check", "reset") or not re.fullmatch(r"p\d+", p):
+        listing()
+        sys.exit(2)
+    if p not in CHECKS:            # a copy from before this practical was written
+        print(f"this copy of lab doesn't know {p} yet: ./lab update")
+        sys.exit(2)
+    if verb == "setup":
+        if p not in SETUP:
+            print(f"{p} needs nothing set up: its tasks start from where you are")
+            return
+        log_header()
+        return SETUP[p]()
+    if verb == "reset":
+        return reset(p)
+    check_practical(p)
+    passed = sum(results)
+    print(f"\n{G if passed == len(results) else Y}{passed}/{len(results)} passed{X}")
+    sys.exit(0 if passed == len(results) else 1)
+
+
+if __name__ == "__main__":
+    main()

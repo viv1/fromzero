@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m7-lab bash -c 'ip netns exec red nc -zv -w3 10.0.2.2 8080'
+nc: connect to 10.0.2.2 port 8080 (tcp) timed out: Operation now in progress

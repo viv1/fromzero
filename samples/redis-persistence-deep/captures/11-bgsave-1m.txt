@@ -1,0 +1,23 @@
+$ docker exec fzv-redis-persistence-deep-l2 redis-cli BGSAVE
+Background saving started
+$ docker exec fzv-redis-persistence-deep-l2 redis-cli INFO persistence | grep -E '^rdb_|latest_fork'
+rdb_changes_since_last_save:0
+rdb_bgsave_in_progress:0
+rdb_last_save_time:1795677298
+rdb_last_bgsave_status:ok
+rdb_last_bgsave_time_sec:0
+rdb_current_bgsave_time_sec:-1
+rdb_saves:1
+rdb_saves_consecutive_failures:0
+rdb_last_cow_size:1003520
+rdb_last_load_keys_expired:0
+rdb_last_load_keys_loaded:0
+$ docker logs fzv-redis-persistence-deep-l2 2>&1 | tail -5
+1:M 26 Nov 2026 07:14:58.146 * Background saving started by pid 73
+73:C 26 Nov 2026 07:14:58.555 * BGSAVE done, 1000000 keys saved, 0 keys skipped, 35777608 bytes written.
+73:C 26 Nov 2026 07:14:58.560 * DB saved on disk
+73:C 26 Nov 2026 07:14:58.560 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+1:M 26 Nov 2026 07:14:58.655 * Background saving terminated with success
+$ docker exec fzv-redis-persistence-deep-l2 ls -l /data
+total 34940
+-rw------- 1 redis redis 35777608 Nov 26 07:14 dump.rdb

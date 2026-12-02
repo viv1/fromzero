@@ -1,0 +1,8 @@
+$ ./lab check p1
+
+checking p1
+  PASS Python 3.13.5 (3.9 or newer)
+  FAIL ranges/bounds.py exists
+       create ~/fromzero/.fz/scratch/binary-search-intro/walk-p1/ranges/bounds.py (Practical 1, task 2)
+
+1/2 passed

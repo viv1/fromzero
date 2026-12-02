@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-q3 ip -br link show eth0
+eth0@if841       UP             a2:f6:35:5f:ce:c3 <BROADCAST,MULTICAST,UP,LOWER_UP> 

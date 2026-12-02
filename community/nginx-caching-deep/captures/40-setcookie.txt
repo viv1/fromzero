@@ -1,0 +1,84 @@
+$ bash tools/measure/scripts/l3-setcookie.sh
+$ curl -si 'http://localhost:18093/plain/login?case=setcookie&ms=10&h=Set-Cookie:session%3Dalice'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:48 GMT
+Content-Type: application/json
+Content-Length: 97
+Connection: keep-alive
+Set-Cookie: session=alice
+X-Cache-Status: MISS
+
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 81, "made_at": "10:39:48"}
+
+$ curl -si 'http://localhost:18093/plain/login?case=setcookie&ms=10&h=Set-Cookie:session%3Dalice'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:48 GMT
+Content-Type: application/json
+Content-Length: 97
+Connection: keep-alive
+Set-Cookie: session=alice
+X-Cache-Status: MISS
+
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 82, "made_at": "10:39:48"}
+
+$ curl -si -b session=alice 'http://localhost:18093/ignset/login?case=setcookie&ms=10&h=Set-Cookie:session%3Dalice'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:48 GMT
+Content-Type: application/json
+Content-Length: 96
+Connection: keep-alive
+Set-Cookie: session=alice
+X-Cache-Status: MISS
+
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 83, "made_at": "10:39:48"}
+
+$ curl -si -b session=bob 'http://localhost:18093/ignset/login?case=setcookie&ms=10&h=Set-Cookie:session%3Dalice'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:48 GMT
+Content-Type: application/json
+Content-Length: 96
+Connection: keep-alive
+Set-Cookie: session=alice
+X-Cache-Status: HIT
+
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 83, "made_at": "10:39:48"}
+
+$ curl -si -b session=alice 'http://localhost:18093/ignhide/login?case=setcookie&ms=10&h=Set-Cookie:session%3Dalice'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:48 GMT
+Content-Type: application/json
+Content-Length: 96
+Connection: keep-alive
+X-Cache-Status: MISS
+
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 84, "made_at": "10:39:48"}
+
+$ curl -si -b session=bob 'http://localhost:18093/ignhide/login?case=setcookie&ms=10&h=Set-Cookie:session%3Dalice'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:48 GMT
+Content-Type: application/json
+Content-Length: 96
+Connection: keep-alive
+X-Cache-Status: HIT
+
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 84, "made_at": "10:39:48"}
+
+$ docker exec fzv-nginx-caching-deep-m3-nginx sh -c 'for f in $(grep -la ignhide/login $(find /var/cache/nginx/api -type f)); do echo $f; strings $f; done'
+/var/cache/nginx/api/7/9d/b631d2bdad2b66baef5026d62a6379d7
+KEY: http://cache-origin:9000/ignhide/login?case=setcookie&ms=10&h=Set-Cookie:session%3Dalice
+HTTP/1.1 200 OK
+Content-Type: application/json
+Set-Cookie: session=alice
+Date: Mon, 30 Nov 2026 10:39:48 GMT
+Content-Length: 96
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 84, "made_at": "10:39:48"}
+
+$ docker exec fzv-nginx-caching-deep-m3-nginx sh -c 'grep -lai set-cookie $(grep -la ignhide/login $(find /var/cache/nginx/api -type f)) | wc -l'
+1
+

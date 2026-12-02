@@ -1,0 +1,7 @@
+$ ./lab setup p0
+  ✓ kept your 3 brokers fzv-kafka-consumer-groups-deep-walk0-1, fzv-kafka-consumer-groups-deep-walk0-2, fzv-kafka-consumer-groups-deep-walk0-3 (running)
+  ✓ lib/: kafka-clients 4.4.0 and its logger, SHA-256 checked
+  ✓ ./run (your Java programs, in a JDK 25 container) and ./kafka (Kafka's tools, in a broker)
+
+ready for p0. Try:  ./kafka kafka-topics --list
+(every command is in lab.log; ./lab setup p0 -v shows them as they run)

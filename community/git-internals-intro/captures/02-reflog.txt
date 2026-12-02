@@ -1,0 +1,10 @@
+$ git reflog main
+8de11ef main@{0}: reset: moving to HEAD~2
+785c398 main@{1}: commit: three
+6c13f26 main@{2}: commit: two
+8de11ef main@{3}: commit (initial): one
+$ cat .git/logs/refs/heads/main
+0000000000000000000000000000000000000000 8de11ef710973cb3b8a3e5f0e24fb4379ebb64e3 Ada <ada@example.com> 1767261600 +0000	commit (initial): one
+8de11ef710973cb3b8a3e5f0e24fb4379ebb64e3 6c13f2611d96b7c5bef7d3161e8ec7b1c7578412 Ada <ada@example.com> 1767261600 +0000	commit: two
+6c13f2611d96b7c5bef7d3161e8ec7b1c7578412 785c39812d3433a188dc61c2616b1dd81e00dce3 Ada <ada@example.com> 1767261600 +0000	commit: three
+785c39812d3433a188dc61c2616b1dd81e00dce3 8de11ef710973cb3b8a3e5f0e24fb4379ebb64e3 Ada <ada@example.com> 1767261600 +0000	reset: moving to HEAD~2

@@ -1,0 +1,6 @@
+$ echo "important notes" > notes.txt; git add notes.txt; git reset --hard; ls; git fsck --lost-found
+ls .git/lost-found/other
+HEAD is now at 643b851 three
+a.txt
+dangling blob 1e60a8aaab0441e0d37da0add56720cbf0ef1782
+1e60a8aaab0441e0d37da0add56720cbf0ef1782

@@ -1,0 +1,9 @@
+author = "Vivek Sahu"
+github = "viv1"
+language = "shell and Python"
+licence = "CC-BY-4.0"
+tested = ["llama.cpp v1.1.0 (build b12774, macOS arm64 release)", "Qwen2.5-0.5B-Instruct GGUF (fp16, Apache-2.0)", "Python 3.9.6 (macOS)", "WikiText-2 raw test set (CC BY-SA)"]
+machine = "macOS 26.6.2, MacBook Pro, Apple M4 Pro, 48 GB; llama.cpp on the GPU (Metal, MTL0)"
+date = "2026-11-29"
+shape = "deep dive"
+starting_point = "new to it"

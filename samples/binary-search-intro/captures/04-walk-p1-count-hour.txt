@@ -1,0 +1,2 @@
+$ python3 count.py events.txt 09:00:00 09:59:59
+10099 events from 09:00:00 to 09:59:59

@@ -1,0 +1,5 @@
+$ ./kafka kafka-consumer-groups --describe --group billing --members
+
+GROUP           CONSUMER-ID                             HOST            CLIENT-ID       #PARTITIONS     
+billing         b1-f101ddec-6b4b-4892-a968-458e3e9764a7 /172.18.0.6     b1              3               
+billing         b2-a182a185-0c4e-4b97-a296-116585cfd855 /172.18.0.5     b2              3               

@@ -1,0 +1,106 @@
+$ docker exec -i fzv-pg-explain-in-depth-p2 psql -U postgres -d shop <<'SQL'
+PREPARE by_status(text) AS SELECT count(*), sum(total_cents) FROM orders WHERE status = $1;
+EXECUTE by_status('delivered');
+EXECUTE by_status('delivered');
+EXECUTE by_status('delivered');
+EXECUTE by_status('delivered');
+EXECUTE by_status('delivered');
+EXPLAIN ANALYZE EXECUTE by_status('pending');
+EXPLAIN ANALYZE EXECUTE by_status('pending');
+SELECT name, generic_plans, custom_plans FROM pg_prepared_statements;
+SET plan_cache_mode = force_custom_plan;
+EXPLAIN ANALYZE EXECUTE by_status('pending');
+EXPLAIN ANALYZE EXECUTE by_status('pending');
+SQL
+PREPARE
+  count  |     sum     
+---------+-------------
+ 1800352 | 18896379093
+(1 row)
+
+  count  |     sum     
+---------+-------------
+ 1800352 | 18896379093
+(1 row)
+
+  count  |     sum     
+---------+-------------
+ 1800352 | 18896379093
+(1 row)
+
+  count  |     sum     
+---------+-------------
+ 1800352 | 18896379093
+(1 row)
+
+  count  |     sum     
+---------+-------------
+ 1800352 | 18896379093
+(1 row)
+
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=29620.55..29620.56 rows=1 width=16) (actual time=211.795..220.349 rows=1.00 loops=1)
+   Buffers: shared hit=7057 read=10105
+   ->  Gather  (cost=29620.33..29620.54 rows=2 width=16) (actual time=211.537..220.329 rows=3.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=7057 read=10105
+         ->  Partial Aggregate  (cost=28620.33..28620.34 rows=1 width=16) (actual time=203.399..203.401 rows=1.00 loops=3)
+               Buffers: shared hit=7057 read=10105
+               ->  Parallel Seq Scan on orders  (cost=0.00..27578.67 rows=208333 width=4) (actual time=198.615..203.364 rows=70.33 loops=3)
+                     Filter: (status = $1)
+                     Rows Removed by Filter: 666596
+                     Buffers: shared hit=7057 read=10105
+ Planning Time: 0.322 ms
+ Execution Time: 220.442 ms
+(14 rows)
+
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=29620.55..29620.56 rows=1 width=16) (actual time=204.691..213.395 rows=1.00 loops=1)
+   Buffers: shared hit=7339 read=9823
+   ->  Gather  (cost=29620.33..29620.54 rows=2 width=16) (actual time=204.391..213.373 rows=3.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=7339 read=9823
+         ->  Partial Aggregate  (cost=28620.33..28620.34 rows=1 width=16) (actual time=195.143..195.145 rows=1.00 loops=3)
+               Buffers: shared hit=7339 read=9823
+               ->  Parallel Seq Scan on orders  (cost=0.00..27578.67 rows=208333 width=4) (actual time=190.239..195.110 rows=70.33 loops=3)
+                     Filter: (status = $1)
+                     Rows Removed by Filter: 666596
+                     Buffers: shared hit=7339 read=9823
+ Planning Time: 0.037 ms
+ Execution Time: 213.498 ms
+(14 rows)
+
+   name    | generic_plans | custom_plans 
+-----------+---------------+--------------
+ by_status |             2 |            5
+(1 row)
+
+SET
+                                                                     QUERY PLAN                                                                      
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=1217.33..1217.34 rows=1 width=16) (actual time=0.355..0.357 rows=1.00 loops=1)
+   Buffers: shared hit=64
+   ->  Index Scan using orders_status_created_at_idx on orders  (cost=0.43..1214.66 rows=533 width=4) (actual time=0.095..0.294 rows=211.00 loops=1)
+         Index Cond: (status = 'pending'::text)
+         Index Searches: 1
+         Buffers: shared hit=64
+ Planning Time: 0.274 ms
+ Execution Time: 0.410 ms
+(8 rows)
+
+                                                                     QUERY PLAN                                                                      
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=1217.33..1217.34 rows=1 width=16) (actual time=0.320..0.322 rows=1.00 loops=1)
+   Buffers: shared hit=64
+   ->  Index Scan using orders_status_created_at_idx on orders  (cost=0.43..1214.66 rows=533 width=4) (actual time=0.067..0.259 rows=211.00 loops=1)
+         Index Cond: (status = 'pending'::text)
+         Index Searches: 1
+         Buffers: shared hit=64
+ Planning Time: 0.280 ms
+ Execution Time: 0.379 ms
+(8 rows)
+

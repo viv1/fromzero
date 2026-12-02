@@ -1,0 +1,5 @@
+$ llama/llama-completion -m models/qwen2.5-0.5b-instruct-fp16.gguf -p "The capital of France is" -n 30 -no-cnv --no-display-prompt --temp 5 --top-k 0 --top-p 1 --min-p 0 --seed 1 2>/dev/null
+ﮮاستقلال Expl advances disciples recl•
+
+سكوאוכלcompressed Tus.StylePriority.'"iqué 먼저 mL pivotalフランス的帮助下回落坚韧 Andrew denotes đẹp aşンド.browserayload/response
+

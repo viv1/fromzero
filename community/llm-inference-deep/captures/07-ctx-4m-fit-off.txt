@@ -1,0 +1,26 @@
+$ ~/fromzero/.fz/scratch/llm-inference-deep/dl/llama/llama-b12774/llama-completion -m ~/fromzero/.fz/scratch/llm-inference-deep/dl/model05/qwen2.5-0.5b-instruct-fp16.gguf -p Hi -n 1 -no-cnv -c 4194304 -fit off
+0.00.001.653 I llama_completion: llama backend init
+0.00.104.288 I llama_completion: load the model and apply lora adapter, if any
+0.00.141.885 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.00.288.911 W llama_context: n_ctx_seq (4194304) > n_ctx_train (8192) -- possible training context overflow
+0.03.572.476 I cmn          init: llama threadpool init, n_threads = 10
+0.06.910.482 E ggml_metal_synchronize: error: command buffer 0 failed with status 5
+0.06.910.521 E error: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory)
+0.06.914.697 W llama_completion: model was trained on only 8192 context tokens (4194304 specified)
+0.06.914.700 I
+0.06.914.990 I system_info: n_threads = 10 (n_threads_batch = 10) / 14 | MTL : EMBED_LIBRARY = 1 | CPU : NEON = 1 | ARM_FMA = 1 | DOTPROD = 1 | LLAMAFILE = 1 | ACCELERATE = 1 | REPACK = 1 |
+0.06.914.992 I
+0.06.915.035 I sampler seed: 4197828659
+0.06.915.050 I sampler params:
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 40, top_p = 0.950, min_p = 0.050, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.800
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+0.06.915.054 I sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> dist
+0.06.915.055 I generate: n_ctx = 4194304, n_batch = 2048, n_predict = 1, n_keep = 0
+0.06.915.055 I
+Hi0.06.915.944 E ggml_metal_graph_compute: backend is in error state from a previous command buffer failure - recreate the backend to recover
+0.06.915.947 E graph_compute: ggml_backend_sched_graph_compute_async failed with error -1
+0.06.915.958 E process_ubatch: failed to compute graph, compute status: -1
+0.06.915.959 W decode: removing memory module entries for seq_id = 0, pos = [0, +inf)
+0.06.915.962 E cmn  common_promp: failed to eval

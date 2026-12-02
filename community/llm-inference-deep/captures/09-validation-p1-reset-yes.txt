@@ -1,0 +1,28 @@
+$ ./lab reset p1 --yes
+This stops this course's llama-server if it runs, moves your report, models/qwen2.5-0.5b-instruct-q4_k_m.gguf, models/qwen2.5-0.5b-instruct-q8_0.gguf into a new folder before-reset-<date>/ (nothing is deleted), then writes p0's solution from the pages.
+llama/, data/, models/qwen2.5-0.5b-instruct-fp16.gguf and your other files in ~/fromzero/.fz/scratch/llm-inference-deep/validation/walk-p1/ws stay as they are.
+  couldn't list the running programs (pgrep: pgrep: Cannot get process list): stop llama-server yourself, with Ctrl-C in its terminal
+  ✓ moved your report, models/qwen2.5-0.5b-instruct-q4_k_m.gguf, models/qwen2.5-0.5b-instruct-q8_0.gguf into before-reset-20261129-102425/
+  ✓ macOS on Apple Silicon (arm64)
+  ✓ llama.cpp 1.1.0-dev (build 12774) is already in llama/: kept as it is
+  models/qwen2.5-0.5b-instruct-fp16.gguf is already there: checking its SHA-256 (a few seconds)
+  ✓ models/qwen2.5-0.5b-instruct-fp16.gguf: 1.27 GB, checksum matches, kept as it is
+  ✓ p0's solution from its page: tokens.sh, probs.py
+  ✓ llama.cpp and models/qwen2.5-0.5b-instruct-fp16.gguf from Practical 0 are in place
+  ✓ data/wikitext-2-raw/wiki.test.raw is already there: kept as it is
+
+reset to the start of p1. Next: task 1, then ./lab check p1
+exit 0
+before-reset-20261129-102425
+data
+downloads
+lab
+lab.log
+llama
+models
+probs.py
+tokens.sh
+qwen2.5-0.5b-instruct-q4_k_m.gguf
+qwen2.5-0.5b-instruct-q8_0.gguf
+report
+qwen2.5-0.5b-instruct-fp16.gguf

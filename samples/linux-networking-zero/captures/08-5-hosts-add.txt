@@ -1,0 +1,1 @@
+$ docker exec fzv-linux-networking-zero-m8-lab bash -c 'printf "127.0.0.1 localhost\n10.0.0.9 web.lab\n" > /etc/netns/red/hosts'

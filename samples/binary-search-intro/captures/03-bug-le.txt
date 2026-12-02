@@ -1,0 +1,9 @@
+$ python3 -c "import bug_le, bounds; D = [2, 8, 8, 8, 12, 16, 23, 38, 56, 72]; print('lower_bound with <=:', bug_le.lower_bound(D, 8)); print('first with <=:', bug_le.first(D, 8)); print('upper_bound with <:', bug_le.upper_bound(D, 8)); print('last with <:', bug_le.last(D, 8)); print('correct lower_bound:', bounds.lower_bound(D, 8)); print('correct first:', bounds.first(D, 8)); print('correct upper_bound:', bounds.upper_bound(D, 8)); print('correct last:', bounds.last(D, 8))"
+lower_bound with <=: 4
+first with <=: -1
+upper_bound with <: 1
+last with <: -1
+correct lower_bound: 1
+correct first: 1
+correct upper_bound: 4
+correct last: 3

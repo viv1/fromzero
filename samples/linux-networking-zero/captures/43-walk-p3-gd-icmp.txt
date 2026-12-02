@@ -1,0 +1,4 @@
+$ ./on 'ip netns exec blue iptables -I INPUT -p icmp -j DROP; netcheck/netcheck red web.lab 8080; ip netns exec blue iptables -D INPUT -p icmp -j DROP'
+ok      name    web.lab is 10.0.2.2
+ok      route   red sends it to router (10.0.1.1)
+BROKEN  arp: router gets no answer from 10.0.2.2 (10.0.2.2 dev r-blue lladdr c6:fb:96:df:3b:fe REACHABLE )

@@ -1,0 +1,8 @@
+$ docker restart -t 1 fzv-nginx-caching-deep-final0-origin
+fzv-nginx-caching-deep-final0-origin
+$ until curl -sf http://localhost:18590/health; do sleep 1; done
+ok
+$ docker exec fzv-nginx-caching-deep-final0-nginx nginx -s reload
+2026/11/30 12:13:54 [notice] 190#190: signal process started
+$ sleep 1
+$ docker exec fzv-nginx-caching-deep-final0-nginx find /var/cache/nginx/api -type f -delete

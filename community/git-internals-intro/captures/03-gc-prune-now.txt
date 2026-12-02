@@ -1,0 +1,9 @@
+$ git reflog expire --expire-unreachable=now --all
+$ git gc --prune=now
+$ git cat-file -t 3411c6e2fdbea8e3d9ecc07e7e8a0701e9f62a28; echo "exit $?"
+fatal: git cat-file: could not get object info
+exit 128
+$ git fsck --unreachable --no-reflogs
+$ git reset --hard 3411c6e2fdbea8e3d9ecc07e7e8a0701e9f62a28; echo "exit $?"
+fatal: Could not parse object '3411c6e2fdbea8e3d9ecc07e7e8a0701e9f62a28'.
+exit 128

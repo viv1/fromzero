@@ -1,0 +1,15 @@
+$ docker exec fzv-pg-explain-in-depth-p1 psql -U postgres -d shop -c "EXPLAIN ANALYZE SELECT id, customer_id, created_at, total_cents FROM orders WHERE lower(status) = 'pending' ORDER BY created_at DESC LIMIT 20"
+                                                                              QUERY PLAN                                                                               
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.43..62.71 rows=20 width=28) (actual time=0.099..0.136 rows=20.00 loops=1)
+   Buffers: shared hit=10
+   ->  Index Scan Backward using orders_lower_status_created_at_idx on orders  (cost=0.43..31143.43 rows=10000 width=28) (actual time=0.096..0.128 rows=20.00 loops=1)
+         Index Cond: (lower(status) = 'pending'::text)
+         Index Searches: 1
+         Buffers: shared hit=10
+ Planning:
+   Buffers: shared hit=153
+ Planning Time: 1.760 ms
+ Execution Time: 0.203 ms
+(10 rows)
+

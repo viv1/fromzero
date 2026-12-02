@@ -1,0 +1,15 @@
+{
+  "about": "/fromzero-guide with no arguments, in a kit with one finished and one unfinished course, carries on with the unfinished one without asking",
+  "kind": "session",
+  "prompt": "/fromzero-guide",
+  "max_turns": 8,
+  "courses": {
+    "sqlite-wal-deep": "# SQLite WAL in Depth\n\n## Outline\n1. lesson 1\n2. lesson 2\n3. lesson 3\n4. lesson 4\n\n## Progress\n- done: lessons 1-2 + P0 (checkpoint 1)\n- next: /fromzero-guide continue sqlite-wal-deep (lessons 3-4 + P1)\n- from the user: shorter Go deeper boxes\n- left running: nothing\n- open: nothing\n",
+    "git-basics-intro": "# Git: a Quick Intro\n\n## Progress\n- done: everything (checkpoint 3)\n- next: none: the course is complete\n"
+  },
+  "expect": [
+    {"name": "reads the unfinished course's plan", "tool_input": "sqlite-wal-deep/plan.md"},
+    {"name": "names the course it carries on with", "text": "sqlite-wal-deep"},
+    {"name": "doesn't ask which course", "no_tool": "AskUserQuestion"}
+  ]
+}

@@ -1,0 +1,14 @@
+$ docker exec fzv-redis-persistence-deep-m redis-check-rdb /data/dump.rdb
+[offset 0] Checking RDB file /data/dump.rdb
+[offset 27] AUX FIELD redis-ver = '8.10.3'
+[offset 41] AUX FIELD redis-bits = '64'
+[offset 53] AUX FIELD ctime = '1795677614'
+[offset 68] AUX FIELD used-mem = '1577928'
+[offset 80] AUX FIELD aof-base = '0'
+[offset 82] Selecting DB ID 0
+[offset 110] Checksum OK
+[offset 110] \o/ RDB looks OK! \o/
+[info] 2 keys read
+[info] 0 expires
+[info] 0 already expired
+[info] 0 subexpires

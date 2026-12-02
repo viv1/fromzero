@@ -1,0 +1,146 @@
+$ docker exec -i fzv-pg-explain-in-depth-w6 psql -U postgres -d shop <<'E'
+EXPLAIN ANALYZE SELECT count(*), sum(o.total_cents) FROM customers c JOIN orders o ON o.customer_id = c.id WHERE c.country = 'DE' AND c.city = 'Berlin';
+EXPLAIN ANALYZE SELECT count(*), sum(o.total_cents) FROM customers c JOIN orders o ON o.customer_id = c.id WHERE c.country = 'DE' AND c.city = 'Berlin';
+CREATE STATISTICS customers_country_city_stats (dependencies) ON country, city FROM customers;
+EXPLAIN ANALYZE SELECT count(*), sum(o.total_cents) FROM customers c JOIN orders o ON o.customer_id = c.id WHERE c.country = 'DE' AND c.city = 'Berlin';
+ANALYZE customers;
+EXPLAIN ANALYZE SELECT count(*), sum(o.total_cents) FROM customers c JOIN orders o ON o.customer_id = c.id WHERE c.country = 'DE' AND c.city = 'Berlin';
+EXPLAIN ANALYZE SELECT count(*), sum(o.total_cents) FROM customers c JOIN orders o ON o.customer_id = c.id WHERE c.country = 'DE' AND c.city = 'Berlin';
+E
+                                                                            QUERY PLAN                                                                             
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=22628.31..22628.32 rows=1 width=16) (actual time=673.035..688.228 rows=1.00 loops=1)
+   Buffers: shared hit=83260 read=29036 written=12919
+   ->  Gather  (cost=22628.09..22628.30 rows=2 width=16) (actual time=669.676..688.184 rows=3.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=83260 read=29036 written=12919
+         ->  Partial Aggregate  (cost=21628.09..21628.10 rows=1 width=16) (actual time=657.578..657.583 rows=1.00 loops=3)
+               Buffers: shared hit=83260 read=29036 written=12919
+               ->  Nested Loop  (cost=0.43..21605.80 rows=4458 width=4) (actual time=2.563..646.497 rows=27784.67 loops=3)
+                     Buffers: shared hit=83260 read=29036 written=12919
+                     ->  Parallel Seq Scan on customers c  (cost=0.00..5224.00 rows=446 width=8) (actual time=2.323..56.832 rows=2777.67 loops=3)
+                           Filter: ((country = 'DE'::text) AND (city = 'Berlin'::text))
+                           Rows Removed by Filter: 63889
+                           Buffers: shared hit=3459 read=515 written=228
+                     ->  Index Scan using orders_customer_id_idx on orders o  (cost=0.43..36.62 rows=11 width=12) (actual time=0.047..0.204 rows=10.00 loops=8333)
+                           Index Cond: (customer_id = c.id)
+                           Index Searches: 8333
+                           Buffers: shared hit=79801 read=28521 written=12691
+ Planning:
+   Buffers: shared hit=195 read=1
+ Planning Time: 2.838 ms
+ Execution Time: 688.472 ms
+(22 rows)
+
+                                                                            QUERY PLAN                                                                             
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=22628.31..22628.32 rows=1 width=16) (actual time=459.264..473.864 rows=1.00 loops=1)
+   Buffers: shared hit=89273 read=23023 written=30
+   ->  Gather  (cost=22628.09..22628.30 rows=2 width=16) (actual time=435.285..473.829 rows=3.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=89273 read=23023 written=30
+         ->  Partial Aggregate  (cost=21628.09..21628.10 rows=1 width=16) (actual time=417.524..417.527 rows=1.00 loops=3)
+               Buffers: shared hit=89273 read=23023 written=30
+               ->  Nested Loop  (cost=0.43..21605.80 rows=4458 width=4) (actual time=26.911..407.590 rows=27784.67 loops=3)
+                     Buffers: shared hit=89273 read=23023 written=30
+                     ->  Parallel Seq Scan on customers c  (cost=0.00..5224.00 rows=446 width=8) (actual time=26.660..69.062 rows=2777.67 loops=3)
+                           Filter: ((country = 'DE'::text) AND (city = 'Berlin'::text))
+                           Rows Removed by Filter: 63889
+                           Buffers: shared read=3974 written=23
+                     ->  Index Scan using orders_customer_id_idx on orders o  (cost=0.43..36.62 rows=11 width=12) (actual time=0.027..0.115 rows=10.00 loops=8333)
+                           Index Cond: (customer_id = c.id)
+                           Index Searches: 8333
+                           Buffers: shared hit=89273 read=19049 written=7
+ Planning:
+   Buffers: shared hit=7 read=9 written=2
+ Planning Time: 0.961 ms
+ Execution Time: 473.979 ms
+(22 rows)
+
+CREATE STATISTICS
+                                                                            QUERY PLAN                                                                             
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=22628.31..22628.32 rows=1 width=16) (actual time=422.261..433.552 rows=1.00 loops=1)
+   Buffers: shared hit=89657 read=22639 written=7
+   ->  Gather  (cost=22628.09..22628.30 rows=2 width=16) (actual time=422.231..433.531 rows=3.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=89657 read=22639 written=7
+         ->  Partial Aggregate  (cost=21628.09..21628.10 rows=1 width=16) (actual time=392.836..392.839 rows=1.00 loops=3)
+               Buffers: shared hit=89657 read=22639 written=7
+               ->  Nested Loop  (cost=0.43..21605.80 rows=4458 width=4) (actual time=15.679..383.629 rows=27784.67 loops=3)
+                     Buffers: shared hit=89657 read=22639 written=7
+                     ->  Parallel Seq Scan on customers c  (cost=0.00..5224.00 rows=446 width=8) (actual time=14.381..61.975 rows=2777.67 loops=3)
+                           Filter: ((country = 'DE'::text) AND (city = 'Berlin'::text))
+                           Rows Removed by Filter: 63889
+                           Buffers: shared read=3974 written=1
+                     ->  Index Scan using orders_customer_id_idx on orders o  (cost=0.43..36.62 rows=11 width=12) (actual time=0.027..0.109 rows=10.00 loops=8333)
+                           Index Cond: (customer_id = c.id)
+                           Index Searches: 8333
+                           Buffers: shared hit=89657 read=18665 written=6
+ Planning:
+   Buffers: shared hit=20 read=11
+ Planning Time: 0.993 ms
+ Execution Time: 433.670 ms
+(22 rows)
+
+ANALYZE
+                                                                        QUERY PLAN                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=34126.89..34126.90 rows=1 width=16) (actual time=521.798..540.200 rows=1.00 loops=1)
+   Buffers: shared hit=11500 read=9636
+   ->  Gather  (cost=34126.67..34126.88 rows=2 width=16) (actual time=521.329..540.174 rows=3.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=11500 read=9636
+         ->  Partial Aggregate  (cost=33126.67..33126.68 rows=1 width=16) (actual time=502.104..502.112 rows=1.00 loops=3)
+               Buffers: shared hit=11500 read=9636
+               ->  Parallel Hash Join  (cost=5267.96..32950.84 rows=35167 width=4) (actual time=48.988..494.790 rows=27784.67 loops=3)
+                     Hash Cond: (o.customer_id = c.id)
+                     Buffers: shared hit=11500 read=9636
+                     ->  Parallel Seq Scan on orders o  (cost=0.00..25495.33 rows=833333 width=12) (actual time=0.101..180.009 rows=666666.67 loops=3)
+                           Buffers: shared hit=10756 read=6406
+                     ->  Parallel Hash  (cost=5224.00..5224.00 rows=3517 width=8) (actual time=48.551..48.553 rows=2777.67 loops=3)
+                           Buckets: 16384  Batches: 1  Memory Usage: 512kB
+                           Buffers: shared hit=744 read=3230
+                           ->  Parallel Seq Scan on customers c  (cost=0.00..5224.00 rows=3517 width=8) (actual time=14.771..44.863 rows=2777.67 loops=3)
+                                 Filter: ((country = 'DE'::text) AND (city = 'Berlin'::text))
+                                 Rows Removed by Filter: 63889
+                                 Buffers: shared hit=744 read=3230
+ Planning:
+   Buffers: shared hit=20 read=9
+ Planning Time: 1.012 ms
+ Execution Time: 540.344 ms
+(24 rows)
+
+                                                                       QUERY PLAN                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=34126.89..34126.90 rows=1 width=16) (actual time=482.304..495.899 rows=1.00 loops=1)
+   Buffers: shared hit=15012 read=6124
+   ->  Gather  (cost=34126.67..34126.88 rows=2 width=16) (actual time=482.277..495.879 rows=3.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=15012 read=6124
+         ->  Partial Aggregate  (cost=33126.67..33126.68 rows=1 width=16) (actual time=472.774..472.780 rows=1.00 loops=3)
+               Buffers: shared hit=15012 read=6124
+               ->  Parallel Hash Join  (cost=5267.96..32950.84 rows=35167 width=4) (actual time=22.722..465.410 rows=27784.67 loops=3)
+                     Hash Cond: (o.customer_id = c.id)
+                     Buffers: shared hit=15012 read=6124
+                     ->  Parallel Seq Scan on orders o  (cost=0.00..25495.33 rows=833333 width=12) (actual time=0.106..177.077 rows=666666.67 loops=3)
+                           Buffers: shared hit=11038 read=6124
+                     ->  Parallel Hash  (cost=5224.00..5224.00 rows=3517 width=8) (actual time=22.304..22.306 rows=2777.67 loops=3)
+                           Buckets: 16384  Batches: 1  Memory Usage: 480kB
+                           Buffers: shared hit=3974
+                           ->  Parallel Seq Scan on customers c  (cost=0.00..5224.00 rows=3517 width=8) (actual time=1.085..20.418 rows=2777.67 loops=3)
+                                 Filter: ((country = 'DE'::text) AND (city = 'Berlin'::text))
+                                 Rows Removed by Filter: 63889
+                                 Buffers: shared hit=3974
+ Planning:
+   Buffers: shared hit=16
+ Planning Time: 0.638 ms
+ Execution Time: 496.005 ms
+(24 rows)
+
+[exit 0]

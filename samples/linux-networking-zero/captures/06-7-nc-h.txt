@@ -1,0 +1,4 @@
+$ docker exec fzv-linux-networking-zero-m6-lab bash -c 'nc -h 2>&1 | head -3'
+OpenBSD netcat (Debian patchlevel 1.234-1)
+usage: nc [-46CDdFhklNnrStUuvZz] [-I length] [-i interval] [-M ttl]
+	  [-m minttl] [-O length] [-P proxy_username] [-p source_port]

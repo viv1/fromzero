@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sampling: from probabilities to one token</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+const L = ["young", "man", "little", "group", "farmer", "very", "king", "boy", "small", "big"];
+const RAW = [7.5, 5.7, 4.0, 3.4, 2.5, 2.5, 2.4, 2.4, 2.1, 1.8];
+const OUT = "#8b949e", PICK = "#3fb950";
+const card = (lines, tone) => ({ id: "rule", kind: "obj", x: 40, y: 400, w: 880, h: 64, label: "sampler", tone: tone || "cm", lines });
+Stage.run({
+  title: "Picking each token: probabilities reshaped, then one draw",
+  w: 960, h: 500,
+  steps: [
+    { caption: "One step of the loop, after <code>Once upon a time, there was a</code>. The model's probabilities for the top 10 tokens: none stands out, and together they hold only 0.344.",
+      add: [{ id: "prompt", kind: "obj", x: 40, y: 20, w: 420, h: 56, label: "prompt", tone: "#58a6ff", lines: ["Once upon a time, there was a"] },
+            { id: "bars", kind: "bars", x: 40, y: 100, w: 880, h: 280, label: "probability of each next token, top 10 of 151,936", unit: "%", max: 45, values: RAW, labels: L }] },
+    { caption: "<b>Greedy</b> (temperature 0): always take the top token. No chance involved, so the same prompt always gives the same text.",
+      update: [{ id: "bars", values: [100, 0, 0, 0, 0, 0, 0, 0, 0, 0], tones: [PICK] }],
+      add: [card(["temperature 0: pick the most likely token"], "ok")] },
+    { caption: "Back to drawing at random by the probabilities. <b>Temperature 0.5</b> sharpens them: the leaders gain (young 7.5 → 32.6), the tail shrinks.",
+      update: [{ id: "bars", values: [32.6, 18.7, 9.1, 6.8, 3.7, 3.6, 3.5, 3.3, 2.7, 2.0], tones: [] },
+               { id: "rule", tone: "cm", lines: ["temperature 0.5 (cuts off): divide the scores by 0.5 before turning them into probabilities"] }] },
+    { caption: "<b>Temperature 1.5</b> flattens them: young drops to 1.7, and most of the chance moves to the 151,926 tokens off this chart. With no cuts, odd tokens get drawn.",
+      update: [{ id: "bars", values: [1.7, 1.4, 1.1, 1.0, 0.8, 0.8, 0.8, 0.8, 0.7, 0.7] },
+               { id: "rule", lines: ["temperature 1.5 (cuts off): divide the scores by 1.5"] }] },
+    { caption: "<b>Top-k 3</b>: keep only the 3 most likely tokens and share the chance among them. Everything else can't be picked.",
+      update: [{ id: "bars", values: [43.7, 33.2, 23.1, 0, 0, 0, 0, 0, 0, 0] },
+               { id: "rule", lines: ["top-k 3: keep the 3 best tokens, then rescale them to add up to 1"] }] },
+    { caption: "<b>Top-p 0.9</b>: keep the fewest tokens whose probabilities add up to 0.9. Here that's a long list, so each one gains only a little (young 7.5 → 8.3).",
+      update: [{ id: "bars", values: [8.3, 6.3, 4.4, 3.8, 2.8, 2.8, 2.7, 2.6, 2.4, 2.0] },
+               { id: "rule", lines: ["top-p 0.9: keep the top tokens until they add up to 0.9, then rescale"] }] },
+    { caption: "<b>Min-p 0.1</b>: keep tokens at least a tenth as likely as the leader (0.1 × 0.075). The rare tail goes; these 10 now hold 0.759.",
+      update: [{ id: "bars", values: [16.5, 12.5, 8.7, 7.6, 5.5, 5.5, 5.4, 5.2, 4.7, 4.1] },
+               { id: "rule", lines: ["min-p 0.1: drop every token below 0.1 × the top token's probability, then rescale"] }] },
+    { caption: "Then <b>one random draw</b> from what's left. The <b>seed</b> starts the random numbers: the same seed and settings give the same draws, so the same text.",
+      update: [{ id: "bars", tones: [null, PICK] }],
+      add: [{ id: "seed", kind: "svc", x: 560, y: 24, w: 360, h: 50, label: "draw with seed 1 → man", sub: "(an example draw)", tone: "ok" }],
+      pulse: ["seed"] },
+    { caption: "The token is appended and the loop goes on, until the model picks its <b>end token</b> or a <b>length limit</b> is hit. The model gives probabilities; <b>the sampler decides</b>.",
+      update: [{ id: "rule", lines: ["stop: the end token <|im_end|> (finish_reason \"stop\") or max tokens (\"length\")"], tone: "warn" }],
+      pulse: ["rule"] },
+  ],
+});
+</script></body></html>

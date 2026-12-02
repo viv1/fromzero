@@ -1,0 +1,6 @@
+$ git reset --hard main@{1}
+HEAD is now at 785c398 three
+$ git log --oneline
+785c398 three
+6c13f26 two
+8de11ef one

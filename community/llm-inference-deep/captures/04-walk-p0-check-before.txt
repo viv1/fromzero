@@ -1,0 +1,11 @@
+$ ./lab check p0
+
+checking p0
+  PASS llama.cpp build 12774 in llama/
+  PASS models/qwen2.5-0.5b-instruct-fp16.gguf
+  FAIL tokens.sh is next to lab
+       Practical 0, task 2
+  FAIL probs.py is next to lab
+       Practical 0, task 4
+
+2/4 passed

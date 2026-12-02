@@ -1,0 +1,9 @@
+$ git stash list
+stash@{0}: WIP on main: 3411c6e three
+stash@{1}: WIP on main: 3411c6e three
+$ git reflog stash
+372335c stash@{0}: WIP on main: 3411c6e three
+ca333bc stash@{1}: WIP on main: 3411c6e three
+$ cat .git/logs/refs/stash
+0000000000000000000000000000000000000000 ca333bc9d869fe4a58b0213687d6eb5132a79f6e Ada <ada@example.com> 1767261600 +0000	WIP on main: 3411c6e three
+ca333bc9d869fe4a58b0213687d6eb5132a79f6e 372335cb9c8d1cad5065c2fdce49ff37096ef901 Ada <ada@example.com> 1767261600 +0000	WIP on main: 3411c6e three

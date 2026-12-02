@@ -1,0 +1,8 @@
+$ docker exec fzv-pg-explain-in-depth-w11 psql -U postgres -d shop -c 'EXPLAIN ANALYZE DELETE FROM orders WHERE customer_id = 4242;' | tail -2; ./lab check p0 | tail -4
+(14 rows)
+
+  PASS an index on orders (customer_id)
+  PASS the lesson 1 query uses that index
+
+9/11 passed
+[exit 0]

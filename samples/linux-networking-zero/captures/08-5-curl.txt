@@ -1,0 +1,6 @@
+$ docker exec fzv-linux-networking-zero-m8-lab bash -c 'bash -c "time ip netns exec red curl -sS http://web.lab:8080/"'
+curl: (7) Failed to connect to web.lab port 8080 after 3088 ms: Could not connect to server
+
+real	0m3.097s
+user	0m0.003s
+sys	0m0.006s

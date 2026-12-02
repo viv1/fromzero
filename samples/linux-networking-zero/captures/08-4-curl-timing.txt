@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m8-lab bash -c 'ip netns exec red curl -sS -o /dev/null -w "dns %{time_namelookup} connect %{time_connect} total %{time_total}\n" http://web.lab:8080/'
+dns 0.000573 connect 0.000675 total 0.000755

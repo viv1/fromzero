@@ -1,0 +1,19 @@
+$ ~/fromzero/my-guides/nginx-caching-deep/tools/measure/scripts/l5-range2.sh rg2
+--- Range: bytes=0-99
+HTTP/1.1 200 OK
+Content-Type: application/json
+Transfer-Encoding: chunked
+X-Cache-Status: MISS
+bytes received: 100099
+--- no Range
+HTTP/1.1 200 OK
+Content-Type: application/json
+Transfer-Encoding: chunked
+X-Cache-Status: HIT
+bytes received: 100099
+--- Range: bytes=0-99, now that it is cached
+HTTP/1.1 200 OK
+Content-Type: application/json
+Transfer-Encoding: chunked
+X-Cache-Status: HIT
+bytes received: 100099

@@ -1,0 +1,7 @@
+$ ./lab setup p0
+  kept your conf/redis.conf (delete it first for a fresh copy)
+  ✓ kept your container fzv-redis-persistence-deep-s (running), data in the volume fzv-redis-persistence-deep-sdata
+  ✓ Go 1.22.1 (Go fetches the 1.26 toolchain go-redis needs by itself)
+
+ready for p0. redis-cli in the container:  docker exec -it fzv-redis-persistence-deep-s redis-cli
+(every command is in lab.log; ./lab setup p0 -v shows them as they run)

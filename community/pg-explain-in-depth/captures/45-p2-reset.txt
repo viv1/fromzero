@@ -1,0 +1,46 @@
+$ echo y | ./lab reset p2
+This creates the container fzv-pg-explain-in-depth-w6 and the volume fzv-pg-explain-in-depth-w6-data and replays the solutions of p0 to p1.
+Your files in /tmp/fzv-pg-explain-in-depth/w6/pg-explain stay as they are.
+Go on? [y/N]   $ mkdir -p sql
+  $ docker run -d --name fzv-pg-explain-in-depth-w6 -e POSTGRES_PASSWORD=explain -e POSTGRES_DB=shop -v fzv-pg-explain-in-depth-w6-data:/var/lib/postgresql -v "/tmp/fzv-pg-explain-in-depth/w6/pg-explain/sql:/sql" postgres:19.0
+654207966f467e3a85415d614a046af181f6f217ae1baa13f38e967c0b916b7e
+  $ until docker exec fzv-pg-explain-in-depth-w6 pg_isready -h 127.0.0.1 -U postgres -q; do sleep 1; done
+  $ curl -fsS --create-dirs -o sql/shop.sql http://localhost:8800/pg-explain-in-depth/labs/lab-00-your-postgres/shop.sql
+  $ docker exec fzv-pg-explain-in-depth-w6 psql -U postgres -d shop -f /sql/shop.sql
+Timing is on.
+psql:/sql/shop.sql:7: NOTICE:  table "orders" does not exist, skipping
+DROP TABLE
+Time: 0.941 ms
+DROP TABLE
+Time: 0.310 ms
+psql:/sql/shop.sql:8: NOTICE:  table "customers" does not exist, skipping
+CREATE TABLE
+Time: 12.875 ms
+CREATE TABLE
+Time: 8.431 ms
+ setseed 
+---------
+ 
+(1 row)
+
+Time: 1.069 ms
+INSERT 0 200000
+Time: 2566.639 ms (00:02.567)
+INSERT 0 2000000
+Time: 64501.132 ms (01:04.501)
+VACUUM
+Time: 402.923 ms
+VACUUM
+Time: 910.300 ms
+  $ docker exec fzv-pg-explain-in-depth-w6 psql -U postgres -d shop -c "CREATE INDEX orders_customer_id_idx ON orders (customer_id);"
+CREATE INDEX
+  $ docker exec fzv-pg-explain-in-depth-w6 psql -U postgres -d shop -c "CREATE INDEX orders_status_idx ON orders (status);"
+CREATE INDEX
+  $ docker exec fzv-pg-explain-in-depth-w6 psql -U postgres -d shop -c "DROP INDEX orders_status_idx;"
+DROP INDEX
+  $ docker exec fzv-pg-explain-in-depth-w6 psql -U postgres -d shop -c "CREATE INDEX orders_status_created_at_idx ON orders (status, created_at);"
+CREATE INDEX
+
+reset to the start of p2 in 1 min 28 s. psql in the container:  docker exec -it fzv-pg-explain-in-depth-w6 psql -U postgres -d shop
+p2's page has you run ./lab setup p2 later, in the task that needs it.
+[exit 0]

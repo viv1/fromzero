@@ -1,0 +1,18 @@
+$ ./kafka kafka-consumer-groups --list --type
+GROUP                     TYPE                
+pause-coop                Classic             
+watchers                  Classic             
+pause-eager               Classic             
+asg-coop                  Classic             
+billing                   Classic             
+asg-range                 Classic             
+asg-rr                    Classic             
+asg-new                   Consumer            
+pause-coop-2              Classic             
+defaults                  Classic             
+audit                     Classic             
+pause-eager-3             Classic             
+pause-new                 Consumer            
+pause-eager-2             Classic             
+pause-coop-3              Classic             
+asg-new-range             Consumer            

@@ -1,0 +1,4 @@
+$ docker exec fzv-linux-networking-zero-m7-lab bash -c 'ip netns exec blue iptables -P INPUT ACCEPT; ip netns exec blue iptables -F INPUT; ip netns exec blue iptables -S'
+-P INPUT ACCEPT
+-P FORWARD ACCEPT
+-P OUTPUT ACCEPT

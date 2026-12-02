@@ -1,0 +1,3 @@
+$ docker run -d --name explain-db -e POSTGRES_PASSWORD=x postgres:19.0 >/dev/null; docker inspect -f "{{json .Config.Labels}} {{range .Mounts}}{{.Name}} {{end}}" explain-db
+{} 8aa7d0bdf12a6ff9217eb8440808579da121da5a028a49d2c4a14c9359fa0dc3 
+[exit 0]

@@ -1,0 +1,22 @@
+$ docker exec fzv-linux-networking-zero-m8-lab bash -c 'dig example.com'
+
+; <<>> DiG 9.20.24-1ubuntu0.5-Ubuntu <<>> example.com
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 23060
+;; flags: qr rd ra ad; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1372
+;; QUESTION SECTION:
+;example.com.			IN	A
+
+;; ANSWER SECTION:
+example.com.		300	IN	A	172.66.147.243
+example.com.		300	IN	A	104.20.23.154
+
+;; Query time: 15 msec
+;; SERVER: 169.254.169.254#53(169.254.169.254) (UDP)
+;; WHEN: Fri Nov 27 16:17:25 UTC 2026
+;; MSG SIZE  rcvd: 72
+

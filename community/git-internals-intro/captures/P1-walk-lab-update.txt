@@ -1,0 +1,2 @@
+$ ./lab update
+[32mupdated[0m

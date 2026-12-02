@@ -1,0 +1,2 @@
+$ ./kafka kafka-topics --describe --topic __consumer_offsets | grep 'Partition: 17\s'
+	Topic: __consumer_offsets	Partition: 17	Leader: 2	Replicas: 2,3,1	Isr: 2,3,1	Elr: 	LastKnownElr: 

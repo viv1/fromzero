@@ -1,0 +1,2 @@
+$ ./on ip netns exec red ip -br link
+setting the network namespace "red" failed: Invalid argument

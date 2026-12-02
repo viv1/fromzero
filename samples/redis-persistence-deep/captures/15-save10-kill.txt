@@ -1,0 +1,14 @@
+$ docker exec fzv-redis-persistence-deep-m redis-cli INFO persistence | grep -E 'rdb_changes_since_last_save|rdb_last_bgsave_status'; docker kill fzv-redis-persistence-deep-m
+rdb_changes_since_last_save:462
+rdb_last_bgsave_status:ok
+fzv-redis-persistence-deep-m
+$ cat writer-output.txt | tail -3
+acknowledged 2500
+write failed: EOF
+last acknowledged write: 2539
+$ docker start fzv-redis-persistence-deep-m && docker exec fzv-redis-persistence-deep-m redis-cli GET writes
+fzv-redis-persistence-deep-m
+2072
+$ docker logs fzv-redis-persistence-deep-m 2>&1 | grep -E 'Done loading RDB|DB loaded'| tail -2
+1:M 26 Nov 2026 07:19:25.083 * Done loading RDB, keys loaded: 1, keys expired: 0.
+1:M 26 Nov 2026 07:19:25.083 * DB loaded from disk: 0.000 seconds

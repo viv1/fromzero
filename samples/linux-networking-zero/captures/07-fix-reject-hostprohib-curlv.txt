@@ -1,0 +1,5 @@
+$ docker exec fzv-linux-networking-zero-fix-lab bash -c 'ip netns exec blue iptables -I INPUT -p tcp --dport 8080 -j REJECT --reject-with icmp-host-prohibited; ip netns exec red curl -v -o /dev/null http://10.0.2.2:8080/ 2>&1 | grep -E "^\*|curl:"; ip netns exec blue iptables -D INPUT -p tcp --dport 8080 -j REJECT --reject-with icmp-host-prohibited'
+* connect to 10.0.2.2 port 8080 from 10.0.1.2 port 35284 failed: No route to host
+* Failed to connect to 10.0.2.2 port 8080 after 0 ms: Could not connect to server
+* closing connection #0
+curl: (7) Failed to connect to 10.0.2.2 port 8080 after 0 ms: Could not connect to server

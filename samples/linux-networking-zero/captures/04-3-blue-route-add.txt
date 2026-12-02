@@ -1,0 +1,1 @@
+$ docker exec fzv-linux-networking-zero-m4-lab bash -c 'ip -n blue route add default via 10.0.2.1'

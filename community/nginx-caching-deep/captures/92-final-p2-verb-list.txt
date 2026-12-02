@@ -1,0 +1,14 @@
+$ ./lab
+lab — the lab script for "nginx: HTTP Caching in Depth".
+
+  ./lab                 the practicals, and what each one needs
+  ./lab setup pN        get what pN needs that isn't its topic (files, containers); safe to run again
+  ./lab check pN        checks your work for pN; sends requests, never changes your files
+  ./lab reset pN        a clean start at pN: new containers, and your files moved into a new folder
+  ./lab update          get the newest copy of this script
+
+Every command setup, reset and update run, with its output, is in lab.log; -v shows them as they run.
+
+  p0   check · setup · reset
+  p1   check · setup · reset
+  p2   check · reset

@@ -1,0 +1,7 @@
+$ echo y | ./lab reset p1
+found the container explain-db and the volume explain-data without the label fromzero.course=pg-explain-in-depth.
+./lab setup didn't create them, so reset won't remove them. Nothing was removed.
+If it's this course's lab, made by hand (as Practical 0 used to) or by an older ./lab:
+  - remove it yourself:  docker rm -f explain-db; docker volume rm explain-data, then ./lab reset p1 again
+  - or keep it: docker rename explain-db explain-db-old, then EXPLAIN_VOLUME=explain-data-2 ./lab setup p0 (a volume can't be renamed, so the new lab needs another)
+[exit 1]

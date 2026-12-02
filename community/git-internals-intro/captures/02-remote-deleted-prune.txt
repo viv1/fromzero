@@ -1,0 +1,12 @@
+$ git -C demo branch -D topic
+Deleted branch topic (was 785c398).
+$ git -C c rev-parse origin/topic
+785c39812d3433a188dc61c2616b1dd81e00dce3
+$ git -C c fetch --prune
+From ~/fromzero/.fz/scratch/git-internals-intro/l2b/demo
+ - [deleted]         (none)     -> origin/topic
+$ git -C c rev-parse origin/topic
+fatal: ambiguous argument 'origin/topic': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+origin/topic

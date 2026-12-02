@@ -1,0 +1,7 @@
+$ docker restart -t 1 fzv-nginx-caching-deep-walk1-origin && until curl -sf http://localhost:18097/health; do sleep 1; done
+fzv-nginx-caching-deep-walk1-origin
+ok
+$ curl -si -b session=bob http://localhost:18097/account | grep -E 'X-Cache|user'
+X-Cache-Status: HIT
+{"page": "account", "user": "alice", "made_at": "11:11:57"}
+$ docker exec fzv-nginx-caching-deep-walk1-nginx find /var/cache/nginx/api -type f -delete

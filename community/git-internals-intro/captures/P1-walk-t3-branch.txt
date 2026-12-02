@@ -1,0 +1,21 @@
+$ git switch -c feature
+echo f1 > f.txt; git add f.txt; git commit -m f1
+echo f2 >> f.txt; git commit -am f2
+git switch main
+git branch -d feature
+git branch -D feature
+git reflog -4
+Switched to a new branch 'feature'
+[feature 479e370] f1
+ 1 file changed, 1 insertion(+)
+ create mode 100644 f.txt
+[feature 21bd2d0] f2
+ 1 file changed, 1 insertion(+)
+Switched to branch 'main'
+error: The branch 'feature' is not fully merged.
+If you are sure you want to delete it, run 'git branch -D feature'.
+Deleted branch feature (was 21bd2d0).
+643b851 HEAD@{0}: checkout: moving from feature to main
+21bd2d0 HEAD@{1}: commit: f2
+479e370 HEAD@{2}: commit: f1
+643b851 HEAD@{3}: checkout: moving from main to feature

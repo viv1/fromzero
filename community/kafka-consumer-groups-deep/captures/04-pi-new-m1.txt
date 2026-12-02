@@ -1,0 +1,312 @@
+$ LOG=info NAME=pin-m1 timeout -s INT 60 ./run-ts CommitterR.java pi-new m1 after /work/pin-m1.out work.ms=30 max.poll.interval.ms=10000 auto.offset.reset=earliest group.protocol=consumer </dev/null
+07:18:02.336 [main] INFO org.apache.kafka.common.config.AbstractConfig - ConsumerConfig values: 
+	allow.auto.create.topics = true
+	auto.commit.interval.ms = 5000
+	auto.offset.reset = earliest
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [kcg-1:9092, kcg-2:9092, kcg-3:9092]
+	check.crcs = true
+	client.dns.lookup = use_all_dns_ips
+	client.id = m1
+	client.rack = 
+	config.providers = []
+	connections.max.idle.ms = 540000
+	default.api.timeout.ms = 60000
+	enable.auto.commit = false
+	enable.metrics.push = true
+	exclude.internal.topics = true
+	fetch.max.bytes = 52428800
+	fetch.max.wait.ms = 500
+	fetch.min.bytes = 1
+	group.id = pi-new
+	group.instance.id = null
+	group.protocol = consumer
+	group.remote.assignor = null
+	heartbeat.interval.ms = 3000
+	interceptor.classes = []
+	internal.throw.on.fetch.stable.offset.unsupported = false
+	isolation.level = read_uncommitted
+	key.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+	max.partition.fetch.bytes = 1048576
+	max.poll.interval.ms = 10000
+	max.poll.records = 500
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	session.timeout.ms = 45000
+	share.acknowledgement.mode = implicit
+	share.acquire.mode = BATCH_OPTIMIZED
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	value.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+
+07:18:02.414 [main] INFO org.apache.kafka.common.telemetry.internals.KafkaMetricsCollector - initializing Kafka metrics collector
+07:18:02.741 [main] INFO org.apache.kafka.common.utils.internals.AppInfoParser - Kafka version: 4.4.0
+07:18:02.741 [main] INFO org.apache.kafka.common.utils.internals.AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+07:18:02.741 [main] INFO org.apache.kafka.common.utils.internals.AppInfoParser - Kafka startTimeMs: 1795936682734
+07:18:02.747 [main] INFO org.apache.kafka.clients.consumer.internals.AsyncKafkaConsumer - [Consumer clientId=m1, groupId=pi-new] Subscribed to topic(s): orders
+07:18:03.043 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch 0 transitioned from UNSUBSCRIBED to JOINING.
+07:18:03.149 [consumer_background_thread] INFO org.apache.kafka.clients.Metadata - [Consumer clientId=m1, groupId=pi-new] Cluster ID: -pRmBPJ6QJCIVEKPuwiGdw
+07:18:03.155 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CoordinatorRequestManager - [Consumer clientId=m1, groupId=pi-new] Discovered group coordinator Coordinator(key='pi-new', nodeId=3, host='kcg-3', port=9092, errorCode=0, errorMessage='')
+07:18:03.292 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerHeartbeatRequestManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ received heartbeat interval 5000ms from the group coordinator
+07:18:03.295 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch 2 transitioned from JOINING to RECONCILING.
+07:18:03.309 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Reconciling assignment with local epoch 0
+	Member:                                    rTduNvaVSeqijXuosSOflQ
+	Assigned partitions:                       [orders-0, orders-1, orders-2, orders-3, orders-4, orders-5]
+	Current owned partitions:                  []
+	Added partitions (assigned - owned):       [orders-0, orders-1, orders-2, orders-3, orders-4, orders-5]
+	Revoked partitions (owned - assigned):     []
+
+07:18:03.368 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerRebalanceListenerInvoker - [Consumer clientId=m1, groupId=pi-new] Adding newly assigned partitions: [orders-0, orders-1, orders-2, orders-3, orders-4, orders-5]
+07:18:03.392 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-0
+07:18:03.392 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-1
+07:18:03.392 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-2
+07:18:03.392 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-3
+07:18:03.392 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-4
+07:18:03.392 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-5
+07:18:03.396 m1 assigned [0, 1, 2, 3, 4, 5]  committed {0=none, 1=none, 2=none, 3=none, 4=none, 5=none}
+07:18:03.397 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch 2 transitioned from RECONCILING to ACKNOWLEDGING.
+07:18:03.398 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch 2 transitioned from ACKNOWLEDGING to STABLE.
+07:18:03.469 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-0
+07:18:03.470 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-1
+07:18:03.470 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-2
+07:18:03.470 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-3
+07:18:03.470 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-4
+07:18:03.470 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-5
+07:18:03.495 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState - [Consumer clientId=m1, groupId=pi-new] Resetting offset for partition orders-2 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kcg-2:9092 (id: 2 rack: null isFenced: false)], epoch=0}}.
+07:18:03.496 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState - [Consumer clientId=m1, groupId=pi-new] Resetting offset for partition orders-4 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kcg-2:9092 (id: 2 rack: null isFenced: false)], epoch=0}}.
+07:18:03.497 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState - [Consumer clientId=m1, groupId=pi-new] Resetting offset for partition orders-0 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kcg-3:9092 (id: 3 rack: null isFenced: false)], epoch=0}}.
+07:18:03.497 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState - [Consumer clientId=m1, groupId=pi-new] Resetting offset for partition orders-3 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kcg-3:9092 (id: 3 rack: null isFenced: false)], epoch=0}}.
+07:18:03.497 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState - [Consumer clientId=m1, groupId=pi-new] Resetting offset for partition orders-1 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kcg-1:9092 (id: 1 rack: null isFenced: false)], epoch=0}}.
+07:18:03.497 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState - [Consumer clientId=m1, groupId=pi-new] Resetting offset for partition orders-5 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kcg-1:9092 (id: 1 rack: null isFenced: false)], epoch=0}}.
+07:18:03.547 m1 polled 500
+07:18:08.409 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch 2 transitioned from STABLE to RECONCILING.
+07:18:18.410 [consumer_background_thread] WARN org.apache.kafka.clients.consumer.internals.ConsumerHeartbeatRequestManager - [Consumer clientId=m1, groupId=pi-new] Consumer poll timeout has expired. This means the time between subsequent calls to poll() was longer than the configured max.poll.interval.ms, which typically implies that the poll loop is spending too much time processing messages. You can address this either by increasing max.poll.interval.ms or by reducing the maximum size of batches returned in poll() with max.poll.records.
+07:18:18.410 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch 2 transitioned from RECONCILING to PREPARE_LEAVING.
+07:18:18.410 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ won't include epoch in following offset commit/fetch requests because it has left the group.
+07:18:18.410 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch -1 transitioned from PREPARE_LEAVING to LEAVING.
+07:18:18.411 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch -1 transitioned from LEAVING to STALE.
+07:18:18.423 [consumer_background_thread] ERROR org.apache.kafka.clients.consumer.internals.ConsumerHeartbeatRequestManager - [Consumer clientId=m1, groupId=pi-new] ConsumerGroupHeartbeatRequest failed because of UNKNOWN_MEMBER_ID: ClientResponse(receivedTimeMs=1795936698414, latencyMs=4, disconnected=false, timedOut=false, requestHeader=RequestHeader(apiKey=CONSUMER_GROUP_HEARTBEAT, apiVersion=1, clientId=m1, correlationId=51, headerVersion=2), responseBody=ConsumerGroupHeartbeatResponseData(throttleTimeMs=0, errorCode=25, errorMessage='Member rTduNvaVSeqijXuosSOflQ is not a member of group pi-new.', memberId=null, memberEpoch=0, heartbeatIntervalMs=0, assignment=null))
+07:18:18.673 [consumer_background_thread] ERROR org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] OffsetCommit failed with UNKNOWN_MEMBER_ID
+07:18:18.674 m1 commit failed, carrying on: org.apache.kafka.clients.consumer.CommitFailedException: OffsetCommit failed with unknown member ID. The coordinator is not aware of this member.
+07:18:18.675 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerRebalanceListenerInvoker - [Consumer clientId=m1, groupId=pi-new] Lost previously assigned partitions [orders-0, orders-1, orders-2, orders-3, orders-4, orders-5]
+07:18:18.676 m1 lost     [0, 1, 2, 3, 4, 5]
+07:18:18.678 [consumer_background_thread] WARN org.apache.kafka.clients.consumer.internals.ConsumerHeartbeatRequestManager - [Consumer clientId=m1, groupId=pi-new] Time between subsequent calls to poll() was longer than the configured max.poll.interval.ms, exceeded approximately by 5215 ms. Member rTduNvaVSeqijXuosSOflQ will rejoin the group now.
+07:18:18.679 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch 0 transitioned from STALE to JOINING.
+07:18:18.687 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch 5 transitioned from JOINING to RECONCILING.
+07:18:18.687 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Reconciling assignment with local epoch 0
+	Member:                                    rTduNvaVSeqijXuosSOflQ
+	Assigned partitions:                       [orders-0, orders-1, orders-2]
+	Current owned partitions:                  []
+	Added partitions (assigned - owned):       [orders-0, orders-1, orders-2]
+	Revoked partitions (owned - assigned):     []
+
+07:18:18.775 m1 processed 500
+07:18:18.775 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerRebalanceListenerInvoker - [Consumer clientId=m1, groupId=pi-new] Adding newly assigned partitions: [orders-0, orders-1, orders-2]
+07:18:18.778 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-0
+07:18:18.778 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-1
+07:18:18.778 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-2
+07:18:18.778 m1 assigned [0, 1, 2]  committed {0=none, 1=none, 2=none}
+07:18:18.779 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch 5 transitioned from RECONCILING to ACKNOWLEDGING.
+07:18:18.779 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch 5 transitioned from ACKNOWLEDGING to STABLE.
+07:18:18.878 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-0
+07:18:18.878 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-1
+07:18:18.878 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-2
+07:18:18.881 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState - [Consumer clientId=m1, groupId=pi-new] Resetting offset for partition orders-2 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kcg-2:9092 (id: 2 rack: null isFenced: false)], epoch=0}}.
+07:18:18.881 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState - [Consumer clientId=m1, groupId=pi-new] Resetting offset for partition orders-0 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kcg-3:9092 (id: 3 rack: null isFenced: false)], epoch=0}}.
+07:18:18.881 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState - [Consumer clientId=m1, groupId=pi-new] Resetting offset for partition orders-1 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kcg-1:9092 (id: 1 rack: null isFenced: false)], epoch=0}}.
+07:18:18.889 m1 polled 500
+07:18:33.787 [consumer_background_thread] WARN org.apache.kafka.clients.consumer.internals.ConsumerHeartbeatRequestManager - [Consumer clientId=m1, groupId=pi-new] Consumer poll timeout has expired. This means the time between subsequent calls to poll() was longer than the configured max.poll.interval.ms, which typically implies that the poll loop is spending too much time processing messages. You can address this either by increasing max.poll.interval.ms or by reducing the maximum size of batches returned in poll() with max.poll.records.
+07:18:33.788 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch 5 transitioned from STABLE to PREPARE_LEAVING.
+07:18:33.788 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ won't include epoch in following offset commit/fetch requests because it has left the group.
+07:18:33.788 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch -1 transitioned from PREPARE_LEAVING to LEAVING.
+07:18:33.788 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch -1 transitioned from LEAVING to STALE.
+07:18:33.976 [consumer_background_thread] ERROR org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] OffsetCommit failed with UNKNOWN_MEMBER_ID
+07:18:33.976 m1 commit failed, carrying on: org.apache.kafka.clients.consumer.CommitFailedException: OffsetCommit failed with unknown member ID. The coordinator is not aware of this member.
+07:18:33.977 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerRebalanceListenerInvoker - [Consumer clientId=m1, groupId=pi-new] Lost previously assigned partitions [orders-0, orders-1, orders-2]
+07:18:33.977 m1 lost     [0, 1, 2]
+07:18:33.977 [consumer_background_thread] WARN org.apache.kafka.clients.consumer.internals.ConsumerHeartbeatRequestManager - [Consumer clientId=m1, groupId=pi-new] Time between subsequent calls to poll() was longer than the configured max.poll.interval.ms, exceeded approximately by 5101 ms. Member rTduNvaVSeqijXuosSOflQ will rejoin the group now.
+07:18:33.977 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch 0 transitioned from STALE to JOINING.
+07:18:33.988 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch 7 transitioned from JOINING to RECONCILING.
+07:18:33.989 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Reconciling assignment with local epoch 0
+	Member:                                    rTduNvaVSeqijXuosSOflQ
+	Assigned partitions:                       [orders-0, orders-1, orders-2]
+	Current owned partitions:                  []
+	Added partitions (assigned - owned):       [orders-0, orders-1, orders-2]
+	Revoked partitions (owned - assigned):     []
+
+07:18:34.076 m1 processed 500
+07:18:34.077 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerRebalanceListenerInvoker - [Consumer clientId=m1, groupId=pi-new] Adding newly assigned partitions: [orders-0, orders-1, orders-2]
+07:18:34.079 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-0
+07:18:34.079 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-1
+07:18:34.079 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-2
+07:18:34.080 m1 assigned [0, 1, 2]  committed {0=none, 1=none, 2=none}
+07:18:34.080 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch 7 transitioned from RECONCILING to ACKNOWLEDGING.
+07:18:34.080 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch 7 transitioned from ACKNOWLEDGING to STABLE.
+07:18:34.178 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-0
+07:18:34.178 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-1
+07:18:34.178 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-2
+07:18:34.180 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState - [Consumer clientId=m1, groupId=pi-new] Resetting offset for partition orders-2 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kcg-2:9092 (id: 2 rack: null isFenced: false)], epoch=0}}.
+07:18:34.181 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState - [Consumer clientId=m1, groupId=pi-new] Resetting offset for partition orders-1 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kcg-1:9092 (id: 1 rack: null isFenced: false)], epoch=0}}.
+07:18:34.181 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState - [Consumer clientId=m1, groupId=pi-new] Resetting offset for partition orders-0 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kcg-3:9092 (id: 3 rack: null isFenced: false)], epoch=0}}.
+07:18:34.187 m1 polled 500
+07:18:49.093 [consumer_background_thread] WARN org.apache.kafka.clients.consumer.internals.ConsumerHeartbeatRequestManager - [Consumer clientId=m1, groupId=pi-new] Consumer poll timeout has expired. This means the time between subsequent calls to poll() was longer than the configured max.poll.interval.ms, which typically implies that the poll loop is spending too much time processing messages. You can address this either by increasing max.poll.interval.ms or by reducing the maximum size of batches returned in poll() with max.poll.records.
+07:18:49.093 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch 7 transitioned from STABLE to PREPARE_LEAVING.
+07:18:49.093 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ won't include epoch in following offset commit/fetch requests because it has left the group.
+07:18:49.093 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch -1 transitioned from PREPARE_LEAVING to LEAVING.
+07:18:49.093 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch -1 transitioned from LEAVING to STALE.
+07:18:49.273 [consumer_background_thread] ERROR org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] OffsetCommit failed with UNKNOWN_MEMBER_ID
+07:18:49.273 m1 commit failed, carrying on: org.apache.kafka.clients.consumer.CommitFailedException: OffsetCommit failed with unknown member ID. The coordinator is not aware of this member.
+07:18:49.273 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerRebalanceListenerInvoker - [Consumer clientId=m1, groupId=pi-new] Lost previously assigned partitions [orders-0, orders-1, orders-2]
+07:18:49.273 m1 lost     [0, 1, 2]
+07:18:49.274 [consumer_background_thread] WARN org.apache.kafka.clients.consumer.internals.ConsumerHeartbeatRequestManager - [Consumer clientId=m1, groupId=pi-new] Time between subsequent calls to poll() was longer than the configured max.poll.interval.ms, exceeded approximately by 5098 ms. Member rTduNvaVSeqijXuosSOflQ will rejoin the group now.
+07:18:49.274 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch 0 transitioned from STALE to JOINING.
+07:18:49.285 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch 9 transitioned from JOINING to RECONCILING.
+07:18:49.285 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Reconciling assignment with local epoch 0
+	Member:                                    rTduNvaVSeqijXuosSOflQ
+	Assigned partitions:                       [orders-0, orders-1, orders-2]
+	Current owned partitions:                  []
+	Added partitions (assigned - owned):       [orders-0, orders-1, orders-2]
+	Revoked partitions (owned - assigned):     []
+
+07:18:49.373 m1 processed 500
+07:18:49.375 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerRebalanceListenerInvoker - [Consumer clientId=m1, groupId=pi-new] Adding newly assigned partitions: [orders-0, orders-1, orders-2]
+07:18:49.377 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-0
+07:18:49.377 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-1
+07:18:49.377 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-2
+07:18:49.377 m1 assigned [0, 1, 2]  committed {0=none, 1=none, 2=none}
+07:18:49.378 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch 9 transitioned from RECONCILING to ACKNOWLEDGING.
+07:18:49.378 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch 9 transitioned from ACKNOWLEDGING to STABLE.
+07:18:49.476 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-0
+07:18:49.476 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-1
+07:18:49.476 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Found no committed offset for partition orders-2
+07:18:49.478 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState - [Consumer clientId=m1, groupId=pi-new] Resetting offset for partition orders-2 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kcg-2:9092 (id: 2 rack: null isFenced: false)], epoch=0}}.
+07:18:49.479 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState - [Consumer clientId=m1, groupId=pi-new] Resetting offset for partition orders-0 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kcg-3:9092 (id: 3 rack: null isFenced: false)], epoch=0}}.
+07:18:49.479 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.SubscriptionState - [Consumer clientId=m1, groupId=pi-new] Resetting offset for partition orders-1 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kcg-1:9092 (id: 1 rack: null isFenced: false)], epoch=0}}.
+07:18:49.484 m1 polled 500
+07:18:59.391 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch 10 transitioned from STABLE to RECONCILING.
+07:18:59.392 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Reconciling assignment with local epoch 1
+	Member:                                    rTduNvaVSeqijXuosSOflQ
+	Assigned partitions:                       [orders-0, orders-1, orders-2, orders-3, orders-4, orders-5]
+	Current owned partitions:                  [orders-0, orders-1, orders-2]
+	Added partitions (assigned - owned):       [orders-3, orders-4, orders-5]
+	Revoked partitions (owned - assigned):     []
+
+07:19:04.393 [consumer_background_thread] WARN org.apache.kafka.clients.consumer.internals.ConsumerHeartbeatRequestManager - [Consumer clientId=m1, groupId=pi-new] Consumer poll timeout has expired. This means the time between subsequent calls to poll() was longer than the configured max.poll.interval.ms, which typically implies that the poll loop is spending too much time processing messages. You can address this either by increasing max.poll.interval.ms or by reducing the maximum size of batches returned in poll() with max.poll.records.
+07:19:04.393 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch 10 transitioned from RECONCILING to PREPARE_LEAVING.
+07:19:04.393 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CommitRequestManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ won't include epoch in following offset commit/fetch requests because it has left the group.
+07:19:04.393 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch -1 transitioned from PREPARE_LEAVING to LEAVING.
+07:19:04.393 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Member rTduNvaVSeqijXuosSOflQ with epoch -1 transitioned from LEAVING to STALE.
+07:19:04.593 m1 leaving the group
+07:19:04.601 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerRebalanceListenerInvoker - [Consumer clientId=m1, groupId=pi-new] Revoke previously assigned partitions [orders-0, orders-1, orders-2]
+07:19:04.604 m1 revoked  [0, 1, 2]
+07:19:04.605 [main] INFO org.apache.kafka.clients.consumer.internals.AsyncKafkaConsumer - [Consumer clientId=m1, groupId=pi-new] Completed leaving the group
+07:19:04.638 [main] ERROR org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] Reconciliation failed.
+java.util.concurrent.CompletionException: org.apache.kafka.common.errors.TimeoutException: PartitionsAssignedEvent could not be completed before the consumer closed
+	at java.base/java.util.concurrent.CompletableFuture.wrapInCompletionException(CompletableFuture.java:323)
+	at java.base/java.util.concurrent.CompletableFuture.encodeRelay(CompletableFuture.java:412)
+	at java.base/java.util.concurrent.CompletableFuture.completeRelay(CompletableFuture.java:421)
+	at java.base/java.util.concurrent.CompletableFuture$UniRelay.tryFire(CompletableFuture.java:1118)
+	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:531)
+	at java.base/java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2221)
+	at org.apache.kafka.clients.consumer.internals.events.CompletableEventReaper.completeEventsExceptionallyOnClose(CompletableEventReaper.java:202)
+	at org.apache.kafka.clients.consumer.internals.events.CompletableEventReaper.reap(CompletableEventReaper.java:149)
+	at org.apache.kafka.clients.consumer.internals.AsyncKafkaConsumer.close(AsyncKafkaConsumer.java:1671)
+	at org.apache.kafka.clients.consumer.internals.AsyncKafkaConsumer.close(AsyncKafkaConsumer.java:1571)
+	at org.apache.kafka.clients.consumer.internals.AsyncKafkaConsumer.close(AsyncKafkaConsumer.java:1551)
+	at org.apache.kafka.clients.consumer.KafkaConsumer.close(KafkaConsumer.java:1842)
+	at CommitterR.main(CommitterR.java:149)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at jdk.compiler/com.sun.tools.javac.launcher.SourceLauncher.execute(SourceLauncher.java:258)
+	at jdk.compiler/com.sun.tools.javac.launcher.SourceLauncher.run(SourceLauncher.java:138)
+	at jdk.compiler/com.sun.tools.javac.launcher.SourceLauncher.main(SourceLauncher.java:76)
+Caused by: org.apache.kafka.common.errors.TimeoutException: PartitionsAssignedEvent could not be completed before the consumer closed
+07:19:04.640 [main] ERROR org.apache.kafka.clients.consumer.internals.ConsumerMembershipManager - [Consumer clientId=m1, groupId=pi-new] onPartitionsLost callback invocation failed while releasing assignment after member left group due to expired poll timer.
+org.apache.kafka.common.errors.TimeoutException: PartitionsRemovedEvent could not be completed before the consumer closed
+07:19:04.646 [main] INFO org.apache.kafka.common.metrics.Metrics - Metrics scheduler closed
+07:19:04.648 [main] INFO org.apache.kafka.common.metrics.Metrics - Closing reporter org.apache.kafka.common.metrics.JmxReporter
+07:19:04.649 [main] INFO org.apache.kafka.common.metrics.Metrics - Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+07:19:04.649 [main] INFO org.apache.kafka.common.metrics.Metrics - Metrics reporters closed
+07:19:04.651 [main] INFO org.apache.kafka.common.utils.internals.AppInfoParser - App info kafka.consumer for m1 unregistered

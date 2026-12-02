@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One token at a time</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+const T = (id, i, label, extra) => Object.assign({ id, kind: "container", x: 40 + i * 128, y: 118, w: 120, h: 34, label, tone: "#58a6ff" }, extra || {});
+const NEW = "#3fb950";
+Stage.run({
+  title: "What happens when a model answers: one token at a time",
+  w: 960, h: 500,
+  steps: [
+    { caption: "You give the model some text: <code>The capital of France is</code>. It doesn't read letters or words.",
+      add: [{ id: "prompt", kind: "obj", x: 40, y: 20, w: 360, h: 60, label: "your text", tone: "cm", lines: ["The capital of France is"] }] },
+    { caption: "The <b>tokenizer</b> cuts the text into <b>tokens</b>, pieces from a fixed list of 151,936, and replaces each with its number. These 5 numbers are all the model sees.",
+      add: [T("t1", 0, "The · 785"), T("t2", 1, "␣capital · 6722"), T("t3", 2, "␣of · 315"), T("t4", 3, "␣France · 9625"), T("t5", 4, "␣is · 374"),
+            { id: "tk", kind: "text", x: 40, y: 108, label: "tokens (␣ = a space)", cls: "sub" }],
+      flows: [{ from: "prompt", to: "t3", n: 3, color: "cm" }] },
+    { caption: "The <b>model</b> is one big calculation with 630 million fixed numbers, its <b>weights</b>. The tokens go through it once: one <b>forward pass</b>.",
+      add: [{ id: "model", kind: "node", x: 40, y: 220, w: 330, h: 150, label: "the model: Qwen2.5-0.5B", sub: "24 layers · 630 M weights", tone: "plane" }],
+      flows: [{ from: "t1", to: "model", n: 1, color: "#58a6ff" }, { from: "t3", to: "model", n: 1, color: "#58a6ff" }, { from: "t5", to: "model", n: 1, color: "#58a6ff" }] },
+    { caption: "Out comes <b>a score for every one of the 151,936 tokens</b>, turned into probabilities. Here are the top 5: <code>␣Paris</code> gets 0.395, not 1.",
+      add: [{ id: "bars", kind: "bars", x: 420, y: 200, w: 500, h: 230, label: "next token: top 5 of 151,936", unit: "%", max: 60,
+              values: [39.5, 9.6, 5.8, 4.7, 4.7], labels: ["␣Paris", "␣______", ":⏎", ":⏎⏎", "␣__"], tones: [NEW] },
+            { id: "a1", kind: "arrow", from: "model", to: "bars" }] },
+    { caption: "One token is <b>picked</b> (here the most likely, <code>␣Paris</code>) and <b>appended</b> to the tokens. That is all one pass produces: one token.",
+      add: [T("t6", 5, "␣Paris", { tone: NEW })],
+      pulse: ["t6"] },
+    { caption: "Then the <b>loop</b>: all 6 tokens go through the model again, for the 7th. Now <code>.</code> leads with 0.531.",
+      update: [{ id: "bars", values: [53.1, 25.1, 7.0, 5.7, 5.2], labels: [".", ",", ".⏎", "␣and", ".⏎⏎"] }],
+      flows: [{ from: "t6", to: "model", n: 2, color: NEW }] },
+    { caption: "<code>.</code> is picked and appended. Some steps are close calls: for the 8th token the leader <code>␣It</code> has only 0.200. Another pick here would give a different sentence.",
+      add: [T("t7", 6, ".", { tone: NEW })],
+      update: [{ id: "bars", values: [20.0, 13.1, 9.1, 4.8, 4.1], labels: ["␣It", "␣The", "␣Paris", "␣Which", "␣In"] }],
+      pulse: ["bars"] },
+    { caption: "After 12 passes: <i>Paris. It is the largest city in Europe and the second</i>. Fluent, and wrong about Europe: the model picks <b>likely text</b>, not checked facts.",
+      remove: ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "tk"],
+      add: [{ id: "out", kind: "obj", x: 40, y: 104, w: 880, h: 60, label: "the prompt + 12 new tokens", tone: NEW,
+              lines: ["The capital of France is Paris. It is the largest city in Europe and the second"] }],
+      update: [{ id: "bars", values: [22.4, 21.5, 7.7, 7.5, 5.8], labels: ["␣second", "␣third", "␣fifth", "␣largest", "␣most"] }] },
+    { caption: "It stops when it picks a special <b>end token</b> (<code>&lt;|im_end|&gt;</code> for this model) or reaches a length limit. The whole idea: <b>tokens in, one pass, scores for every token, pick one, append, repeat</b>.",
+      add: [{ id: "stop", kind: "svc", x: 40, y: 400, w: 330, h: 50, label: "stop: <|im_end|> or a limit", tone: "warn" }],
+      pulse: ["model", "bars"] },
+  ],
+});
+</script></body></html>

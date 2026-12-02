@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How rows are found</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+// an index (sorted entries, top) and the table's pages (bottom); the matching rows sit on 5 of 20 pages
+const N = 20, PX = (i) => 60 + i * 30, IX = (i) => 160 + i * 52;
+const HITS = [2, 6, 7, 13, 17], ORDER = [13, 2, 17, 6, 7];   // index order (by the indexed column) is not page order
+const PAGE = "#1f6feb", READ = "#d29922", HIT = "#3fb950", IDX = "#a371f7", OFF = "#30363d";
+const pages = Array.from({ length: N }, (_, i) => ({ id: "p" + i, kind: "container", x: PX(i), y: 300, w: 24, h: 34, label: "", tone: PAGE }));
+const idx = Array.from({ length: 8 }, (_, i) => ({ id: "x" + i, kind: "container", x: IX(i), y: 120, w: 44, h: 26, label: "", tone: IDX }));
+const tones = (fn) => Array.from({ length: N }, (_, i) => ({ id: "p" + i, ...fn(i) }));
+const reset = () => [...tones(() => ({ tone: PAGE, opacity: 1 })), ...Array.from({ length: 8 }, (_, i) => ({ id: "x" + i, tone: IDX }))];
+const ia = (k, i) => ({ id: "a" + k, kind: "arrow", from: "x3", to: "p" + i, tone: HIT, dashed: true });
+
+Stage.run({
+  title: "Four ways to find rows: Seq Scan, Index Scan, Bitmap scan, Index Only Scan",
+  w: 960, h: 500,
+  steps: [
+    { caption: "The table is pages; the rows you want sit on a few of them (green). An <b>index</b> is a separate sorted structure: each entry holds a value and the address of its row.",
+      add: [{ id: "iz", kind: "zone", x: 140, y: 80, w: 440, h: 86, label: "index on status, created_at", tone: IDX },
+            { id: "tz", kind: "zone", x: 40, y: 260, w: 620, h: 96, label: "orders table", tone: PAGE },
+            ...idx, ...pages],
+      update: tones((i) => ({ tone: HITS.includes(i) ? HIT : PAGE })) },
+    { caption: "<b>Seq Scan</b>: read every page, in order, and test every row. No index needed. Cheap per page, but it always reads the whole table.",
+      update: tones((i) => ({ tone: HITS.includes(i) ? HIT : READ })),
+      add: [{ id: "lbl", kind: "text", x: 680, y: 300, label: "Seq Scan: all pages", cls: "small" }] },
+    { caption: "<b>Index Scan</b>: walk the index, and for each matching entry jump to its row's page. The rows come out <b>in index order</b> (so no Sort is needed), but the jumps go back and forth across the table.",
+      update: [...tones((i) => ({ tone: HITS.includes(i) ? HIT : OFF, opacity: HITS.includes(i) ? 1 : 0.35 })), { id: "x3", tone: HIT }, { id: "lbl", label: "Index Scan: jumps" }],
+      add: ORDER.map((p, k) => ia(k, p)) },
+    { caption: "<b>Bitmap Index Scan</b>: read the matching index entries first and only note <b>which pages</b> they point to, in a bitmap: one mark per page.",
+      remove: ORDER.map((p, k) => "a" + k),
+      update: [{ id: "lbl", label: "Bitmap: pages noted" }],
+      add: [{ id: "bm", kind: "obj", x: 660, y: 185, w: 260, h: 60, label: "bitmap of pages", tone: "warn", lines: ["2, 6, 7, 13, 17"] },
+            { id: "ab", kind: "arrow", from: "x3", to: "bm", tone: "warn" }] },
+    { caption: "<b>Bitmap Heap Scan</b>: then read those pages <b>in page order</b>, each once, and re-check the rows on them (<code>Recheck Cond</code>). Fewer jumps, but the rows come out in page order, not index order.",
+      add: [{ id: "ah", kind: "arrow", from: "bm", to: "tz", tone: HIT, dashed: true }],
+      update: [{ id: "lbl", label: "then pages in order" }] },
+    { caption: "<b>Index Only Scan</b>: when the index holds every column the query needs, and the table's visibility map says the pages are all-visible, the table isn't touched at all (<code>Heap Fetches: 0</code>).",
+      remove: ["ab", "ah", "bm"],
+      update: [...tones(() => ({ tone: OFF, opacity: 0.25 })), { id: "x3", tone: HIT }, { id: "x4", tone: HIT }, { id: "lbl", label: "Index Only: no table" }] },
+    { caption: "Which is cheapest depends on <b>how much of the table you need</b>. Measured on <code>status</code>: what the planner chose (green) against the other way (grey), in ms.",
+      remove: ["lbl"],
+      update: reset(),
+      add: [{ id: "ch", kind: "bars", x: 140, y: 370, w: 700, h: 120, max: 1100, unit: " ms",
+              values: [57, 218, 214, 214, 784, 1099],
+              labels: ["1% Bitmap", "1% Seq", "6% Bitmap", "6% Seq", "90% Seq", "90% Bitmap"],
+              tones: [HIT, "#8b949e", HIT, "#8b949e", HIT, "#8b949e"] }] },
+    { caption: "The model: <b>few rows, jump through an index; many rows, read the table straight through</b>; in between, a Bitmap scan. The planner picks by estimating how many rows match, which is why its estimates matter.",
+      focus: ["ch", "iz", "tz"] },
+  ],
+});
+</script></body></html>

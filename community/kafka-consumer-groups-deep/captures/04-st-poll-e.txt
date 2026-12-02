@@ -1,0 +1,4 @@
+$ for i in 1 2 3 4 5 6 7 8 9 10 11 12; do (date +%T.%3N; ./kafka kafka-consumer-groups --describe --group st --state 2>&1 | tr -s " \n" " "; date +%T.%3N) | paste -sd" "; done
+07:35:22.904  GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st kcg-3:9092 (3) range Stable 3 07:35:31.026
+07:35:31.030  GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st kcg-3:9092 (3) range Stable 3 07:35:37.728
+07:35:37.734  GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st kcg-3:9092 (3) range Stable 2 07:35:46.248

@@ -1,0 +1,34 @@
+$ docker exec -i fzv-pg-explain-in-depth-p3 psql -U postgres -d shop <<'SQL'
+EXPLAIN (ANALYZE, BUFFERS) SELECT id, country FROM customers WHERE lower(email) = lower('User' || 22756 || '@Example.com');
+EXPLAIN (ANALYZE, BUFFERS) SELECT id, country FROM customers WHERE lower(email) = lower('User' || 22756 || '@Example.com');
+SQL
+                                                          QUERY PLAN                                                          
+------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1000.00..6324.00 rows=1000 width=11) (actual time=22.097..126.455 rows=1.00 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=3974
+   ->  Parallel Seq Scan on customers  (cost=0.00..5224.00 rows=417 width=11) (actual time=78.752..111.055 rows=0.33 loops=3)
+         Filter: (lower(email) = 'user22756@example.com'::text)
+         Rows Removed by Filter: 66666
+         Buffers: shared hit=3974
+ Planning:
+   Buffers: shared hit=86
+ Planning Time: 1.461 ms
+ Execution Time: 126.581 ms
+(12 rows)
+
+                                                          QUERY PLAN                                                          
+------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1000.00..6324.00 rows=1000 width=11) (actual time=110.579..118.494 rows=1.00 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=3974
+   ->  Parallel Seq Scan on customers  (cost=0.00..5224.00 rows=417 width=11) (actual time=72.957..103.361 rows=0.33 loops=3)
+         Filter: (lower(email) = 'user22756@example.com'::text)
+         Rows Removed by Filter: 66666
+         Buffers: shared hit=3974
+ Planning Time: 0.312 ms
+ Execution Time: 118.578 ms
+(10 rows)
+

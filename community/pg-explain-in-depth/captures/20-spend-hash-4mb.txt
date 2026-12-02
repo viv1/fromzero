@@ -1,0 +1,37 @@
+$ docker exec fzv-pg-explain-in-depth-p2 psql -U postgres -d shop -c "SET enable_indexscan = off" -c "EXPLAIN ANALYZE SELECT customer_id, sum(total_cents) AS spent FROM orders GROUP BY customer_id ORDER BY spent DESC LIMIT 10"
+SET
+                                                                           QUERY PLAN                                                                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=166247.94..166247.97 rows=10 width=16) (actual time=2146.753..2169.419 rows=10.00 loops=1)
+   Buffers: shared hit=11751 read=5425, temp read=4851 written=7445
+   ->  Sort  (cost=166247.94..166694.99 rows=178819 width=16) (actual time=2146.749..2169.411 rows=10.00 loops=1)
+         Sort Key: (sum(total_cents)) DESC
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=11751 read=5425, temp read=4851 written=7445
+         ->  Finalize GroupAggregate  (cost=108466.26..162383.73 rows=178819 width=16) (actual time=1504.662..2089.075 rows=199990.00 loops=1)
+               Group Key: customer_id
+               Buffers: shared hit=11751 read=5425, temp read=4851 written=7445
+               ->  Gather Merge  (cost=108466.26..158449.71 rows=429166 width=16) (actual time=1504.635..1832.422 rows=578714.00 loops=1)
+                     Workers Planned: 2
+                     Workers Launched: 2
+                     Buffers: shared hit=11751 read=5425, temp read=4851 written=7445
+                     ->  Sort  (cost=107466.23..107913.28 rows=178819 width=16) (actual time=1473.675..1535.202 rows=192904.67 loops=3)
+                           Sort Key: customer_id
+                           Sort Method: external merge  Disk: 4912kB
+                           Buffers: shared hit=11751 read=5425, temp read=4851 written=7445
+                           Worker 0:  Sort Method: external merge  Disk: 4920kB
+                           Worker 1:  Sort Method: external merge  Disk: 4920kB
+                           ->  Partial HashAggregate  (cost=78880.73..88806.94 rows=178819 width=16) (actual time=934.214..1286.964 rows=192904.67 loops=3)
+                                 Group Key: customer_id
+                                 Planned Partitions: 4  Batches: 5  Memory Usage: 8249kB  Disk Usage: 7952kB
+                                 Buffers: shared hit=11737 read=5425, temp read=3007 written=5595
+                                 Worker 0:  Batches: 5  Memory Usage: 8249kB  Disk Usage: 11056kB
+                                 Worker 1:  Batches: 5  Memory Usage: 8249kB  Disk Usage: 7952kB
+                                 ->  Parallel Seq Scan on orders  (cost=0.00..25495.33 rows=833333 width=12) (actual time=0.154..201.112 rows=666666.67 loops=3)
+                                       Buffers: shared hit=11737 read=5425
+ Planning:
+   Buffers: shared hit=131
+ Planning Time: 1.433 ms
+ Execution Time: 2180.042 ms
+(31 rows)
+

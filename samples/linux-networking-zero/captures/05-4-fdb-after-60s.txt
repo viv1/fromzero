@@ -1,0 +1,4 @@
+$ docker exec fzv-linux-networking-zero-m5-lab bash -c 'bridge -n switch fdb show br br0 | grep -v permanent'
+9e:5f:c1:50:6d:6b dev sw-red master br0 
+7e:ef:d2:7a:28:8d dev sw-blue master br0 
+6e:fd:8f:a0:41:5f dev sw-green master br0 

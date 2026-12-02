@@ -1,0 +1,7 @@
+$ git reflog
+git reset --hard HEAD@{1}
+bf32ff7 HEAD@{0}: reset: moving to HEAD~2
+643b851 HEAD@{1}: commit: three
+0f42d22 HEAD@{2}: commit: two
+bf32ff7 HEAD@{3}: commit (initial): one
+HEAD is now at 643b851 three

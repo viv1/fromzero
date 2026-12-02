@@ -1,0 +1,3 @@
+$ docker exec fzv-linux-networking-zero-m5-lab bash -c 'ip -n red neigh'
+10.0.0.3 dev veth-red lladdr 6e:fd:8f:a0:41:5f STALE 
+10.0.0.2 dev veth-red lladdr 7e:ef:d2:7a:28:8d STALE 

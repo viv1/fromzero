@@ -1,0 +1,6 @@
+$ docker exec fzv-pg-explain-in-depth-l4b psql -U postgres -d shop -c "SHOW default_statistics_target"
+ default_statistics_target 
+---------------------------
+ 100
+(1 row)
+

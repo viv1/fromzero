@@ -1,0 +1,1 @@
+$ ./on 'ip -n red route add default via 10.0.1.1; ip -n blue route add default via 10.0.2.1'

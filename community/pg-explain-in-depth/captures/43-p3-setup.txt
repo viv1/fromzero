@@ -1,0 +1,9 @@
+$ ./lab setup p3; ls sql/app
+  kept your sql/app/login.sql (delete it first for a fresh copy)
+  kept your sql/app/my-orders.sql (delete it first for a fresh copy)
+  kept your sql/app/daily-report.sql (delete it first for a fresh copy)
+
+ready for p3
+daily-report.sql
+login.sql
+my-orders.sql

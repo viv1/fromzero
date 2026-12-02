@@ -1,0 +1,20 @@
+$ docker exec fzv-pg-explain-in-depth-p1 psql -U postgres -d shop -c "SELECT indexdef FROM pg_indexes WHERE indexname = 'orders_status_created_at_idx'"
+                                             indexdef                                             
+--------------------------------------------------------------------------------------------------
+ CREATE INDEX orders_status_created_at_idx ON public.orders USING btree (status, created_at DESC)
+(1 row)
+
+$ EXPLAIN_DB=fzv-pg-explain-in-depth-p1 ./explaincheck p1
+
+checking p1
+  PASS docker is installed
+  PASS a container named fzv-pg-explain-in-depth-p1 exists
+  PASS fzv-pg-explain-in-depth-p1 is running
+  PASS Postgres in it answers, and a database named shop exists
+  PASS an index on orders (status, created_at)
+  PASS no index on (status) alone left behind
+  PASS the customer_id index from Practical 0 is still there
+  PASS the 20 newest pending orders come straight from the index, newest first, with no Sort
+  PASS and they are the right 20 rows
+
+9/9 passed

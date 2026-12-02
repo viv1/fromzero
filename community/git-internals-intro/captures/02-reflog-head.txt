@@ -1,0 +1,7 @@
+$ git reflog
+8de11ef HEAD@{0}: reset: moving to HEAD~2
+785c398 HEAD@{1}: checkout: moving from feature to main
+785c398 HEAD@{2}: checkout: moving from main to feature
+785c398 HEAD@{3}: commit: three
+6c13f26 HEAD@{4}: commit: two
+8de11ef HEAD@{5}: commit (initial): one

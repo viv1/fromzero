@@ -1,0 +1,20 @@
+$ ./lab
+lab: the lab script for "Kafka: Consumer Groups in Depth".
+
+  ./lab                 the practicals, and what each one needs
+  ./lab setup pN        get what pN needs that isn't its topic (the 3-broker cluster, the client jars, the run and
+                        kafka scripts); one line per step, and keeps what you already have
+  ./lab check pN        checks your work for pN; never changes your files
+  ./lab reset pN        a clean start at pN: removes this course's containers, network and volumes, starts them
+                        again; your files in ~/kafka-groups stay as they are
+  ./lab update          get the newest copy of this script
+
+Every command setup and reset run, with its whole output, goes to lab.log next to this script; add -v to see them
+as they run (./lab setup p0 -v).
+
+It runs on your computer, in ~/kafka-groups, and talks to the brokers with `docker exec`. Nothing is published on a
+port of this computer: your programs run in containers on the course's own Docker network.
+Your book opens at another address than http://localhost:8800? LAB_BOOK=http://<address> ./lab ...
+
+  p0   check · setup · reset
+  p1   check · setup · reset

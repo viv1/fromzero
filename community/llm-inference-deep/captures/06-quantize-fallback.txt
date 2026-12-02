@@ -1,0 +1,5 @@
+$ llama/llama-quantize models/qwen2.5-0.5b-instruct-fp16.gguf requant/q4_k_m.gguf Q4_K_M 2>&1 | grep -E 'falling back|fallback' | sort | uniq -c | sort -rn | head -4
+   1 warning: token_embd.weight                    - ncols    896 not divisible by 256 (required for type    q4_K) -> falling back to    q5_0
+   1 warning: blk.9.ffn_up.weight                  - ncols    896 not divisible by 256 (required for type    q4_K) -> falling back to    q5_0
+   1 warning: blk.9.ffn_gate.weight                - ncols    896 not divisible by 256 (required for type    q4_K) -> falling back to    q5_0
+   1 warning: blk.9.attn_v.weight                  - ncols    896 not divisible by 256 (required for type    q4_K) -> falling back to    q5_0

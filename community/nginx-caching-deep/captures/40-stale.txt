@@ -1,0 +1,39 @@
+$ bash tools/measure/scripts/l3-stale.sh
+$ curl -si -b session=alice 'http://localhost:18093/plain/account?case=stale&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:50 GMT
+Content-Type: application/json
+Content-Length: 97
+Connection: keep-alive
+X-Cache-Status: MISS
+
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 100, "made_at": "10:39:50"}
+
+$ sed -i "s|location /plain/     { |location /plain/     { proxy_no_cache \$cookie_session; |" api.conf; docker exec nginx nginx -s reload; sleep 1
+8:    location /plain/     { proxy_no_cache $cookie_session; proxy_pass http://cache-origin:9000; }
+2026/11/30 10:39:50 [notice] 237#237: signal process started
+$ curl -si -b session=bob 'http://localhost:18093/plain/account?case=stale&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:51 GMT
+Content-Type: application/json
+Content-Length: 97
+Connection: keep-alive
+X-Cache-Status: HIT
+
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 100, "made_at": "10:39:50"}
+
+$ curl -si -b session=alice 'http://localhost:18093/plain/account?case=stale&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:51 GMT
+Content-Type: application/json
+Content-Length: 97
+Connection: keep-alive
+X-Cache-Status: HIT
+
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 100, "made_at": "10:39:50"}
+
+2026/11/30 10:39:52 [notice] 249#249: signal process started
+# config restored

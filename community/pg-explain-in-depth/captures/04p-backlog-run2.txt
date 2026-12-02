@@ -1,0 +1,25 @@
+$ docker exec fzv-pg-explain-in-depth-l4b psql -U postgres -d shop -c "EXPLAIN ANALYZE SELECT o.id, o.created_at, c.email FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending'"
+                                                                           QUERY PLAN                                                                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Hash Join  (cost=20245.48..28191.45 rows=58597 width=38) (actual time=453.378..571.674 rows=1200.00 loops=1)
+   Hash Cond: (c.id = o.customer_id)
+   Buffers: shared hit=47 read=18232 written=13716
+   ->  Seq Scan on customers c  (cost=0.00..3860.00 rows=200000 width=30) (actual time=0.038..45.558 rows=200000.00 loops=1)
+         Buffers: shared hit=2 read=1858 written=41
+   ->  Hash  (cost=19513.02..19513.02 rows=58597 width=24) (actual time=452.451..452.455 rows=1200.00 loops=1)
+         Buckets: 65536  Batches: 1  Memory Usage: 578kB
+         Buffers: shared hit=45 read=16374 written=13675
+         ->  Bitmap Heap Scan on orders o  (cost=1626.55..19513.02 rows=58597 width=24) (actual time=443.150..451.299 rows=1200.00 loops=1)
+               Recheck Cond: (status = 'pending'::text)
+               Heap Blocks: exact=16187
+               Buffers: shared hit=45 read=16374 written=13675
+               ->  Bitmap Index Scan on orders_status_created_at_idx  (cost=0.00..1611.90 rows=58597 width=0) (actual time=23.506..23.506 rows=59606.00 loops=1)
+                     Index Cond: (status = 'pending'::text)
+                     Index Searches: 1
+                     Buffers: shared hit=1 read=231 written=204
+ Planning:
+   Buffers: shared hit=181 read=35
+ Planning Time: 3.491 ms
+ Execution Time: 572.643 ms
+(20 rows)
+

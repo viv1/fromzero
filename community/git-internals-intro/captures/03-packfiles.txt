@@ -1,0 +1,55 @@
+$ git config --get gc.auto; echo "exit $?"
+exit 1
+$ find .git/objects -type f | sort
+.git/objects/20/e50a07feffafe7699bf38ff4027a606f406eaa
+.git/objects/34/11c6e2fdbea8e3d9ecc07e7e8a0701e9f62a28
+.git/objects/4c/b29ea38f70d7c61b2a3a25b02e3bdf44905402
+.git/objects/56/26abf0f72e58d7a153368ba57db4c673c0e171
+.git/objects/62/18aaa5fc1a58f5b32cbee55bc0cb0954022787
+.git/objects/72/5322682524f6bb2c5ddf2d4c2bcad4adf95c6b
+.git/objects/78/5785b29a5da9a7dc84990308146bd094a6ff73
+.git/objects/81/4f4a422927b82f5f8a43f8fab6d3839e3983f2
+.git/objects/e7/488a10c61e19a081bf83f251852eadcf24dcdd
+$ git count-objects -v
+count: 9
+size: 36
+in-pack: 0
+packs: 0
+size-pack: 0
+prune-packable: 0
+garbage: 0
+size-garbage: 0
+$ git gc
+$ find .git/objects -type f | sort
+.git/objects/info/commit-graph
+.git/objects/info/packs
+.git/objects/pack/pack-3169a54a9966e6eb6b2d112d8042bbc55334193c.idx
+.git/objects/pack/pack-3169a54a9966e6eb6b2d112d8042bbc55334193c.pack
+$ git count-objects -v
+count: 0
+size: 0
+in-pack: 9
+packs: 1
+size-pack: 1
+prune-packable: 0
+garbage: 0
+size-garbage: 0
+$ git verify-pack -v .git/objects/pack/pack-*.idx
+3411c6e2fdbea8e3d9ecc07e7e8a0701e9f62a28 commit 196 140 12
+785785b29a5da9a7dc84990308146bd094a6ff73 commit 194 138 152
+e7488a10c61e19a081bf83f251852eadcf24dcdd commit 146 107 290
+4cb29ea38f70d7c61b2a3a25b02e3bdf44905402 blob   14 23 397
+725322682524f6bb2c5ddf2d4c2bcad4adf95c6b tree   33 44 420
+6218aaa5fc1a58f5b32cbee55bc0cb0954022787 tree   33 44 464
+814f4a422927b82f5f8a43f8fab6d3839e3983f2 blob   8 17 508
+20e50a07feffafe7699bf38ff4027a606f406eaa tree   33 44 525
+5626abf0f72e58d7a153368ba57db4c673c0e171 blob   4 13 569
+non delta: 9 objects
+.git/objects/pack/pack-3169a54a9966e6eb6b2d112d8042bbc55334193c.pack: ok
+$ git cat-file -p HEAD
+tree 725322682524f6bb2c5ddf2d4c2bcad4adf95c6b
+parent 785785b29a5da9a7dc84990308146bd094a6ff73
+author Ada <ada@example.com> 1767261600 +0000
+committer Ada <ada@example.com> 1767261600 +0000
+
+three

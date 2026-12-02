@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m8-lab bash -c 'dig -v'
+DiG 9.20.24-1ubuntu0.5-Ubuntu

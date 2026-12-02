@@ -1,0 +1,6 @@
+$ docker exec fzv-linux-networking-zero-m8-lab bash -c 'bash -c "time ip netns exec red getent hosts web.lab"; echo exit $?'
+
+real	0m0.003s
+user	0m0.000s
+sys	0m0.003s
+exit 2

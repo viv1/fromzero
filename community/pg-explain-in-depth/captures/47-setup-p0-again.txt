@@ -1,0 +1,8 @@
+$ ./lab setup p0
+  ✓ kept your container fzv-pg-explain-in-depth-q1 (running), data in the volume fzv-pg-explain-in-depth-q1-data
+  kept your sql/shop.sql (delete it first for a fresh copy)
+  ✓ kept your shop data (shop.sql drops and reloads both tables: ./lab reset p0 starts over)
+
+ready for p0. psql in the container:  docker exec -it fzv-pg-explain-in-depth-q1 psql -U postgres -d shop
+(every command is in lab.log; ./lab setup p0 -v shows them as they run)
+[exit 0]

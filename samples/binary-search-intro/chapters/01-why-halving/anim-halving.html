@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why halving wins</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+// The numbers 0..99 drawn along a line: x = 40 + 8.8 * value. The rounds are the ones in captures/01-guess-game.txt.
+const X = (v) => 40 + 8.8 * v;
+Stage.run({
+  title: "Find 37 in the sorted numbers 0 to 99",
+  w: 960, h: 500,
+  steps: [
+    { caption: "A sorted list of the numbers <b>0 to 99</b>. You want to know where <b>37</b> is.",
+      add: [{ id: "line", kind: "plane", x: 40, y: 60, w: 880, h: 60, label: "0, 1, 2, ... 99", sub: "sorted: smallest first" },
+            { id: "t37", kind: "text", x: X(37) + 4, y: 145, label: "37 is here", anchor: "middle", color: "ok" }] },
+    { caption: "<b>Looking everywhere</b>: read 0, 1, 2, ... until you reach 37. That's <b>38 looks</b>, and a number that isn't there costs all 100.",
+      add: [{ id: "scan", kind: "zone", x: 40, y: 170, w: X(38) - 40, h: 40, label: "scan: 38 looks", tone: "warn" }] },
+    { caption: "<b>Halving</b>: look at the middle, 50. It's bigger than 37, and everything right of it is bigger still: that whole half is gone, after <b>one look</b>.",
+      remove: ["scan"],
+      add: [{ id: "win", kind: "zone", x: 40, y: 230, w: X(50) - 40, h: 40, label: "0-49 left", tone: "ok" },
+            { id: "r", kind: "obj", x: 40, y: 330, w: 300, h: 70, label: "round 1", lines: ["middle 50 > 37: keep left"] }] },
+    { caption: "Middle of 0-49 is 25, smaller than 37: everything up to 25 goes.",
+      update: [{ id: "win", x: X(26), w: X(50) - X(26), label: "26-49" }, { id: "r", label: "round 2", lines: ["middle 25 < 37: keep right"] }] },
+    { caption: "Middle 38 is bigger: keep 26-37.",
+      update: [{ id: "win", x: X(26), w: X(38) - X(26), label: "26-37" }, { id: "r", label: "round 3", lines: ["middle 38 > 37: keep left"] }] },
+    { caption: "Middle 32 is smaller: keep <b>33-37</b>.",
+      update: [{ id: "win", x: X(33), w: X(38) - X(33), label: "" }, { id: "r", label: "round 4", lines: ["middle 32 < 37: keep right"] }] },
+    { caption: "Middle 35 is smaller: keep 36-37.",
+      update: [{ id: "win", x: X(36), w: X(38) - X(36), label: "" }, { id: "r", label: "round 5", lines: ["middle 35 < 37: keep right"] }] },
+    { caption: "Middle 37: <b>found, in 6 looks</b> instead of 38.",
+      update: [{ id: "win", x: X(37), w: X(38) - X(37), tone: "ok" }, { id: "r", label: "round 6", lines: ["middle 37 == 37: found"] }] },
+    { caption: "Each look halves what's left, so a list <b>twice as long costs one more look</b>. A million numbers need 20; a billion, 30.",
+      add: [{ id: "tab", kind: "table", x: 400, y: 320, w: 500, colW: [180, 160, 160],
+              rows: [["n numbers", "scan (missing)", "halving, at most"], ["100", "100", "7"], ["1,000,000", "1,000,000", "20"], ["1,000,000,000", "1,000,000,000", "30"]] }] },
+  ],
+});
+</script></body></html>

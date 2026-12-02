@@ -1,0 +1,3 @@
+$ llama/llama-completion -m models/qwen2.5-0.5b-instruct-fp16.gguf -p "Once upon a time" -n 30 -no-cnv --no-display-prompt --temp 0.8 --seed 2 2>/dev/null
+, I went to a place where I could buy any item I wanted for a price. I took a few items and decided to go for a walk
+

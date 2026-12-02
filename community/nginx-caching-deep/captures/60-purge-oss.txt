@@ -1,0 +1,4 @@
+$ ~/fromzero/my-guides/nginx-caching-deep/tools/measure/scripts/l5-purge-oss.sh ~/fromzero/.fz/scratch/nginx-caching-deep/measure-5/z
+2026/11/30 10:47:20 [emerg] 1#1: unknown directive "proxy_cache_purge" in /etc/nginx/nginx.conf:2
+nginx: [emerg] unknown directive "proxy_cache_purge" in /etc/nginx/nginx.conf:2
+nginx: configuration file /etc/nginx/nginx.conf test failed

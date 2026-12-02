@@ -1,0 +1,18 @@
+$ NAME=k-auto-3-b timeout -s INT 25 ./run Committer.java k-auto-3 m1 auto k-auto-3.txt work.ms=10 session.timeout.ms=10000
+04:09:19.099 m1 processed 0
+04:09:20.006 m1 processed 0
+04:09:21.012 m1 processed 0
+04:09:22.016 m1 processed 0
+04:09:22.064 m1 assigned [0, 1, 2, 3, 4, 5]  committed {0=28537, 1=28537, 2=28537, 3=28537, 4=28536, 5=28536}
+04:09:22.142 m1 polled 500
+04:09:27.279 m1 processed 500
+04:09:27.291 m1 polled 121
+04:09:28.522 m1 processed 121
+04:09:28.529 m1 polled 500
+04:09:33.615 m1 processed 500
+04:09:33.621 m1 polled 500
+04:09:38.723 m1 processed 500
+04:09:38.728 m1 polled 500
+04:09:43.829 m1 processed 500
+04:09:43.830 m1 leaving the group
+04:09:43.838 m1 revoked  [0, 1, 2, 3, 4, 5]

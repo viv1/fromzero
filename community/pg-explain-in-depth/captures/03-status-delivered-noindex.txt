@@ -1,0 +1,15 @@
+$ docker exec fzv-pg-explain-in-depth-p1 psql -U postgres -d shop -c "SET enable_bitmapscan = off" -c "SET enable_indexscan = off" -c "EXPLAIN ANALYZE SELECT * FROM orders WHERE status = 'delivered'"
+SET
+SET
+                                                      QUERY PLAN                                                      
+----------------------------------------------------------------------------------------------------------------------
+ Seq Scan on orders  (cost=0.00..41667.00 rows=1797533 width=37) (actual time=0.057..632.161 rows=1800352.00 loops=1)
+   Filter: (status = 'delivered'::text)
+   Rows Removed by Filter: 199648
+   Buffers: shared hit=16159 read=508
+ Planning:
+   Buffers: shared hit=114
+ Planning Time: 1.183 ms
+ Execution Time: 820.345 ms
+(8 rows)
+

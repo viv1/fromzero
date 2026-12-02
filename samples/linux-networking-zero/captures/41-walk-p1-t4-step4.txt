@@ -1,0 +1,2 @@
+$ ./on 'ip -n blue route get 10.0.1.2'
+RTNETLINK answers: Network is unreachable

@@ -1,0 +1,10 @@
+$ docker exec fzv-linux-networking-zero-m8-lab bash -c 'bash -c "time ip netns exec red dig +tries=1 +timeout=2 web.lab"'
+;; communications error to 10.0.0.9#53: timed out
+
+; <<>> DiG 9.20.24-1ubuntu0.5-Ubuntu <<>> +tries=1 +timeout=2 web.lab
+;; global options: +cmd
+;; no servers could be reached
+
+real	0m2.017s
+user	0m0.007s
+sys	0m0.008s

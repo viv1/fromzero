@@ -1,0 +1,31 @@
+$ cd ~/fromzero/.fz/scratch/linux-networking-zero/q3/linux-networking-zero && NETLAB=fzv-linux-networking-zero-q3 ./lab check p0
+
+checking p0
+  PASS docker is installed
+  PASS Docker is running
+  PASS a container named fzv-linux-networking-zero-q3 exists
+  PASS fzv-linux-networking-zero-q3 is running
+  PASS fzv-linux-networking-zero-q3 runs ubuntu:26.04 (it runs ubuntu:26.04)
+  PASS fzv-linux-networking-zero-q3 is privileged (so you can change its network settings)
+  PASS fzv-linux-networking-zero-q3 was started with --init (so docker stop is quick)
+  PASS fzv-linux-networking-zero-q3 starts commands in ~/fromzero/.fz/scratch/linux-networking-zero/q3/linux-networking-zero (-w)
+  PASS fzv-linux-networking-zero-q3 has the label fromzero.course=linux-networking-zero (./lab reset uses it)
+  PASS your workspace ~/fromzero/.fz/scratch/linux-networking-zero/q3/linux-networking-zero is mounted at the same path inside fzv-linux-networking-zero-q3
+  PASS the network tools are installed in it
+  PASS your on script exists and is executable
+  PASS ./on hostname runs in the lab and prints netlab
+  PASS namespace red exists
+  PASS lo is up in red
+  PASS namespace blue exists
+  PASS lo is up in blue
+  PASS veth-red is in red
+  PASS veth-red has 10.0.0.1/24
+  PASS veth-red is up, with its other end up too (LOWER_UP)
+  PASS veth-blue is in blue
+  PASS veth-blue has 10.0.0.2/24
+  PASS veth-blue is up, with its other end up too (LOWER_UP)
+  PASS red can ping blue (10.0.0.2)
+  PASS p0.sh is in your workspace (task 6)
+  PASS p0.sh stops at the first failure (set -e), deletes red and blue first, and builds the cable
+
+26/26 passed

@@ -1,0 +1,7 @@
+$ echo d > doomed.txt; git add doomed.txt; git commit -m doomed
+git rev-parse HEAD > ../doomed-id
+git reset --hard HEAD~1
+[main 6798771] doomed
+ 1 file changed, 1 insertion(+)
+ create mode 100644 doomed.txt
+HEAD is now at 41c53ce Recover notes

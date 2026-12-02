@@ -1,0 +1,2 @@
+$ ./lab reset p3 --yes
+this copy of lab doesn't know p3 yet: ./lab update

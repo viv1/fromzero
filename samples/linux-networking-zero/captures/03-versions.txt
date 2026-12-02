@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m3-lab bash -c 'ip -V'
+ip utility, iproute2-6.19.0, libbpf 1.6.3

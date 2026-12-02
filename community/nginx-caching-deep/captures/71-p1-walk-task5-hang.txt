@@ -1,0 +1,9 @@
+$ curl -s -o /dev/null http://localhost:18097/products/1
+$ docker stop -t 1 fzv-nginx-caching-deep-walk1-origin
+fzv-nginx-caching-deep-walk1-origin
+$ curl -m 10 -s -o /dev/null -w '%{http_code} %{time_total}\n' http://localhost:18097/products/1
+000 10.002845
+$ docker exec fzv-nginx-caching-deep-walk1-nginx nginx -t
+2026/11/30 11:12:21 [emerg] 74#74: host not found in upstream "cache-origin" in /etc/nginx/conf.d/api.conf:16
+nginx: [emerg] host not found in upstream "cache-origin" in /etc/nginx/conf.d/api.conf:16
+nginx: configuration file /etc/nginx/nginx.conf test failed

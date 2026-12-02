@@ -1,0 +1,16 @@
+$ NAME=c-one timeout -s INT 12 ./run Committer.java c-one m1 after c-one.txt work.ms=0 auto.offset.reset=earliest
+03:39:50.025 m1 processed 0
+03:39:51.083 m1 processed 0
+03:39:52.089 m1 processed 0
+03:39:53.096 m1 processed 0
+03:39:53.320 m1 assigned [0, 1, 2, 3, 4, 5]  committed {0=none, 1=none, 2=none, 3=none, 4=none, 5=none}
+03:39:53.460 m1 polled 200
+03:39:53.510 m1 committed {0=0, 1=100, 2=0, 3=0, 4=100, 5=0} in 22 ms
+03:39:53.522 m1 polled 400
+03:39:53.543 m1 committed {0=100, 1=100, 2=100, 3=100, 4=100, 5=100} in 7 ms
+03:39:54.050 m1 processed 600
+03:39:55.070 m1 processed 0
+03:39:56.092 m1 processed 0
+03:39:57.012 m1 processed 0
+03:39:57.730 m1 leaving the group
+03:39:57.745 m1 revoked  [0, 1, 2, 3, 4, 5]

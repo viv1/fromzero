@@ -1,0 +1,7 @@
+$ git stash
+Saved working directory and index state WIP on main: e7488a1 one
+$ git stash drop
+Dropped refs/stash@{0} (76af2b2bc84ea82e0b7c6d2a1a1971a2586eaa81)
+$ git reflog
+e7488a1 HEAD@{0}: reset: moving to HEAD
+e7488a1 HEAD@{1}: commit (initial): one

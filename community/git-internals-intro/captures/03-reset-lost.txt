@@ -1,0 +1,23 @@
+$ git reset --hard HEAD~2
+HEAD is now at e7488a1 one
+$ git fsck --unreachable
+$ git fsck --unreachable --no-reflogs
+unreachable blob 814f4a422927b82f5f8a43f8fab6d3839e3983f2
+unreachable tree 6218aaa5fc1a58f5b32cbee55bc0cb0954022787
+unreachable blob 4cb29ea38f70d7c61b2a3a25b02e3bdf44905402
+unreachable tree 725322682524f6bb2c5ddf2d4c2bcad4adf95c6b
+unreachable commit 3411c6e2fdbea8e3d9ecc07e7e8a0701e9f62a28
+unreachable commit 785785b29a5da9a7dc84990308146bd094a6ff73
+$ git fsck --no-reflogs
+dangling commit 3411c6e2fdbea8e3d9ecc07e7e8a0701e9f62a28
+$ git reflog
+e7488a1 HEAD@{0}: reset: moving to HEAD~2
+3411c6e HEAD@{1}: commit: three
+785785b HEAD@{2}: commit: two
+e7488a1 HEAD@{3}: commit (initial): one
+$ git reset --hard HEAD@{1}
+HEAD is now at 3411c6e three
+$ git log --oneline
+3411c6e three
+785785b two
+e7488a1 one

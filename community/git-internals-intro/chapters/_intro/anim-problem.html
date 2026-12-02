@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The lost afternoon</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+const COMMIT = "#d29922", REF = "#a371f7";
+const c = (id, x, sha, msg) => ({ id, kind: "obj", x, y: 40, w: 160, h: 56, label: sha, tone: COMMIT, lines: [msg] });
+Stage.run({
+  title: "The lost afternoon",
+  w: 960, h: 240,
+  steps: [
+    { caption: "Three commits on <code>main</code>: an afternoon of work.",
+      add: [c("c3", 40, "785c398", "three"), c("c2", 240, "6c13f26", "two"), c("c1", 440, "8de11ef", "one"),
+            { id: "p3", kind: "arrow", from: "c3", to: "c2", tone: COMMIT, dashed: true },
+            { id: "p2", kind: "arrow", from: "c2", to: "c1", tone: COMMIT, dashed: true },
+            { id: "main", kind: "obj", x: 240, y: 150, w: 160, h: 50, label: "main", tone: REF, lines: ["785c398"] },
+            { id: "am", kind: "arrow", from: "main", to: "c3", tone: REF }] },
+    { caption: "One <code>git reset --hard HEAD~2</code> on the wrong branch, and <code>git log</code> shows one commit.",
+      cmd: "git reset --hard HEAD~2",
+      update: [{ id: "c3", opacity: 0.15 }, { id: "c2", opacity: 0.15 }, { id: "p3", opacity: 0.15 }, { id: "main", lines: ["8de11ef"] }],
+      remove: ["am"], add: [{ id: "am2", kind: "arrow", from: "main", to: "c1", tone: REF }] },
+    { caption: "But the two commits never left <code>.git</code>. Only a 41-byte file, the branch, changed.",
+      update: [{ id: "c3", opacity: 1 }, { id: "c2", opacity: 1 }, { id: "p3", opacity: 1 }],
+      add: [{ id: "store", kind: "text", x: 640, y: 75, label: "still in .git/objects", cls: "dim" }],
+      focus: ["c3", "c2", "main"] },
+    { caption: "And git wrote down where the branch was: its reflog.",
+      cmd: "git reflog main",
+      add: [{ id: "rl", kind: "obj", x: 640, y: 120, w: 300, h: 80, label: "reflog of main", tone: "#3fb950",
+              lines: ["main@{0}: reset: moving to HEAD~2", "main@{1}: commit: three"] }] },
+    { caption: "One command, and the afternoon is back.",
+      cmd: "git reset --hard main@{1}",
+      update: [{ id: "main", lines: ["785c398"] }],
+      remove: ["am2"], add: [{ id: "am3", kind: "arrow", from: "main", to: "c3", tone: REF }] },
+  ],
+});
+</script></body></html>

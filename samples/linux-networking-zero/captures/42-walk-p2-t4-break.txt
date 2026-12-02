@@ -1,0 +1,2 @@
+$ ./on ip -n switch link set sw-blue nomaster
+ip -n red neigh flush all

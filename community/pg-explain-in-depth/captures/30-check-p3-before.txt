@@ -1,0 +1,29 @@
+$ EXPLAIN_DB=fzv-pg-explain-in-depth-p3 ./explaincheck p3
+
+checking p3
+  PASS docker is installed
+  PASS a container named fzv-pg-explain-in-depth-p3 exists
+  PASS fzv-pg-explain-in-depth-p3 is running
+  PASS Postgres in it answers, and a database named shop exists
+  FAIL pg_stat_statements is loaded when the server starts
+       ALTER SYSTEM SET shared_preload_libraries = 'pg_stat_statements';  then: docker restart explain-db
+  FAIL and the extension exists in shop
+       CREATE EXTENSION pg_stat_statements;
+  FAIL statements over 250 ms go to the log (log_min_duration_statement = -1)
+       ALTER SYSTEM SET log_min_duration_statement = '250ms';  SELECT pg_reload_conf();
+  FAIL the app's files are in ~/pg-explain/sql/app (login.sql, my-orders.sql, daily-report.sql missing)
+       task 2: curl -fo sql/app/<file> ... for each of the three files
+  FAIL pg_stat_statements has seen the app run (0 logins)
+       run the app with pgbench (task 2), after any pg_stat_statements_reset()
+  FAIL login.sql finds the customer through an index, not a Seq Scan
+       login.sql is missing
+  FAIL and still finds the right customer (None)
+       login.sql must still look customers up by email
+  FAIL daily-report.sql gives the same answer as the original query
+       for 23 November, compare your query's rows with the original's (status, count, sum)
+  FAIL and no longer reads the whole orders table
+       daily-report.sql is missing
+  FAIL report.md names both fixes, with numbers in ms
+       ~/pg-explain/report.md: for login.sql and daily-report.sql, the before and after numbers (task 4)
+
+4/14 passed

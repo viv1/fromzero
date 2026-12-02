@@ -1,0 +1,7 @@
+$ LAB_BOOK=http://localhost:8899 ./lab setup p0     # the book isn't at that address
+  starting Postgres 19.0 (a few seconds; longer the first time, while Docker downloads postgres:19.0)…
+  ✓ Postgres 19.0 in a container named fzv-pg-explain-in-depth-q3, data in the volume fzv-pg-explain-in-depth-q3-data
+  failed (exit 7): curl -fsS --create-dirs -o sql/shop.sql http://localhost:8899/pg-explain-in-depth/labs/lab-00-your-postgres/shop.sql
+    curl: (7) Failed to connect to localhost port 8899 after 0 ms: Could not connect to server
+  the whole run is in /tmp/fzv-pg-explain-in-depth/q3/lab.log; fix what it says and run the same ./lab command again
+[exit 1]

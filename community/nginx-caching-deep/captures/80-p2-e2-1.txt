@@ -1,0 +1,125 @@
+$ ~/fromzero/.fz/scratch/nginx-caching-deep/measure-1/run.sh e2 0 30 
+# load leak.conf
+17:02:59
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/11/30 11:32:59 [notice] 120#120: signal process started
+# wait 0 s, then alice
+17:03:01
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:33:01 GMT
+Content-Type: application/json
+Content-Length: 73
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: BYPASS
+
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 35}
+17:03:01
+# load e2.conf
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/11/30 11:33:02 [notice] 143#143: signal process started
+## request 0 at +0.0 s
+17:03:03
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:33:03 GMT
+Content-Type: application/json
+Content-Length: 73
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: HIT
+
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 35}
+17:03:03
+## request 1 at +4.0 s
+17:03:07
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:33:07 GMT
+Content-Type: application/json
+Content-Length: 73
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: HIT
+
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 35}
+17:03:07
+## request 2 at +8.0 s
+17:03:11
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:33:11 GMT
+Content-Type: application/json
+Content-Length: 73
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: HIT
+
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 35}
+17:03:11
+## request 3 at +12.0 s
+17:03:15
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:33:16 GMT
+Content-Type: application/json
+Content-Length: 74
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: EXPIRED
+
+{"path": "/account", "host": "localhost", "user": "nobody", "answer": 36}
+17:03:16
+## request 4 at +16.0 s
+17:03:19
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:33:20 GMT
+Content-Type: application/json
+Content-Length: 74
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: EXPIRED
+
+{"path": "/account", "host": "localhost", "user": "nobody", "answer": 37}
+17:03:20
+## request 5 at +20.0 s
+17:03:23
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:33:24 GMT
+Content-Type: application/json
+Content-Length: 74
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: EXPIRED
+
+{"path": "/account", "host": "localhost", "user": "nobody", "answer": 38}
+17:03:24
+## request 6 at +24.0 s
+17:03:27
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:33:28 GMT
+Content-Type: application/json
+Content-Length: 74
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: EXPIRED
+
+{"path": "/account", "host": "localhost", "user": "nobody", "answer": 39}
+17:03:28
+## request 7 at +28.0 s
+17:03:31
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:33:32 GMT
+Content-Type: application/json
+Content-Length: 74
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: EXPIRED
+
+{"path": "/account", "host": "localhost", "user": "nobody", "answer": 40}
+17:03:32

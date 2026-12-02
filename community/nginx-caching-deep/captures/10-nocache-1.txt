@@ -1,0 +1,26 @@
+$ sh tools/measure/scripts/e1.sh 31
+$ curl -s -o /dev/null -w '%{http_code} %{time_total}\n' http://localhost:18088/products/31
+200 0.503554
+$ curl -s -o /dev/null -w '%{http_code} %{time_total}\n' http://localhost:18088/products/31
+200 0.503896
+$ curl -s -o /dev/null -w '%{http_code} %{time_total}\n' http://localhost:18088/products/31
+200 0.504061
+$ curl -s -o /dev/null -w '%{http_code} %{time_total}\n' http://localhost:18088/products/31
+200 0.504126
+$ curl -s -o /dev/null -w '%{http_code} %{time_total}\n' http://localhost:18088/products/31
+200 0.505088
+$ curl -s http://localhost:18088/products/31
+{"path": "/products/31", "answer": 60, "made_at": "09:47:54"}
+$ curl -s http://localhost:18088/products/31
+{"path": "/products/31", "answer": 61, "made_at": "09:47:54"}
+$ curl -s http://localhost:18088/products/31
+{"path": "/products/31", "answer": 62, "made_at": "09:47:55"}
+$ curl -si http://localhost:18088/products/31
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 09:47:55 GMT
+Content-Type: application/json
+Content-Length: 62
+Connection: keep-alive
+
+{"path": "/products/31", "answer": 63, "made_at": "09:47:55"}

@@ -1,0 +1,5 @@
+$ ./on 'ip -n blue route del default; netcheck/netcheck red web.lab 8080'
+ok      name    web.lab is 10.0.2.2
+ok      route   red sends it to router (10.0.1.1)
+ok      link    10.0.2.2 (blue) answers on its link
+BROKEN  route: blue has no route back to 10.0.1.2 (RTNETLINK answers: Network is unreachable)

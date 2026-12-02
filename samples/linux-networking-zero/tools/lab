@@ -1,0 +1,637 @@
+#!/usr/bin/env python3
+"""lab: the lab script for "Linux Networking from Zero".
+
+  ./lab                 the practicals, and what each one needs
+  ./lab setup pN        get what pN needs that isn't its topic; one line per step
+  ./lab check pN        checks your work for pN; checks only read, except p3, which breaks your lab on purpose
+                        (one way at a time, in a container with the course's label) and undoes each break
+  ./lab reset pN        a clean start at pN: removes the namespaces in your lab container and rebuilds what the
+                        practicals before pN built, from their solutions; your files stay
+  ./lab update          get the newest copy of this script
+
+Every command setup and reset run, with its whole output, goes to lab.log next to this script; add -v to see them
+as they run.
+
+It runs on your computer, in ~/linux-networking-zero, and looks into your lab container with `docker exec`.
+Your container has another name? NETLAB=<name> ./lab ...
+Your book opens at another address than http://localhost:8800? LAB_BOOK=http://<address> ./lab ...
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+G, R, Y, D, X = "\033[32m", "\033[31m", "\033[33m", "\033[2m", "\033[0m"
+if not sys.stdout.isatty():                          # piped or saved to a file: no colour codes
+    G = R = Y = D = X = ""
+LAB = os.environ.get("NETLAB", "netlab")
+IMAGE = "ubuntu:26.04"
+LABEL = "fromzero.course=linux-networking-zero"     # on the container you start in P0; reset and p3's breaks need it
+WS = os.path.dirname(os.path.realpath(__file__))     # the workspace: the lab script lives in ~/linux-networking-zero
+BOOK = os.environ.get("LAB_BOOK", "http://localhost:8800").rstrip("/") + "/linux-networking-zero"
+SELF_URL = BOOK + "/tools/lab"
+VERBOSE = "-v" in sys.argv[1:]
+LOG = os.path.join(WS, "lab.log")
+TOOLS = ("ip", "ss", "ping", "tcpdump", "iptables", "nft", "dig", "nc", "curl")
+logging = False
+results = []
+
+
+def check(ok, msg, hint=""):
+    results.append(bool(ok))
+    print(f"  {G + 'PASS' + X if ok else R + 'FAIL' + X} {msg}")
+    if not ok and hint:
+        print(f"       {D}{hint}{X}")
+    return bool(ok)
+
+
+def sh(args, timeout=30):
+    """Run a command that only looks; during setup and reset it goes to lab.log too. Returns (rc, output)."""
+    try:
+        r = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
+        rc, out = r.returncode, (r.stdout + r.stderr).strip()
+    except subprocess.TimeoutExpired:
+        rc, out = 124, "timed out"
+    except FileNotFoundError:
+        rc, out = 127, f"{args[0]}: not found"
+    if logging:
+        with open(LOG, "a") as log:
+            log.write(f"$ {' '.join(args)}\n{out}\n[exit {rc}]\n")
+    return rc, out
+
+
+def inlab(command, timeout=30):
+    """One shell command inside the lab container."""
+    return sh(["docker", "exec", LAB, "bash", "-c", command], timeout)
+
+
+def inspect():
+    rc, out = sh(["docker", "inspect", "--type", "container", LAB])
+    return json.loads(out)[0] if rc == 0 else None
+
+
+def ours(info):
+    k, v = LABEL.split("=")
+    return ((info or {}).get("Config", {}).get("Labels") or {}).get(k) == v
+
+
+def ip_json(ns, what):
+    """`ip -j -n <ns> <what>` parsed, or None."""
+    rc, out = inlab(f"ip -j -n {ns} {what}")
+    try:
+        return json.loads(out) if rc == 0 else None
+    except ValueError:
+        return None
+
+
+def link(ns, name):
+    """The interface `name` in namespace `ns` with its addresses ({} if it isn't there)."""
+    for i in ip_json(ns, "addr") or []:
+        if i.get("ifname") == name:
+            return i
+    return {}
+
+
+def has_addr(i, cidr):
+    a, n = cidr.split("/")
+    return any(x.get("local") == a and str(x.get("prefixlen")) == n for x in i.get("addr_info", []))
+
+
+def is_up(i):
+    return "UP" in i.get("flags", []) and "LOWER_UP" in i.get("flags", [])
+
+
+def namespaces():
+    rc, out = inlab("ls /run/netns 2>/dev/null")
+    return out.split() if rc == 0 else []
+
+
+def alive(ns):
+    rc, _ = inlab(f"ip netns exec {ns} true")
+    return rc == 0
+
+
+def need_lab():
+    """The lab container is there and running; False after a FAIL."""
+    if not check(shutil.which("docker"), "docker is installed", "see https://docs.docker.com/engine/install/"):
+        return None
+    rc, out = sh(["docker", "info", "--format", "{{.ServerVersion}}"])
+    if not check(rc == 0, "Docker is running", "start the Docker service, then try again"):
+        return None
+    info = inspect()
+    if not check(info, f"a container named {LAB} exists", "Practical 0, task 2: docker run ... --name netlab ..."):
+        return None
+    if not check(info["State"]["Running"], f"{LAB} is running",
+                 f"docker start {LAB}  (then rebuild your namespaces: ./on bash p0.sh)"):
+        return None
+    return info
+
+
+# ---- doing things: setup and reset say one line per step; every command and its output go to lab.log ----------
+def step(text):
+    print(f"  {text}", flush=True)
+
+
+def done(text):
+    step(f"{G}✓{X} {text}")
+
+
+def log_header():
+    global logging
+    logging = True
+    with open(LOG, "a") as log:
+        log.write(f"\n==== {time.strftime('%Y-%m-%d %H:%M:%S')}  ./lab {' '.join(sys.argv[1:])}\n")
+
+
+def run(cmd, timeout=300):
+    """Run a command quietly: it and its output go to lab.log (and to the screen with -v). On a failure, show the
+    command and its last lines, and stop."""
+    if VERBOSE:
+        print(f"  {D}${X} {cmd}", flush=True)
+    try:
+        r = subprocess.run(cmd, shell=True, cwd=WS, capture_output=True, text=True, timeout=timeout)
+        rc, out = r.returncode, r.stdout + r.stderr
+    except subprocess.TimeoutExpired:
+        rc, out = 124, f"(no answer after {timeout} s, so it was stopped)\n"
+    with open(LOG, "a") as log:
+        log.write(f"$ {cmd}\n{out}[exit {rc}]\n")
+    if VERBOSE and out:
+        print(out, end="")
+    if rc != 0:
+        print(f"  {R}failed (exit {rc}){X}: {cmd}")
+        for line in out.strip().splitlines()[-8:]:
+            print(f"    {line}")
+        print(f"  the whole run is in {LOG}; fix what it says and run the same ./lab command again")
+        sys.exit(1)
+
+
+def setup_p0():
+    # building the lab is P0's topic, so setup only checks that Docker is ready and the name is free
+    log_header()
+    if not shutil.which("docker"):
+        print(f"{R}docker isn't installed{X}: see https://docs.docker.com/engine/install/")
+        sys.exit(1)
+    rc, out = sh(["docker", "info", "--format", "{{.ServerVersion}} {{.OSType}}/{{.Architecture}}"])
+    if rc != 0:
+        print(f"{R}Docker isn't running{X}: start the Docker service, then run this again")
+        sys.exit(1)
+    done(f"Docker {out.split()[0]} is running ({out.split()[1]})")
+    info = inspect()
+    if info:
+        state = "running" if info["State"]["Running"] else "stopped"
+        done(f"you already have a container named {LAB} ({state}): ./lab check p0 says whether it is right")
+        nxt = "./lab check p0"
+    else:
+        done(f"the name {LAB} is free for your lab container")
+        nxt = "start your lab container (task 2), then ./lab check p0"
+    print(f"\n{G}ready for p0{X}. Next: {nxt}\n{D}(every command is in lab.log){X}")
+
+
+def setup_p3():
+    # the DNS server is a tool for the capstone's lab, not its topic: setup installs it
+    log_header()
+    if not need_lab():
+        sys.exit(1)
+    rc, _ = sh(["docker", "exec", LAB, "bash", "-c", "command -v dnsmasq"])
+    if rc != 0:
+        step("installing dnsmasq-base in netlab (about 20 s)")
+        run(f"docker exec {LAB} bash -c 'apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y dnsmasq-base'")
+    rc, out = sh(["docker", "exec", LAB, "dnsmasq", "--version"])
+    done(f"{out.splitlines()[0].split('  ')[0]} is installed in {LAB}")
+    print(f"\n{G}ready for p3{X}. Next: write p3.sh (task 1)\n{D}(every command is in lab.log){X}")
+
+
+SETUP = {"p0": setup_p0, "p3": setup_p3}
+
+# What a learner who finished pN has: the commands of pN's solution on its page, in order, run inside the lab
+# container. reset replays them. Copied from the pages, never a shortcut.
+SOLUTIONS = {
+    "p0": ["ip netns add red",
+           "ip netns add blue",
+           "ip link add veth-red type veth peer name veth-blue",
+           "ip link set veth-red netns red",
+           "ip link set veth-blue netns blue",
+           "ip -n red addr add 10.0.0.1/24 dev veth-red",
+           "ip -n blue addr add 10.0.0.2/24 dev veth-blue",
+           "ip -n red link set lo up",
+           "ip -n red link set veth-red up",
+           "ip -n blue link set lo up",
+           "ip -n blue link set veth-blue up"],
+}
+SOLUTIONS["p1"] = [
+    "ip netns del red 2>/dev/null || true",
+    "ip netns del blue 2>/dev/null || true",
+    "ip netns del router 2>/dev/null || true",
+    "ip netns add red",
+    "ip netns add router",
+    "ip netns add blue",
+    "ip link add veth-red type veth peer name r-red",
+    "ip link set veth-red netns red",
+    "ip link set r-red netns router",
+    "ip link add veth-blue type veth peer name r-blue",
+    "ip link set veth-blue netns blue",
+    "ip link set r-blue netns router",
+    "ip -n red addr add 10.0.1.2/24 dev veth-red",
+    "ip -n router addr add 10.0.1.1/24 dev r-red",
+    "ip -n router addr add 10.0.2.1/24 dev r-blue",
+    "ip -n blue addr add 10.0.2.2/24 dev veth-blue",
+    "ip -n red link set lo up",
+    "ip -n red link set veth-red up",
+    "ip -n router link set lo up",
+    "ip -n router link set r-red up",
+    "ip -n router link set r-blue up",
+    "ip -n blue link set lo up",
+    "ip -n blue link set veth-blue up",
+    "ip -n red route add default via 10.0.1.1",
+    "ip -n blue route add default via 10.0.2.1",
+    "ip netns exec router sysctl -w net.ipv4.ip_forward=1",
+]
+SOLUTIONS["p2"] = ["""bash -c 'set -e
+pkill -x nc || true
+for ns in red blue green router switch; do ip netns del $ns 2>/dev/null || true; done
+ip netns add switch
+ip -n switch link add br0 type bridge
+ip -n switch link set br0 up
+n=1
+for c in red blue green; do
+  ip netns add $c
+  ip link add veth-$c type veth peer name sw-$c
+  ip link set veth-$c netns $c
+  ip link set sw-$c netns switch
+  ip -n switch link set sw-$c master br0
+  ip -n switch link set sw-$c up
+  ip -n $c addr add 10.0.0.$n/24 dev veth-$c
+  ip -n $c link set lo up
+  ip -n $c link set veth-$c up
+  n=$((n + 1))
+done
+setsid -f ip netns exec blue nc -lk 8080 </dev/null >/dev/null 2>&1'"""]
+FIRST_RESETTABLE = 1     # P0 builds the container by hand: that's the topic, so reset starts after it
+
+
+def reset(p):
+    log_header()
+    n = int(p[1:])
+    if n < FIRST_RESETTABLE:
+        print("Practical 0 builds the lab by hand, so there's nothing to replay: redo its tasks.")
+        sys.exit(2)
+    info = inspect()
+    if not info:
+        print(f"{R}there's no container named {LAB}{X}: start it as in Practical 0, task 2, then ./lab reset {p}")
+        sys.exit(1)
+    if not ours(info):
+        print(f"{R}the container {LAB} doesn't have the label {LABEL}{X}, so reset won't touch it. Nothing was "
+              f"changed.\nIf it's your lab, start a new one with the label (Practical 0, task 2: docker rm -f {LAB}, "
+              f"then the docker run with --label), or point the lab script at another: NETLAB=<name> ./lab reset {p}")
+        sys.exit(1)
+    before = ", ".join(f"p{i}" for i in range(n))
+    print(f"This deletes every network namespace in {LAB}, then rebuilds what {before} built.\n"
+          f"Your files in {WS} stay as they are.")
+    if "--yes" not in sys.argv and input("Go on? [y/N] ").strip().lower() != "y":
+        sys.exit(1)
+    if not info["State"]["Running"]:
+        run(f"docker start {LAB}")
+    # programs started in a namespace (nc, dnsmasq) keep it alive after it's deleted: stop them first
+    run(f"docker exec {LAB} bash -c 'for ns in $(ip netns list | cut -d\" \" -f1); do ip netns pids $ns | xargs -r kill; done; "
+        f"pkill -x nc || true; ip -all netns delete; rm -f /run/netns/*'")
+    done(f"deleted the namespaces in {LAB}")
+    for k in sorted(SOLUTIONS, key=lambda k: int(k[1:])):
+        if int(k[1:]) < n:
+            for cmd in SOLUTIONS[k]:
+                run(f"docker exec {LAB} {cmd}")
+            done(f"rebuilt what {k} built")
+    print(f"\n{G}ready for {p}{X}")
+
+
+def update():
+    me = os.path.realpath(__file__)
+    run(f"curl -fsSo {me}.new {SELF_URL}")
+    os.replace(me + ".new", me)
+    os.chmod(me, 0o755)
+    print(f"{G}updated{X}")
+
+
+# ---------------------------------------------------------------------------- checks, one function per practical
+def p0():
+    info = need_lab()
+    if not info:
+        return
+    hc = info["HostConfig"]
+    check(info["Config"]["Image"] == IMAGE, f"{LAB} runs {IMAGE} (it runs {info['Config']['Image']})",
+          "start it again from the right image: docker rm -f netlab, then task 2's docker run")
+    safe = "container=docker" in (info["Config"].get("Env") or [])
+    check(hc.get("Privileged") and safe, f"{LAB} is privileged, with container=docker (so installs inside leave your computer's kernel alone)",
+          "docker run needs --privileged -e container=docker: docker rm -f netlab, then task 2's docker run" if hc.get("Privileged")
+          else "docker run needs --privileged: docker rm -f netlab, then task 2's docker run")
+    check(hc.get("Init"), f"{LAB} was started with --init (so docker stop is quick)",
+          "docker rm -f netlab, then task 2's docker run with --init")
+    check(os.path.realpath(info["Config"].get("WorkingDir") or "/") == WS, f"{LAB} starts commands in {WS} (-w)",
+          'docker run needs -w "$HOME/linux-networking-zero"')
+    check(ours(info), f"{LAB} has the label {LABEL} (./lab reset uses it)",
+          "docker run needs --label fromzero.course=linux-networking-zero")
+    mounted = any(os.path.realpath(m.get("Source") or "/") == WS and os.path.realpath(m.get("Destination") or "/") == WS
+                  for m in info.get("Mounts", []))
+    check(mounted, f"your workspace {WS} is mounted at the same path inside {LAB}",
+          f'docker run needs -v "$HOME/linux-networking-zero:$HOME/linux-networking-zero"')
+    rc, out = inlab("for t in " + " ".join(TOOLS) + "; do command -v $t >/dev/null || echo $t; done")
+    check(rc == 0 and out == "", "the network tools are installed in it" + (f" (missing: {out})" if out else ""),
+          "task 2: the apt-get install line")
+    on = os.path.join(WS, "on")
+    if check(os.access(on, os.X_OK), "your on script exists and is executable", "task 2: write ~/linux-networking-zero/on, then chmod +x on"):
+        rc, out = sh([on, "hostname"])
+        check(rc == 0 and out.strip() == "netlab", "./on hostname runs in the lab and prints netlab",
+              f"./on hostname printed: {out[:120]}")
+    have = namespaces()
+    for ns in ("red", "blue"):
+        if check(ns in have and alive(ns), f"namespace {ns} exists",
+                 "after a restart of netlab the namespaces are gone: ./on bash p0.sh" if ns in have
+                 else f"ip netns add {ns}"):
+            check(is_up(link(ns, "lo")), f"lo is up in {ns}", f"ip -n {ns} link set lo up")
+    for ns, dev, cidr in (("red", "veth-red", "10.0.0.1/24"), ("blue", "veth-blue", "10.0.0.2/24")):
+        if ns not in have:
+            continue
+        i = link(ns, dev)
+        if check(i, f"{dev} is in {ns}", f"ip link set {dev} netns {ns}  (task 4)"):
+            check(has_addr(i, cidr), f"{dev} has {cidr}", f"ip -n {ns} addr add {cidr} dev {dev}")
+            check(is_up(i), f"{dev} is up, with its other end up too (LOWER_UP)",
+                  f"ip -n {ns} -br link  (NO-CARRIER: bring the other end up)")
+    rc, out = inlab("ip netns exec red ping -c2 -W1 10.0.0.2")
+    check(rc == 0, "red can ping blue (10.0.0.2)", (out.splitlines() or [""])[-1][:120])
+    p0sh = os.path.join(WS, "p0.sh")
+    if check(os.path.isfile(p0sh), "p0.sh is in your workspace (task 6)", "write ~/linux-networking-zero/p0.sh"):
+        text = open(p0sh).read()
+        check(re.search(r"^\s*set -e", text, re.M) and re.search(r"ip netns del(ete)? red", text)
+              and re.search(r"ip netns del(ete)? blue", text) and "veth" in text,
+              "p0.sh stops at the first failure (set -e), deletes red and blue first, and builds the cable",
+              "task 6's requirements; then run it twice: ./on bash p0.sh")
+
+
+def routes(ns):
+    return ip_json(ns, "route") or []
+
+
+def has_route(ns, dst, via=None, dev=None):
+    for r in routes(ns):
+        if r.get("dst") == dst and (via is None or r.get("gateway") == via) and (dev is None or r.get("dev") == dev):
+            return True
+    return False
+
+
+def sysctl(ns, key):
+    rc, out = inlab(f"ip netns exec {ns} sysctl -n {key}")
+    return out.strip() if rc == 0 else None
+
+
+def machines(spec, task):
+    """spec: (namespace, interface, address/prefix) rows. Each namespace alive with lo up, each interface there,
+    with its address, up at both ends. False if a namespace is missing."""
+    have = namespaces()
+    ok = True
+    for ns in dict.fromkeys(n for n, _, _ in spec):
+        if check(ns in have and alive(ns), f"namespace {ns} exists",
+                 f"after a restart of netlab the namespaces are gone: ./on bash {task}.sh" if ns in have
+                 else f"{task}.sh: ip netns add {ns}"):
+            check(is_up(link(ns, "lo")), f"lo is up in {ns}", f"ip -n {ns} link set lo up")
+        else:
+            ok = False
+    for ns, dev, cidr in spec:
+        if ns not in have:
+            continue
+        i = link(ns, dev)
+        if check(i, f"{dev} is in {ns}", f"ip link set {dev} netns {ns}"):
+            check(has_addr(i, cidr), f"{dev} has {cidr}", f"ip -n {ns} addr add {cidr} dev {dev}")
+            check(is_up(i), f"{dev} is up, with its other end up too (LOWER_UP)",
+                  f"ip -n {ns} -br link  (NO-CARRIER: bring the other end up)")
+    return ok
+
+
+def script(task, must, what):
+    """must: (regex, what to write if it's missing). Comment lines don't count."""
+    path = os.path.join(WS, f"{task}.sh")
+    if check(os.path.isfile(path), f"{task}.sh is in your workspace", f"write ~/linux-networking-zero/{task}.sh"):
+        text = "\n".join(l for l in open(path).read().splitlines() if not l.lstrip().startswith("#"))
+        missing = [say for rx, say in must if not re.search(rx, text, re.M)]
+        check(not missing, f"{task}.sh {what}", f"{task}.sh needs: " + "; ".join(missing))
+
+
+def p1():
+    if not need_lab():
+        return
+    ok = machines((("red", "veth-red", "10.0.1.2/24"), ("router", "r-red", "10.0.1.1/24"),
+                   ("router", "r-blue", "10.0.2.1/24"), ("blue", "veth-blue", "10.0.2.2/24")), "p1")
+    if ok:
+        check(has_route("red", "default", via="10.0.1.1"), "red's default route goes via 10.0.1.1",
+              "ip -n red route add default via 10.0.1.1")
+        check(has_route("blue", "default", via="10.0.2.1"), "blue's default route goes via 10.0.2.1 (the way back)",
+              "ip -n blue route add default via 10.0.2.1")
+        check(not [r for r in routes("router") if r.get("dst") == "default"],
+              "router has no default route (it needs none: both networks are on its own links)",
+              "ip -n router route del default")
+        check(sysctl("router", "net.ipv4.ip_forward") == "1", "router forwards packets (net.ipv4.ip_forward = 1; on by default in this lab, so p1.sh sets it too)",
+              "ip netns exec router sysctl -w net.ipv4.ip_forward=1")
+        rc, out = inlab("ip netns exec red ping -c2 -W1 10.0.2.2")
+        if check(rc == 0, "red can ping blue (10.0.2.2) through router", (out.splitlines() or [""])[-1][:120]):
+            check("ttl=63" in out, "the replies come back with ttl=63 (one router on the way)",
+                  "a reply with ttl=64 came straight from a neighbour: is 10.0.2.2 on red's own link?")
+        rc, out = inlab("ip netns exec red ping -c1 -W1 -t1 10.0.2.2")
+        check("From 10.0.1.1" in out and "Time to live exceeded" in out,
+              "a ping with -t1 gets 'Time to live exceeded' from 10.0.1.1", out.splitlines()[-1][:120] if out else "")
+    script("p1", [(r"^\s*set -e", "set -e"),
+                  (r"netns del", "ip netns del ... at the start, for red, blue and router"),
+                  (r"\brouter\b", "the router namespace"),
+                  (r"route add default via 10\.0\.1\.1", "red's default route (task 2)"),
+                  (r"route add default via 10\.0\.2\.1", "blue's default route (task 2)"),
+                  (r"ip_forward=1", "ip netns exec router sysctl -w net.ipv4.ip_forward=1 (task 3)")],
+           "starts clean, adds both default routes and turns forwarding on")
+
+
+def p2():
+    if not need_lab():
+        return
+    hosts = (("red", 1), ("blue", 2), ("green", 3))
+    ok = machines(tuple((c, f"veth-{c}", f"10.0.0.{n}/24") for c, n in hosts), "p2")
+    have = namespaces()
+    if check("switch" in have and alive("switch"), "namespace switch exists", "p2.sh: ip netns add switch"):
+        br = link("switch", "br0")
+        if check(br, "br0 is in switch", "ip -n switch link add br0 type bridge"):
+            check("UP" in br.get("flags", []), "br0 is up", "ip -n switch link set br0 up")
+            check(not [a for a in br.get("addr_info", []) if a.get("family") == "inet"],
+                  "br0 has no IPv4 address (a switch doesn't need one)",
+                  "ip -n switch addr flush dev br0")
+        ports = {i.get("ifname"): i for i in ip_json("switch", "link show master br0") or []}
+        for c, _ in hosts:
+            p = ports.get(f"sw-{c}")
+            if check(p, f"sw-{c} is plugged into br0", f"ip -n switch link set sw-{c} master br0"):
+                check("UP" in p.get("flags", []), f"sw-{c} is up", f"ip -n switch link set sw-{c} up")
+    if ok:
+        for c, n in hosts[1:]:
+            rc, out = inlab(f"ip netns exec red ping -c2 -W1 10.0.0.{n}")
+            check(rc == 0, f"red can ping {c} (10.0.0.{n}) through the switch", (out.splitlines() or [""])[-1][:120])
+        rc, out = inlab("ip netns exec blue ss -Htln 'sport = :8080'")
+        local = out.split()[3] if rc == 0 and len(out.split()) > 3 else ""
+        if check(local, "something listens on TCP port 8080 in blue", "p2.sh's last line starts the service: task 2"):
+            check(local.startswith(("0.0.0.0:", "*:", "[::]:")), f"it listens on every address ({local})",
+                  "127.0.0.1:8080 only takes connections from blue itself: start nc without 127.0.0.1")
+        for c in ("red", "green"):
+            rc, out = inlab(f"ip netns exec {c} nc -z -w2 10.0.0.2 8080")
+            check(rc == 0, f"{c} can connect to blue's port 8080", out[:120] or "nc -zv -w2 10.0.0.2 8080 from " + c)
+    script("p2", [(r"^\s*set -e", "set -e"),
+                  (r"netns del", "ip netns del ... at the start"),
+                  (r"\brouter\b", "router among the namespaces it deletes (Practical 1 made it)"),
+                  (r"\bswitch\b", "the switch namespace"),
+                  (r"type bridge", "ip -n switch link add br0 type bridge"),
+                  (r"master br0", "ip -n switch link set sw-<name> master br0"),
+                  (r"pkill -x nc", "pkill -x nc || true near the top (task 2)"),
+                  (r"nc -lk 8080", "the service as the last line: setsid -f ip netns exec blue nc -lk 8080 ... (task 2)")],
+           "starts clean, builds the bridge and starts the service")
+
+
+# The capstone's breaks: (what the checker does, the command, the command that undoes it, the netcheck arguments,
+# the word netcheck's BROKEN line must name, a word that must be on that line too). One at a time, each undone
+# before the next, even when netcheck fails or hangs.
+BREAKS = [
+    ("red's resolv.conf names 10.0.1.9, where no DNS server is",
+     "cp /etc/netns/red/resolv.conf /run/netcheck-resolv && echo 'nameserver 10.0.1.9' > /etc/netns/red/resolv.conf",
+     "cp /run/netcheck-resolv /etc/netns/red/resolv.conf", "red web.lab 8080", "dns", "10.0.1.9"),
+    ("a name the DNS server doesn't know (nosuch.lab)", "true", "true", "red nosuch.lab 8080", "dns", ""),
+    ("red's default route deleted", "ip -n red route del default",
+     "ip -n red route replace default via 10.0.1.1", "red web.lab 8080", "route", "red"),
+    ("blue's default route deleted (the way back)", "ip -n blue route del default",
+     "ip -n blue route replace default via 10.0.2.1", "red web.lab 8080", "route", "blue"),
+    ("forwarding off on router", "ip netns exec router sysctl -qw net.ipv4.ip_forward=0",
+     "ip netns exec router sysctl -qw net.ipv4.ip_forward=1", "red web.lab 8080", "forward", "router"),
+    ("blue's cable down (veth-blue)", "ip -n blue link set veth-blue down",
+     "ip -n blue link set veth-blue up && ip -n blue route replace default via 10.0.2.1",
+     "red web.lab 8080", "arp", "10.0.2.2"),
+    ("a DROP rule for port 8080 on blue", "ip netns exec blue iptables -I INPUT -p tcp --dport 8080 -j DROP",
+     "ip netns exec blue iptables -D INPUT -p tcp --dport 8080 -j DROP", "red web.lab 8080", "drop", "blue"),
+    ("a DROP rule on router, in FORWARD",
+     "ip netns exec router iptables -I FORWARD -d 10.0.2.2 -p tcp --dport 8080 -j DROP",
+     "ip netns exec router iptables -D FORWARD -d 10.0.2.2 -p tcp --dport 8080 -j DROP",
+     "red web.lab 8080", "drop", "router"),
+    ("a REJECT rule for port 8080 on blue", "ip netns exec blue iptables -I INPUT -p tcp --dport 8080 -j REJECT",
+     "ip netns exec blue iptables -D INPUT -p tcp --dport 8080 -j REJECT", "red web.lab 8080", "reject", "blue"),
+    ("a port nothing listens on (8081)", "true", "true", "red web.lab 8081", "port", "8081"),
+    ("blue's web service frozen (kill -STOP: the kernel still accepts, the program never answers)",
+     "ip netns pids blue | xargs -r kill -STOP", "ip netns pids blue | xargs -r kill -CONT",
+     "red web.lab 8080", "app", ""),
+]
+
+
+def netcheck(args):
+    """Run the learner's netcheck in the lab; (exit code, last line, whole output)."""
+    rc, out = inlab(f"timeout 40 {WS}/netcheck/netcheck {args}", timeout=60)
+    lines = out.splitlines()
+    return rc, (lines[-1] if lines else ""), out
+
+
+def p3():
+    info = need_lab()
+    if not info:
+        return
+    rc, _ = inlab("command -v dnsmasq")
+    check(rc == 0, "dnsmasq is installed in netlab", "./lab setup p3")
+    ok = machines((("red", "veth-red", "10.0.1.2/24"), ("green", "veth-green", "10.0.1.3/24"),
+                   ("router", "veth-router", "10.0.1.1/24"), ("router", "r-blue", "10.0.2.1/24"),
+                   ("blue", "veth-blue", "10.0.2.2/24")), "p3")
+    if check("switch" in namespaces() and alive("switch"), "namespace switch exists", "p3.sh: ip netns add switch"):
+        ports = {i.get("ifname"): i for i in ip_json("switch", "link show master br0") or []}
+        for c in ("red", "green", "router"):
+            check(f"sw-{c}" in ports and "UP" in ports[f"sw-{c}"].get("flags", []), f"sw-{c} is plugged into br0 and up",
+                  f"ip -n switch link set sw-{c} master br0; ip -n switch link set sw-{c} up")
+        ok = ok and set(ports) >= {"sw-red", "sw-green", "sw-router"}
+    if not ok:
+        return
+    for ns, via in (("red", "10.0.1.1"), ("green", "10.0.1.1"), ("blue", "10.0.2.1")):
+        ok &= check(has_route(ns, "default", via=via), f"{ns}'s default route goes via {via}",
+                    f"ip -n {ns} route add default via {via}")
+    ok &= check(sysctl("router", "net.ipv4.ip_forward") == "1", "router forwards packets",
+                "ip netns exec router sysctl -w net.ipv4.ip_forward=1")
+    rc, out = inlab("ip netns exec red cat /etc/resolv.conf")
+    ok &= check(re.search(r"^nameserver 10\.0\.1\.3\s*$", out, re.M), "red's resolv.conf names 10.0.1.3 (green)",
+                "mkdir -p /etc/netns/red; echo 'nameserver 10.0.1.3' > /etc/netns/red/resolv.conf")
+    rc, out = inlab("ip netns exec red dig +short +tries=1 +time=2 web.lab")
+    ok &= check(out.strip() == "10.0.2.2", "green's DNS server answers web.lab with 10.0.2.2",
+                f"dig said: {out[:100] or 'nothing'}; is dnsmasq running in green? ip netns pids green")
+    rc, out = inlab("ip netns exec red curl -sS -m5 http://web.lab:8080/")
+    ok &= check(out.strip() == "hello", "red gets hello from http://web.lab:8080/",
+                f"curl said: {out[:120]}; what does ip netns exec red getent hosts web.lab say (a line in /etc/netns/red/hosts)? "
+                f"is the service running in blue? ip netns exec blue ss -tlnp")
+    script("p3", [(r"^\s*set -e", "set -e"),
+                  (r"netns pids", "ip netns pids <name> | xargs -r kill, before each delete"),
+                  (r"netns del", "ip netns del ... at the start"),
+                  (r"type bridge", "the switch: ip -n switch link add br0 type bridge"),
+                  (r"ip_forward=1", "forwarding on in router"),
+                  (r"dnsmasq", "the DNS server in green"),
+                  (r"/etc/netns/red/resolv\.conf", "red's resolv.conf"),
+                  (r"nc -l", "the web service in blue")],
+           "starts clean, builds the lab and starts both services")
+    path = os.path.join(WS, "netcheck", "netcheck")
+    if not check(os.access(path, os.X_OK), "netcheck/netcheck is in your workspace and executable",
+                 "task 2: write ~/linux-networking-zero/netcheck/netcheck, then chmod +x netcheck/netcheck"):
+        return
+    if not ok:
+        print(f"  {Y}the lab isn't as p3.sh builds it, so the checker won't break it: ./on bash p3.sh, then again{X}")
+        return
+    if not check(ours(info), f"{LAB} has the label {LABEL} (the checker breaks only a lab container it knows)",
+                 f"the checker won't break the network in a container without the label; nothing was changed. If it's "
+                 f"your lab, start a new one with the label (Practical 0, task 2: docker rm -f {LAB}, then the docker "
+                 f"run with --label), or point the lab script at another: NETLAB=<name> ./lab check p3"):
+        return
+    rc, last, out = netcheck("red web.lab 8080")
+    if not check(rc == 0 and last.startswith("OK"), "on the working lab, netcheck ends with OK and exits 0",
+                 f"it ended with: {last[:140]} (exit {rc})"):
+        return
+    print(f"  {D}now the checker breaks the lab one way at a time (about 40 s); each break is undone after{X}")
+    for what, brk, undo, args, word, also in BREAKS:
+        try:
+            inlab(brk)
+            rc, last, out = netcheck(args)
+        finally:
+            inlab(undo)
+        named = re.match(rf"BROKEN\s+{word}:", last) and also in last
+        check(rc == 1 and named, f"{what}: netcheck says BROKEN {word}" + (f" (naming {also})" if also else ""),
+              f"its last line: {last[:140]} (exit {rc})")
+    time.sleep(1)
+    rc, last, out = netcheck("red web.lab 8080")
+    check(rc == 0 and last.startswith("OK"), "after the breaks, the lab works again (netcheck ends with OK)",
+          f"it ended with: {last[:140]}; ./on bash p3.sh rebuilds everything")
+
+
+CHECKS = {"p0": p0, "p1": p1, "p2": p2, "p3": p3}
+
+
+def listing():
+    print(__doc__)
+    for k in sorted(CHECKS, key=lambda k: int(k[1:])):
+        does = ["check"] + (["setup"] if k in SETUP else []) + (["reset"] if int(k[1:]) >= FIRST_RESETTABLE else [])
+        print(f"  {k:4} {' · '.join(does)}")
+
+
+def main():
+    verb, p = (sys.argv[1:3] + ["", ""])[:2]
+    if verb == "update":
+        return update()
+    if verb not in ("setup", "check", "reset") or not re.fullmatch(r"p\d+", p):
+        listing()
+        sys.exit(2)
+    if p not in CHECKS:
+        print(f"this copy of lab doesn't know {p} yet: ./lab update")
+        sys.exit(2)
+    if verb == "setup":
+        (SETUP.get(p) or (lambda: print(f"{p} needs nothing set up: its tasks start from where you are")))()
+        return
+    if verb == "reset":
+        return reset(p)
+    print(f"\nchecking {p}")
+    CHECKS[p]()
+    passed = sum(results)
+    print(f"\n{G if passed == len(results) else Y}{passed}/{len(results)} passed{X}")
+    sys.exit(0 if passed == len(results) else 1)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,28 @@
+$ docker exec fzv-linux-networking-zero-m3-lab ip netns exec red tcpdump -n -l -i veth-red
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on veth-red, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+14:10:54.408027 IP 10.0.0.1.38854 > 10.0.0.2.8080: Flags [S], seq 894902069, win 64240, options [mss 1460,sackOK,TS val 3864005236 ecr 0,nop,wscale 7], length 0
+14:10:55.419066 IP 10.0.0.1.38854 > 10.0.0.2.8080: Flags [S], seq 894902069, win 64240, options [mss 1460,sackOK,TS val 3864006248 ecr 0,nop,wscale 7], length 0
+14:10:56.443068 IP 10.0.0.1.38854 > 10.0.0.2.8080: Flags [S], seq 894902069, win 64240, options [mss 1460,sackOK,TS val 3864007272 ecr 0,nop,wscale 7], length 0
+14:10:56.699070 IP6 fe80::e073:34ff:fe06:a19e > ff02::2: ICMP6, router solicitation, length 16
+14:10:57.211070 IP6 fe80::d879:75ff:fe6a:dd67 > ff02::2: ICMP6, router solicitation, length 16
+14:10:57.467076 IP 10.0.0.1.38854 > 10.0.0.2.8080: Flags [S], seq 894902069, win 64240, options [mss 1460,sackOK,TS val 3864008296 ecr 0,nop,wscale 7], length 0
+14:10:58.491061 IP 10.0.0.1.38854 > 10.0.0.2.8080: Flags [S], seq 894902069, win 64240, options [mss 1460,sackOK,TS val 3864009320 ecr 0,nop,wscale 7], length 0
+14:10:59.515067 IP 10.0.0.1.38854 > 10.0.0.2.8080: Flags [S], seq 894902069, win 64240, options [mss 1460,sackOK,TS val 3864010344 ecr 0,nop,wscale 7], length 0
+14:11:01.563067 IP 10.0.0.1.38854 > 10.0.0.2.8080: Flags [S], seq 894902069, win 64240, options [mss 1460,sackOK,TS val 3864012392 ecr 0,nop,wscale 7], length 0
+14:11:05.595060 IP 10.0.0.1.38854 > 10.0.0.2.8080: Flags [S], seq 894902069, win 64240, options [mss 1460,sackOK,TS val 3864016424 ecr 0,nop,wscale 7], length 0
+14:11:14.107073 IP 10.0.0.1.38854 > 10.0.0.2.8080: Flags [S], seq 894902069, win 64240, options [mss 1460,sackOK,TS val 3864024936 ecr 0,nop,wscale 7], length 0
+14:11:19.227065 ARP, Request who-has 10.0.0.2 tell 10.0.0.1, length 28
+14:11:19.227089 ARP, Reply 10.0.0.2 is-at e2:73:34:06:a1:9e, length 28
+14:11:26.395062 IP6 fe80::e073:34ff:fe06:a19e > ff02::2: ICMP6, router solicitation, length 16
+14:11:28.955117 IP6 fe80::d879:75ff:fe6a:dd67 > ff02::2: ICMP6, router solicitation, length 16
+14:11:30.491068 IP 10.0.0.1.38854 > 10.0.0.2.8080: Flags [S], seq 894902069, win 64240, options [mss 1460,sackOK,TS val 3864041320 ecr 0,nop,wscale 7], length 0
+14:12:02.747075 IP 10.0.0.1.38854 > 10.0.0.2.8080: Flags [S], seq 894902069, win 64240, options [mss 1460,sackOK,TS val 3864073576 ecr 0,nop,wscale 7], length 0
+14:12:07.867057 ARP, Request who-has 10.0.0.2 tell 10.0.0.1, length 28
+14:12:07.867080 ARP, Reply 10.0.0.2 is-at e2:73:34:06:a1:9e, length 28
+14:12:27.323059 IP6 fe80::e073:34ff:fe06:a19e > ff02::2: ICMP6, router solicitation, length 16
+14:12:35.515062 IP6 fe80::d879:75ff:fe6a:dd67 > ff02::2: ICMP6, router solicitation, length 16
+
+21 packets captured
+21 packets received by filter
+0 packets dropped by kernel

@@ -1,0 +1,34 @@
+== snapshots only (save 10 1, appendonly no); 1000 keys, SAVE
+1000
+OK
+== stop, then start the same volume with appendonly yes added to the config
+$ docker exec demo redis-cli DBSIZE
+0
+$ docker logs demo (this start)
+Starting Redis Server
+1:M 26 Nov 2026 10:52:18.969 * <bf> RedisBloom version 8.10.1 (Git=unknown)
+1:M 26 Nov 2026 10:52:18.969 * <bf> Registering configuration options: [
+1:M 26 Nov 2026 10:52:18.969 * <bf> 	{ bf-error-rate       :      0.01 }
+1:M 26 Nov 2026 10:52:18.969 * <bf> 	{ bf-initial-size     :       100 }
+1:M 26 Nov 2026 10:52:18.969 * <bf> 	{ bf-expansion-factor :         2 }
+1:M 26 Nov 2026 10:52:18.969 * <bf> 	{ cf-bucket-size      :         2 }
+1:M 26 Nov 2026 10:52:18.969 * <bf> 	{ cf-initial-size     :      1024 }
+1:M 26 Nov 2026 10:52:18.969 * <bf> 	{ cf-max-iterations   :        20 }
+1:M 26 Nov 2026 10:52:18.969 * <bf> 	{ cf-expansion-factor :         1 }
+1:M 26 Nov 2026 10:52:18.969 * <bf> 	{ cf-max-expansions   :        32 }
+1:M 26 Nov 2026 10:52:18.969 * <bf> ]
+1:M 26 Nov 2026 10:52:18.972 * BGSAVE done, 0 keys saved, 0 keys skipped, 89 bytes written.
+1:M 26 Nov 2026 10:52:18.974 * Creating AOF base file appendonly.aof.1.base.rdb on server start
+1:M 26 Nov 2026 10:52:18.975 * Creating AOF incr file appendonly.aof.1.incr.aof on server start
+1:M 26 Nov 2026 10:52:18.975 * Ready to accept connections tcp
+$ docker exec demo ls -l /data /data/appendonlydir
+/data:
+total 28
+drwx------ 2 redis redis  4096 Nov 26 10:52 appendonlydir
+-rw------- 1 redis redis 22095 Nov 26 10:52 dump.rdb
+
+/data/appendonlydir:
+total 8
+-rw------- 1 redis redis  89 Nov 26 10:52 appendonly.aof.1.base.rdb
+-rw------- 1 redis redis   0 Nov 26 10:52 appendonly.aof.1.incr.aof
+-rw------- 1 redis redis 102 Nov 26 10:52 appendonly.aof.manifest

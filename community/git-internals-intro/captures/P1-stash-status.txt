@@ -1,0 +1,3 @@
+$ git status --short
+ M a.txt
+A  b.txt

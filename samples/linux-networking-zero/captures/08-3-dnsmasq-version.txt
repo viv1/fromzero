@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m8-lab bash -c 'dnsmasq --version | head -1'
+Dnsmasq version 2.92  Copyright (c) 2000-2025 Simon Kelley

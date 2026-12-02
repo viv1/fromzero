@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The append-only file</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+Stage.run({
+  title: "AOF: write before the reply, fsync on a schedule",
+  w: 960, h: 500,
+  steps: [
+    { caption: "A client sends <code>INCR writes</code>. Redis runs it in memory, and also appends the command to its <b>AOF buffer</b>, a list of writes not yet in the file.",
+      add: [{ id: "app", kind: "actor", x: 30, y: 60, w: 150, h: 90, label: "your writer", tone: "deploy" },
+            { id: "redis", kind: "node", x: 260, y: 30, w: 300, h: 170, label: "redis-server", sub: "memory: writes = 9216", tone: "deploy" },
+            { id: "buf", kind: "obj", x: 290, y: 110, w: 240, h: 70, label: "AOF buffer", tone: "warn", lines: ["INCR writes"] },
+            { id: "kz", kind: "zone", x: 620, y: 20, w: 320, h: 230, label: "the kernel", tone: "ns" },
+            { id: "pc", kind: "obj", x: 650, y: 70, w: 260, h: 90, label: "page cache", tone: "rs", lines: ["…appendonly.aof.1.incr.aof"] },
+            { id: "disk", kind: "disk", x: 690, y: 330, w: 200, h: 120, label: "disk", tone: "pvc" }],
+      flows: [{ from: "app", to: "redis", n: 1, color: "deploy" }] },
+    { caption: "Before it sends the reply, Redis <b>write()</b>s the buffer to the incr file: the bytes go into the kernel's page cache. Only then does the client get its answer.",
+      update: [{ id: "buf", lines: ["(empty)"] }, { id: "pc", lines: ["…INCR writes"] }],
+      flows: [{ from: "buf", to: "pc", n: 2, color: "warn" }] },
+    { caption: "The reply: <code>(integer) 9216</code>. The write is now in the file's page cache, not necessarily on the disk yet.",
+      add: [{ id: "a1", kind: "arrow", from: "redis", to: "app", label: "9216", tone: "deploy" }] },
+    { caption: "With <code>appendfsync everysec</code> (the default), a background thread calls <b>fsync()</b> about once a second, and the page cache's new bytes reach the disk.",
+      remove: ["a1"],
+      update: [{ id: "disk", sub: "up to the last fsync" }],
+      flows: [{ from: "pc", to: "disk", n: 3, color: "pvc" }] },
+    { caption: "<b>Redis is killed.</b> Its memory is gone, but the kernel is still running, and so is the page cache: every write Redis acknowledged is in the file. Measured: 0 lost under all three policies.",
+      update: [{ id: "redis", opacity: 0.3, sub: "killed (SIGKILL)" }],
+      pulse: ["pc"] },
+    { caption: "On start, Redis replays the log: every command in the files, in order. The counter comes back to 9216, the value the client was told. If the kill lands between the <code>write()</code> and the reply, the log holds one write the client never saw acknowledged.",
+      update: [{ id: "redis", opacity: 1, sub: "replaying… writes = 9216" }],
+      flows: [{ from: "pc", to: "redis", n: 3, color: "rs" }] },
+    { caption: "<b>The machine dies</b> instead (power cut): the page cache is lost too. What survives is what was fsynced: with <code>everysec</code>, all but about the last second.",
+      update: [{ id: "kz", label: "the kernel: gone", tone: "bad" }, { id: "pc", opacity: 0.3, lines: ["lost"] }, { id: "redis", opacity: 0.3, sub: "gone" }],
+      focus: ["disk"] },
+    { caption: "The log only grows. A <b>rewrite</b> (<code>BGREWRITEAOF</code>) forks a child that writes the current dataset as a new <b>base</b> file; new writes go to a new <b>incr</b> file; a <b>manifest</b> lists which files count.",
+      update: [{ id: "kz", label: "the kernel", tone: "ns" }, { id: "pc", opacity: 1, lines: ["appendonly.aof.2.base.rdb", "appendonly.aof.2.incr.aof", "appendonly.aof.manifest"] },
+               { id: "redis", opacity: 1, sub: "memory: writes = 9216" }] },
+    { caption: "The model: <b>write()</b> before every reply, so a crash of Redis loses nothing; <b>fsync()</b> on the policy's schedule, so a crash of the machine loses up to that much; <b>rewrite</b> to keep the log short.",
+      focus: ["buf", "pc", "disk"] },
+  ],
+});
+</script></body></html>

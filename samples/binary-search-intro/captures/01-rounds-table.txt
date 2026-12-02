@@ -1,0 +1,10 @@
+$ python3 rounds.py
+worst rounds over: for n <= 100000, every x in the list plus x=-1 and x=n; above that, x = -1, n, 0, n-1, n//3
+         n  binary rounds (missing, x=n)  binary worst rounds  floor(log2 n)+1              linear looks (missing)
+        10                             3                    4                4                                  10
+       100                             6                    7                7                                 100
+      1000                             9                   10               10                                1000
+     10000                            13                   14               14                               10000
+    100000                            16                   17               17                              100000
+   1000000                            19                   20               20                             1000000
+1000000000                            29                   30               30  1000000000 (computed, not scanned)

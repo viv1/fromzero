@@ -1,0 +1,13 @@
+$ NAME=f1 ./run sink/OrderSink.java sink-after f1 sink/after-1.txt commit=after session.timeout.ms=10000
+08:15:24.008 f1 processed 0 (total 0)
+08:15:25.015 f1 processed 0 (total 0)
+08:15:26.021 f1 processed 0 (total 0)
+08:15:26.678 f1 assigned [0, 1, 2, 3, 4, 5]  bookmarks {0=none, 1=none, 2=none, 3=none, 4=none, 5=none}
+08:15:29.335 f1 processed 500 (total 500)
+08:15:31.898 f1 processed 500 (total 1000)
+08:15:34.457 f1 processed 500 (total 1500)
+08:15:37.015 f1 processed 500 (total 2000)
+08:15:39.573 f1 processed 500 (total 2500)
+08:15:42.132 f1 processed 500 (total 3000)
+08:15:44.689 f1 processed 500 (total 3500)
+08:15:47.248 f1 processed 500 (total 4000)

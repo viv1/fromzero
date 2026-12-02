@@ -1,0 +1,2 @@
+$ llama/llama-server -m models/qwen2.5-0.5b-instruct-fp16.gguf --host 127.0.0.1 --port 8811 -c 2048   (lines containing "listening")
+0.00.285.546 I srv  server_on_li: listening on http://127.0.0.1:8811

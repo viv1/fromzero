@@ -1,0 +1,26 @@
+$ for i in 1 2 3 4 5; do docker exec fzv-pg-explain-in-depth-p1 psql -U postgres -d shop -c "SET random_page_cost = 1.1" -c "EXPLAIN ANALYZE SELECT * FROM orders WHERE status = 'shipped'" | grep -E 'Scan using|Scan on|Execution'; docker exec fzv-pg-explain-in-depth-p1 psql -U postgres -d shop -c "EXPLAIN ANALYZE SELECT * FROM orders WHERE status = 'shipped'" | grep -E 'Scan using|Scan on|Execution'; done
+ Index Scan using orders_status_created_at_idx on orders  (cost=0.43..14650.92 rows=121333 width=37) (actual time=0.226..422.001 rows=120127.00 loops=1)
+ Execution Time: 437.119 ms
+ Bitmap Heap Scan on orders  (cost=3300.76..21484.42 rows=121333 width=37) (actual time=44.930..231.703 rows=120127.00 loops=1)
+   ->  Bitmap Index Scan on orders_status_created_at_idx  (cost=0.00..3270.42 rows=121333 width=0) (actual time=36.373..36.373 rows=120127.00 loops=1)
+ Execution Time: 245.302 ms
+ Index Scan using orders_status_created_at_idx on orders  (cost=0.43..14650.92 rows=121333 width=37) (actual time=0.168..424.794 rows=120127.00 loops=1)
+ Execution Time: 438.948 ms
+ Bitmap Heap Scan on orders  (cost=3300.76..21484.42 rows=121333 width=37) (actual time=35.505..236.691 rows=120127.00 loops=1)
+   ->  Bitmap Index Scan on orders_status_created_at_idx  (cost=0.00..3270.42 rows=121333 width=0) (actual time=27.062..27.063 rows=120127.00 loops=1)
+ Execution Time: 250.597 ms
+ Index Scan using orders_status_created_at_idx on orders  (cost=0.43..14650.92 rows=121333 width=37) (actual time=0.170..425.750 rows=120127.00 loops=1)
+ Execution Time: 439.991 ms
+ Bitmap Heap Scan on orders  (cost=3300.76..21484.42 rows=121333 width=37) (actual time=36.893..269.200 rows=120127.00 loops=1)
+   ->  Bitmap Index Scan on orders_status_created_at_idx  (cost=0.00..3270.42 rows=121333 width=0) (actual time=28.541..28.541 rows=120127.00 loops=1)
+ Execution Time: 283.245 ms
+ Index Scan using orders_status_created_at_idx on orders  (cost=0.43..14650.92 rows=121333 width=37) (actual time=0.165..419.099 rows=120127.00 loops=1)
+ Execution Time: 433.239 ms
+ Bitmap Heap Scan on orders  (cost=3300.76..21484.42 rows=121333 width=37) (actual time=37.078..235.652 rows=120127.00 loops=1)
+   ->  Bitmap Index Scan on orders_status_created_at_idx  (cost=0.00..3270.42 rows=121333 width=0) (actual time=27.781..27.782 rows=120127.00 loops=1)
+ Execution Time: 248.903 ms
+ Index Scan using orders_status_created_at_idx on orders  (cost=0.43..14650.92 rows=121333 width=37) (actual time=0.170..430.966 rows=120127.00 loops=1)
+ Execution Time: 447.658 ms
+ Bitmap Heap Scan on orders  (cost=3300.76..21484.42 rows=121333 width=37) (actual time=34.894..234.057 rows=120127.00 loops=1)
+   ->  Bitmap Index Scan on orders_status_created_at_idx  (cost=0.00..3270.42 rows=121333 width=0) (actual time=27.027..27.028 rows=120127.00 loops=1)
+ Execution Time: 247.165 ms

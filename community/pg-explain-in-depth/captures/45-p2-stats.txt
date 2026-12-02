@@ -1,0 +1,8 @@
+$ docker exec -i fzv-pg-explain-in-depth-w6 psql -U postgres -d shop -c "SELECT relname, last_analyze, last_autoanalyze FROM pg_stat_user_tables ORDER BY relname"
+  relname  |         last_analyze          |       last_autoanalyze        
+-----------+-------------------------------+-------------------------------
+ customers | 2026-11-25 05:34:52.563589+00 | 2026-11-25 05:33:32.849023+00
+ orders    | 2026-11-25 05:34:30.5523+00   | 
+(2 rows)
+
+[exit 0]

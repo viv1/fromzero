@@ -1,0 +1,22 @@
+$ docker exec -i fzv-pg-explain-in-depth-w3 psql -U postgres -d shop <<'SQL'
+CREATE INDEX ON orders ((created_at::date));
+SELECT id, created_at, created_at::date FROM orders WHERE id = 1920715;
+SET TimeZone = 'Asia/Tokyo';
+SELECT id, created_at, created_at::date FROM orders WHERE id = 1920715;
+RESET TimeZone;
+SQL
+ERROR:  functions in index expression must be marked IMMUTABLE
+LINE 1: CREATE INDEX ON orders ((created_at::date));
+                                ^
+   id    |       created_at       | created_at 
+---------+------------------------+------------
+ 1920715 | 2026-11-10 20:00:05+00 | 2026-11-10
+(1 row)
+
+SET
+   id    |       created_at       | created_at 
+---------+------------------------+------------
+ 1920715 | 2026-11-11 05:00:05+09 | 2026-11-11
+(1 row)
+
+RESET

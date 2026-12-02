@@ -1,0 +1,28 @@
+$ bash tools/measure/scripts/e14.sh
+$ docker run -d --name fzv-nginx-caching-deep-nginx --network fzv-nginx-caching-deep-net -p 18088:80 -v ~/fromzero/.fz/scratch/nginx-caching-deep/measure-1/conf/cache:/etc/nginx/conf.d:ro nginx:1.30.8-alpine >/dev/null; sleep 1; docker exec fzv-nginx-caching-deep-nginx ps | grep -E 'master|cache'
+    1 root      0:00 nginx: master process nginx -g daemon off;
+   24 nginx     0:00 nginx: cache manager process
+   25 nginx     0:00 nginx: cache loader process
+$ docker exec fzv-nginx-caching-deep-nginx nginx -v 2>&1
+nginx version: nginx/1.30.8
+$ docker exec fzv-nginx-caching-deep-nginx nginx -V 2>&1 | head -n 1
+nginx version: nginx/1.30.8
+$ docker exec fzv-nginx-caching-deep-nginx nginx -T 2>&1 | head -n 3
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+# configuration file /etc/nginx/nginx.conf:
+$ docker exec fzv-nginx-caching-deep-nginx ls -ld /var/cache/nginx /var/cache/nginx/api
+drwxr-xr-x    1 root     root          4096 Nov 30 10:01 /var/cache/nginx
+drwx------    2 nginx    root          4096 Nov 30 10:01 /var/cache/nginx/api
+$ docker exec fzv-nginx-caching-deep-nginx ls -l /var/cache/nginx/api
+total 0
+$ docker exec fzv-nginx-caching-deep-nginx sh -c 'ps -o user,pid,args | grep "nginx:"'
+root         1 nginx: master process nginx -g daemon off;
+nginx       20 nginx: worker process
+nginx       21 nginx: worker process
+nginx       22 nginx: worker process
+nginx       23 nginx: worker process
+nginx       24 nginx: cache manager process
+nginx       25 nginx: cache loader process
+root        62 sh -c ps -o user,pid,args | grep "nginx:"
+root        69 grep nginx:

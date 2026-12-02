@@ -1,0 +1,21 @@
+$ ./lab
+lab: the lab script for "Git Internals: a Quick Intro".
+
+  ./lab                 the practicals, and what each one needs
+  ./lab setup pN        check what pN needs that isn't its topic (here: git and its version); one line per step
+  ./lab check pN        checks your work for pN; only reads, never changes your repositories
+  ./lab reset pN        a clean start at pN: moves the repositories the practicals made into a new folder
+                        before-reset-<date>/ (nothing is deleted), then replays the earlier practicals' solutions
+                        as their pages give them
+  ./lab update          get the newest copy of this script
+
+  check p0     ~/git-internals-intro/byhand: two commits built with plumbing commands only
+
+Run it in ~/git-internals-intro, the folder the practicals' repositories live in. check runs git commands in them
+(read-only ones: rev-parse, cat-file, ls-tree, fsck, status) with a time limit.
+Every command setup, reset and update run, with its whole output, goes to lab.log next to this script; add -v to
+see them as they run (./lab setup p0 -v).
+Your book opens at another address than http://localhost:8800? LAB_BOOK=http://<address> ./lab ...
+
+  p0   setup · check · reset
+[exit 2]

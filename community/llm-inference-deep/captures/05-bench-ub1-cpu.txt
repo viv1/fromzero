@@ -1,0 +1,6 @@
+$ llama/llama-bench -m models/qwen2.5-0.5b-instruct-fp16.gguf -dev none -p 512 -n 0 -ub 1 -r 3 -o md
+| model                          |       size |     params | backend    | threads | n_ubatch | dev          |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | ------: | -------: | ------------ | --------------: | -------------------: |
+| qwen2 1B F16                   |   1.17 GiB |   630.17 M | MTL,BLAS   |      10 |        1 | none         |           pp512 |        241.35 ± 1.14 |
+
+build: 171527522 (12774)

@@ -1,0 +1,11 @@
+$ python3 drive.py eager r3-mp500-4 04-r3-mp500-4 committer:500 5.2 5.2 15
+05:35:29.657 driver start s2
+05:35:35.076 driver s2 reads; random wait a = 0.6 s
+05:35:35.677 driver start w1
+05:35:40.294 driver w1 has partitions
+05:35:48.302 driver random wait b = 0.098 s
+05:35:48.400 driver w3 start requested
+05:35:48.401 driver start w3
+05:35:48.401 driver T3 05:35:48.401
+05:36:03.412 driver stop all
+05:36:06.034 driver done; all-members-had-partitions-before-w3 = True

@@ -1,0 +1,2 @@
+$ date +%T.%3N; docker exec fzv-kafka-consumer-groups-deep-m7-1 pkill -f ProducerPerformance
+04:07:04.825

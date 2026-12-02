@@ -1,0 +1,6 @@
+$ ./kafka kafka-consumer-groups --describe --group pause-new --members --verbose
+
+GROUP           CONSUMER-ID            HOST            CLIENT-ID       #PARTITIONS     CURRENT-EPOCH   CURRENT-ASSIGNMENT   TARGET-EPOCH    TARGET-ASSIGNMENT   
+pause-new       BBWYsvA5QrSfGBtvDMFMhQ /172.19.0.7     w3              2               4               orders:2,5           4               orders:2,5          
+pause-new       4nFfOOfCRSius7Ho1UW1Yg /172.19.0.5     w1              2               4               orders:3,4           4               orders:3,4          
+pause-new       U6Hu8tIpQOuEb7SFY1twjQ /172.19.0.6     w2              2               4               orders:0,1           4               orders:0,1          

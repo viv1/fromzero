@@ -1,0 +1,4 @@
+$ git cat-file -p ce01362
+hello
+$ git cat-file -s ce01362
+6

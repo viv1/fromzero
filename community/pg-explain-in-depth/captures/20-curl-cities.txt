@@ -1,0 +1,4 @@
+$ curl -fo sql/cities.sql http://localhost:8800/pg-explain-in-depth/labs/lab-02-when-the-planner-guesses-wrong/cities.sql
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100   815  100   815    0     0  81345      0 --:--:-- --:--:-- --:--:-- 90555

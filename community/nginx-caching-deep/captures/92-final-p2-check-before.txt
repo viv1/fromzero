@@ -1,0 +1,8 @@
+$ ./lab check p2
+
+checking p2
+  PASS docker is installed
+  FAIL a container named fzv-nginx-caching-deep-final2-api exists
+       task 1 (the API) and task 2 (nginx)
+
+1/2 passed

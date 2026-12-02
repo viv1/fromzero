@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prefill, decode and the KV cache</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+const P = "#58a6ff", NEW = "#3fb950", KV = "#d29922";
+const tok = (id, i, label, tone) => ({ id, kind: "container", x: 40 + i * 62, y: 60, w: 56, h: 30, label, tone: tone || P });
+Stage.run({
+  title: "Prefill, decode and the KV cache",
+  w: 960, h: 500,
+  steps: [
+    { caption: "A prompt of <b>487 tokens</b> (a story about a lighthouse, starting <code>The lighthouse at Gull Point</code>) waits for its answer. Before the first new token, the model must work through all of them.",
+      add: [{ id: "lbl", kind: "text", x: 40, y: 48, label: "the prompt: 487 tokens (the first 7 shown)", cls: "sub" },
+            tok("p1", 0, "The"), tok("p2", 1, "␣l"), tok("p3", 2, "ighth…"), tok("p4", 3, "␣at"), tok("p5", 4, "␣G"), tok("p6", 5, "ull"), tok("p7", 6, "␣Point"),
+            { id: "model", kind: "node", x: 40, y: 170, w: 400, h: 130, label: "the model", sub: "24 layers · 1.17 GiB of weights", tone: "plane" }] },
+    { caption: "<b>Prefill</b>: all 487 tokens go through the model <b>together, in one pass</b>. It took 66 ms here: 7,327 tokens a second. The time you wait for the first word is this.",
+      flows: [{ from: "p1", to: "model", n: 2, color: P }, { from: "p3", to: "model", n: 2, color: P }, { from: "p5", to: "model", n: 2, color: P }, { from: "p7", to: "model", n: 2, color: P }],
+      add: [{ id: "t1", kind: "svc", x: 40, y: 320, w: 400, h: 44, label: "prefill: 487 tokens in 66 ms", tone: P }] },
+    { caption: "While it works, every layer keeps two small vectors per token, a <b>key</b> and a <b>value</b>. Stored, they are the <b>KV cache</b>: 487 cells, one per token.",
+      add: [{ id: "kv", kind: "bars", x: 500, y: 150, w: 420, h: 180, label: "KV cache: cells in use", unit: "", max: 600, values: [487], labels: ["cells"], tones: [KV] },
+            { id: "a1", kind: "arrow", from: "model", to: "kv", tone: KV }] },
+    { caption: "The first new token comes out. Now <b>decode</b>: only this one token goes through the model. For the earlier tokens it reads their keys and values from the cache instead of computing them again.",
+      add: [tok("n1", 7, "␣The", NEW)],
+      flows: [{ from: "n1", to: "model", n: 1, color: NEW }, { from: "kv", to: "model", n: 2, color: KV }] },
+    { caption: "One decode step: <b>5.40 ms</b> for one token, about 40 times the 0.14 ms each prompt token cost in prefill. One token is little arithmetic, yet every weight is still read from memory.",
+      add: [{ id: "t2", kind: "svc", x: 40, y: 380, w: 400, h: 44, label: "decode: 5.40 ms per token", tone: NEW }],
+      update: [{ id: "kv", values: [488] }] },
+    { caption: "And again, one token at a time, the cache one cell longer each step. 63 steps took 340 ms. The answer streams in at this speed.",
+      add: [tok("n2", 8, "␣appr…", NEW), tok("n3", 9, "␣looked", NEW), tok("n4", 10, "␣at", NEW)],
+      update: [{ id: "kv", values: [550] }],
+      flows: [{ from: "n4", to: "model", n: 1, color: NEW }] },
+    { caption: "Side by side, from <code>llama-bench</code>: prefill <b>7,901</b> tokens a second, decode <b>185</b>. Same model, same machine: 43 times apart.",
+      remove: ["kv", "a1"],
+      add: [{ id: "speed", kind: "bars", x: 500, y: 150, w: 420, h: 180, label: "tokens per second", unit: "", max: 8400, values: [7901, 185], labels: ["prefill", "decode"], tones: [P, NEW] }] },
+    { caption: "The cache costs memory for every cell the context makes room for: <b>12 KiB per token</b> for this model. <code>-c 2048</code> takes 24 MiB, 8192 takes 96 MiB, 32768 takes 384 MiB.",
+      remove: ["speed"],
+      add: [{ id: "mem", kind: "bars", x: 500, y: 150, w: 420, h: 180, label: "KV cache size by context (MiB)", unit: "", max: 420, values: [24, 96, 384], labels: ["2048", "8192", "32768"], tones: [KV] }] },
+    { caption: "The whole picture: <b>prefill</b> reads the prompt in one wide pass and fills the cache; <b>decode</b> adds one token per narrow pass, reusing the cache. Wait time comes from prefill, streaming speed from decode.",
+      pulse: ["t1", "t2", "mem"] },
+  ],
+});
+</script></body></html>

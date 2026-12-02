@@ -1,0 +1,8 @@
+$ cat rb-auto-1-m1.txt rb-auto-1-m2.txt > rb-auto-1-all.txt; python3 count.py rb-auto-1-all.txt
+partition 0: 670 lines, offsets 45868-46537, 0 duplicates, 0 missing
+partition 1: 670 lines, offsets 45868-46537, 0 duplicates, 0 missing
+partition 2: 670 lines, offsets 45868-46537, 0 duplicates, 0 missing
+partition 3: 670 lines, offsets 45868-46537, 0 duplicates, 0 missing
+partition 4: 670 lines, offsets 45867-46536, 0 duplicates, 0 missing
+partition 5: 671 lines, offsets 45866-46536, 0 duplicates, 0 missing
+total: 4021 lines, 0 duplicates, 0 missing

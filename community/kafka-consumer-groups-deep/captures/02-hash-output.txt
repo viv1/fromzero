@@ -1,0 +1,4 @@
+$ NAME=h ./run Hash.java watchers billing audit
+watchers -> __consumer_offsets partition 17
+billing -> __consumer_offsets partition 9
+audit -> __consumer_offsets partition 5

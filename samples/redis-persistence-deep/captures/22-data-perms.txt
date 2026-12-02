@@ -1,0 +1,2 @@
+$ docker run --rm redis:8.10.3 ls -ld /data
+drwxr-xr-x 2 redis redis 4096 Nov 24 04:41 /data

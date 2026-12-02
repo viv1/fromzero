@@ -1,0 +1,22 @@
+$ date +%T.%3N; NAME=st-w3 ./run Watcher.java st w3 auto.offset.reset=earliest  </dev/null & sleep 20; docker stop -t 10 fzv-kafka-consumer-groups-deep-m4-run-st-w3 >/dev/null
+07:35:23.610
+07:35:27.406 w3 read 0 from []
+07:35:28.015 w3 read 0 from []
+07:35:29.023 w3 read 0 from []
+07:35:29.584 w3 assigned [4, 5]  now [4, 5]
+07:35:30.049 w3 read 0 from []
+07:35:31.068 w3 read 0 from []
+07:35:32.080 w3 read 0 from []
+07:35:33.096 w3 read 0 from []
+07:35:34.005 w3 read 0 from []
+07:35:35.017 w3 read 0 from []
+07:35:36.028 w3 read 0 from []
+07:35:37.046 w3 read 0 from []
+07:35:38.059 w3 read 0 from []
+07:35:39.069 w3 read 0 from []
+07:35:40.080 w3 read 0 from []
+07:35:41.099 w3 read 0 from []
+07:35:42.010 w3 read 0 from []
+07:35:43.026 w3 read 0 from []
+07:35:43.670 w3 leaving the group
+07:35:43.684 w3 revoked  [4, 5]  now []

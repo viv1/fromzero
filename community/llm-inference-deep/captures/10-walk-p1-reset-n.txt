@@ -1,0 +1,4 @@
+$ echo n | ./lab reset p1
+This stops this course's llama-server if it runs, moves your tokens.sh, probs.py, report, models/qwen2.5-0.5b-instruct-q4_k_m.gguf, models/qwen2.5-0.5b-instruct-q8_0.gguf into a new folder before-reset-<date>/ (nothing is deleted), then writes p0's solution from the pages.
+llama/, data/, models/qwen2.5-0.5b-instruct-fp16.gguf and your other files in ~/fromzero/.fz/scratch/llm-inference-deep/rewalk-p1/ws stay as they are.
+Go on? [y/N] exit 1

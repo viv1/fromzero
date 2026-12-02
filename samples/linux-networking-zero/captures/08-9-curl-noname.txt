@@ -1,0 +1,6 @@
+$ docker exec fzv-linux-networking-zero-m8-lab bash -c 'bash -c "time ip netns exec red curl -sS http://web:8080/"'
+curl: (6) Could not resolve host: web
+
+real	0m0.010s
+user	0m0.004s
+sys	0m0.006s

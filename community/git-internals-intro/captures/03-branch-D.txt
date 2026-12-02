@@ -1,0 +1,18 @@
+$ git branch -d feature
+error: The branch 'feature' is not fully merged.
+If you are sure you want to delete it, run 'git branch -D feature'.
+$ git branch -D feature
+Deleted branch feature (was 24b6130).
+$ ls .git/logs/refs/heads
+main
+$ git reflog
+e7488a1 HEAD@{0}: checkout: moving from feature to main
+24b6130 HEAD@{1}: commit: f2
+8583618 HEAD@{2}: commit: f1
+e7488a1 HEAD@{3}: checkout: moving from main to feature
+e7488a1 HEAD@{4}: commit (initial): one
+$ git branch feature HEAD@{1}
+$ git log --oneline feature
+24b6130 f2
+8583618 f1
+e7488a1 one

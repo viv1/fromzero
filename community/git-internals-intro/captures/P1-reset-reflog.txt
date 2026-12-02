@@ -1,0 +1,5 @@
+$ git reflog
+24b4168 HEAD@{0}: reset: moving to HEAD~2
+a2e7ddb HEAD@{1}: commit: three
+9a55164 HEAD@{2}: commit: two
+24b4168 HEAD@{3}: commit (initial): one

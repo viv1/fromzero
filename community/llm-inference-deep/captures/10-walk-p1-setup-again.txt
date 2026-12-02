@@ -1,0 +1,5 @@
+$ ./lab setup p1
+  ✓ llama.cpp and models/qwen2.5-0.5b-instruct-fp16.gguf from Practical 0 are in place
+  ✓ data/wikitext-2-raw/wiki.test.raw is already there: kept as it is
+
+ready for p1. Next: task 1 (mkdir report), then ./lab check p1

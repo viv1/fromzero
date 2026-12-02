@@ -1,0 +1,1 @@
+$ ./on ip netns exec blue nft delete table inet lab

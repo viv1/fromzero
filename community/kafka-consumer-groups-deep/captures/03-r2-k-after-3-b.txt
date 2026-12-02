@@ -1,0 +1,18 @@
+$ NAME=k-after-3-b timeout -s INT 25 ./run Committer.java k-after-3 m1 after k-after-3.txt work.ms=10 session.timeout.ms=10000
+04:12:07.055 m1 processed 0
+04:12:08.094 m1 processed 0
+04:12:09.003 m1 processed 0
+04:12:10.012 m1 processed 0
+04:12:10.329 m1 assigned [0, 1, 2, 3, 4, 5]  committed {0=31342, 1=31342, 2=31342, 3=31341, 4=31340, 5=31340}
+04:12:10.654 m1 polled 500
+04:12:15.885 m1 committed {0=31342, 1=31342, 2=31655, 3=31341, 4=31340, 5=31527} in 6 ms
+04:12:15.885 m1 processed 500
+04:12:15.897 m1 polled 500
+04:12:20.998 m1 committed {0=31342, 1=31657, 2=31655, 3=31341, 4=31399, 5=31653} in 3 ms
+04:12:20.998 m1 processed 500
+04:12:21.003 m1 polled 500
+04:12:26.125 m1 committed {0=31586, 1=31657, 2=31655, 3=31341, 4=31655, 5=31653} in 4 ms
+04:12:26.126 m1 processed 500
+04:12:26.130 m1 polled 500
+04:12:31.246 m1 leaving the group
+04:12:31.251 m1 revoked  [0, 1, 2, 3, 4, 5]

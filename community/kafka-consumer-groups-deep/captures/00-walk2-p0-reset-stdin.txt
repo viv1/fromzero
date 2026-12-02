@@ -1,0 +1,4 @@
+$ ./lab reset p0 </dev/null
+This removes this course's brokers (fzv-kafka-consumer-groups-deep-walk0-1, fzv-kafka-consumer-groups-deep-walk0-2, fzv-kafka-consumer-groups-deep-walk0-3), their volumes (every topic and group in them) and the network fzv-kafka-consumer-groups-deep-walk0-net, then starts them again.
+Your files in ~/fromzero/.fz/scratch/kafka-consumer-groups-deep/walk-p0 stay as they are.
+Go on? [y/N] Nothing was changed (./lab reset p0 --yes skips the question).

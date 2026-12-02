@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m7-lab bash -c 'iptables -V'
+iptables v1.8.11 (nf_tables)

@@ -1,0 +1,82 @@
+$ NAME=lag-2-c2 timeout -s TERM 400 ./run Committer.java lag-2 c2 after /work/lag-2-c2.out work.ms=10 </dev/null
+04:09:04.075 c2 processed 0
+04:09:05.038 c2 processed 0
+04:09:06.043 c2 processed 0
+04:09:06.256 c2 assigned [2, 3]  committed {2=16912, 3=16741}
+04:09:06.445 c2 polled 500
+04:09:11.563 c2 committed {2=17412, 3=16741} in 7 ms
+04:09:11.563 c2 processed 500
+04:09:11.569 c2 polled 500
+04:09:16.678 c2 committed {2=17912, 3=16741} in 8 ms
+04:09:16.678 c2 processed 500
+04:09:16.696 c2 polled 500
+04:09:21.820 c2 committed {2=17940, 3=17213} in 4 ms
+04:09:21.820 c2 processed 500
+04:09:21.823 c2 polled 500
+04:09:26.925 c2 committed {2=17940, 3=17713} in 3 ms
+04:09:26.925 c2 processed 500
+04:09:26.928 c2 polled 500
+04:09:32.016 c2 committed {2=18214, 3=17939} in 4 ms
+04:09:32.016 c2 processed 500
+04:09:32.018 c2 polled 500
+04:09:37.140 c2 committed {2=18283, 3=18370} in 4 ms
+04:09:37.140 c2 processed 500
+04:09:37.142 c2 polled 500
+04:09:42.227 c2 committed {2=18530, 3=18623} in 2 ms
+04:09:42.228 c2 processed 500
+04:09:42.230 c2 polled 500
+04:09:47.358 c2 committed {2=18794, 3=18859} in 7 ms
+04:09:47.361 c2 processed 500
+04:09:47.368 c2 polled 446
+04:09:51.911 c2 committed {2=19135, 3=18964} in 3 ms
+04:09:51.911 c2 processed 446
+04:09:51.913 c2 polled 500
+04:09:57.003 c2 committed {2=19294, 3=19305} in 4 ms
+04:09:57.003 c2 processed 500
+04:09:57.005 c2 polled 163
+04:09:58.685 c2 committed {2=19306, 3=19456} in 6 ms
+04:09:58.686 c2 processed 163
+04:09:58.689 c2 polled 491
+04:10:03.691 c2 committed {2=19627, 3=19626} in 5 ms
+04:10:03.693 c2 processed 491
+04:10:03.699 c2 polled 112
+04:10:04.849 c2 committed {2=19683, 3=19682} in 3 ms
+04:10:04.849 c2 processed 112
+04:10:04.852 c2 polled 334
+04:10:08.249 c2 committed {2=19850, 3=19849} in 4 ms
+04:10:08.249 c2 processed 334
+04:10:08.250 c2 polled 78
+04:10:09.048 c2 committed {2=19889, 3=19888} in 4 ms
+04:10:09.048 c2 processed 78
+04:10:09.051 c2 polled 226
+04:10:11.357 c2 committed {2=20002, 3=20001} in 4 ms
+04:10:11.357 c2 processed 226
+04:10:11.359 c2 polled 14
+04:10:11.504 c2 committed {2=20009, 3=20008} in 3 ms
+04:10:12.007 c2 processed 14
+04:10:13.014 c2 processed 0
+04:10:14.023 c2 processed 0
+04:10:15.031 c2 processed 0
+04:10:16.038 c2 processed 0
+04:10:17.047 c2 processed 0
+04:10:18.054 c2 processed 0
+04:10:19.064 c2 processed 0
+04:10:20.074 c2 processed 0
+04:10:21.080 c2 processed 0
+04:10:22.084 c2 processed 0
+04:10:23.090 c2 processed 0
+04:10:24.095 c2 processed 0
+04:10:25.097 c2 processed 0
+04:10:26.001 c2 processed 0
+04:10:27.007 c2 processed 0
+04:10:28.011 c2 processed 0
+04:10:29.023 c2 processed 0
+04:10:30.029 c2 processed 0
+04:10:31.034 c2 processed 0
+04:10:32.041 c2 processed 0
+04:10:33.052 c2 processed 0
+04:10:34.059 c2 processed 0
+04:10:35.062 c2 processed 0
+04:10:36.067 c2 processed 0
+04:10:36.154 c2 leaving the group
+04:10:36.163 c2 revoked  [2, 3]

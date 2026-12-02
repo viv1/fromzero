@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In production</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+// left: finding the query (the app -> pg_stat_statements -> the log); right: what to watch for when you measure it
+const FIND = "#1f6feb", GREY = "#8b949e", OK = "#3fb950";
+const card = (id, x, y, w, label, lines, tone) => ({ id, kind: "obj", x, y, w, h: 76, label, lines, tone: tone || GREY });
+
+Stage.run({
+  title: "In production: find the query first, then read its plan",
+  w: 960, h: 500,
+  steps: [
+    { caption: "The app sends Postgres thousands of queries a minute, and someone says it's slow. <b>Which query?</b> You can't run <code>EXPLAIN</code> on a query you haven't found.",
+      add: [{ id: "app", kind: "actor", x: 40, y: 30, label: "the app" },
+            { id: "pg", kind: "node", x: 250, y: 20, w: 190, h: 70, label: "Postgres", tone: FIND }],
+      flows: [{ from: "app", to: "pg", n: 6 }] },
+    { caption: "<code>pg_stat_statements</code> keeps a line per query, with its constants replaced by <code>$1</code>, <code>$2</code>: how often it ran and how long it took in total and on average.",
+      add: [{ id: "pss", kind: "table", x: 40, y: 120, w: 400, colW: [70, 90, 80, 160], rowH: 30,
+              rows: [["calls", "total ms", "mean ms", "query"],
+                     ["249", "73,801", "296.4", "revenue report"],
+                     ["12,457", "21,848", "1.8", "My orders"],
+                     ["1,086", "5,377", "5.0", "packing screen"]] },
+            { id: "a1", kind: "arrow", from: "pg", to: "pss", tone: FIND }] },
+    { caption: "Sorted by <b>total time</b>, the revenue report comes first. Second is My orders at 1.8 ms: <b>total = calls × mean</b>, and it ran 12,457 times in 30 seconds.",
+      focus: ["pss"] },
+    { caption: "The line says <code>created_at &gt;= $1</code>: <code>EXPLAIN</code> needs real values. <b>The slow-query log</b> (<code>log_min_duration_statement</code>) writes each slow statement as it was sent, values included.",
+      add: [card("log", 40, 300, 400, "log: duration: 314.983 ms", ["statement: SELECT c.country, ...", "WHERE o.created_at >= '2026-10-01' ..."], FIND)] },
+    { caption: "<code>auto_explain</code> goes one step further: it logs the <b>plan of the slow run itself</b>, with its actual rows and times, as the app ran it.",
+      update: [{ id: "log", label: "log: duration ... plan:", lines: ["Sort (actual time=247.870..257.024 ...)", "  ->  Finalize GroupAggregate ..."] }] },
+    { caption: "Then you run <code>EXPLAIN (ANALYZE, BUFFERS)</code> yourself, twice. Customer 4242's orders took <b>3,040 µs</b> with the pages read from the SSD, 820 µs from the operating system's cache, 135 µs from Postgres's own.",
+      add: [{ id: "cache", kind: "bars", x: 500, y: 30, w: 420, h: 150, max: 3500, unit: " µs", values: [3040, 820, 135],
+              labels: ["from the SSD", "OS cache", "Postgres cache"], tones: ["warn", GREY, OK] }] },
+    { caption: "A prepared statement can switch to a <b>generic plan</b>, one plan for every value. Planned for <code>status = $1</code>, it read the whole table for 211 pending orders.",
+      add: [card("gen", 500, 220, 420, "generic plan: Filter: (status = $1)", ["Parallel Seq Scan: 213 ms for 211 rows", "custom plan for 'pending': 0.4 ms"], "bad")] },
+    { caption: "And <code>EXPLAIN ANALYZE</code> runs what you give it: an <code>UPDATE</code> or <code>DELETE</code> really changes rows. Wrap it in <code>BEGIN</code> ... <code>ROLLBACK</code>.",
+      add: [card("w", 500, 320, 420, "BEGIN; EXPLAIN ANALYZE DELETE ...", ["the rows are deleted", "ROLLBACK; brings them back"], "warn")] },
+    { caption: "The method: <b>find</b> the query by total time, <b>get</b> real values from the log, <b>read</b> its plan twice, <b>fix</b> it, and <b>measure</b> again the same way.",
+      focus: ["pss", "log", "cache", "gen", "w"] },
+  ],
+});
+</script></body></html>

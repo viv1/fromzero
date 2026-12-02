@@ -1,0 +1,8 @@
+$ git clone -q demo c
+$ find c/.git/refs/remotes -type f
+c/.git/refs/remotes/origin/HEAD
+$ cat c/.git/packed-refs
+# pack-refs with: peeled fully-peeled sorted 
+785c39812d3433a188dc61c2616b1dd81e00dce3 refs/remotes/origin/feature
+785c39812d3433a188dc61c2616b1dd81e00dce3 refs/remotes/origin/main
+785c39812d3433a188dc61c2616b1dd81e00dce3 refs/remotes/origin/topic

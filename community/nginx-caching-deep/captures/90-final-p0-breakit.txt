@@ -1,0 +1,28 @@
+$ docker restart fzv-nginx-caching-deep-final0-origin
+fzv-nginx-caching-deep-final0-origin
+$ until curl -sf http://localhost:18590/health; do sleep 1; done
+ok
+$ curl -si http://localhost:18590/products/40
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 12:10:54 GMT
+Content-Type: application/json
+Content-Length: 61
+Connection: keep-alive
+Cache-Control: max-age=5
+Set-Cookie: visit=1
+X-Cache-Status: MISS
+
+{"path": "/products/40", "answer": 1, "made_at": "12:10:54"}
+$ curl -si http://localhost:18590/products/40
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 12:10:55 GMT
+Content-Type: application/json
+Content-Length: 61
+Connection: keep-alive
+Cache-Control: max-age=5
+Set-Cookie: visit=1
+X-Cache-Status: MISS
+
+{"path": "/products/40", "answer": 2, "made_at": "12:10:55"}

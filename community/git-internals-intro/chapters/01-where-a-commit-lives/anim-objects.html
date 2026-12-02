@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where a commit lives</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+const BLOB = "#3fb950", TREE = "#58a6ff", COMMIT = "#d29922";
+const card = (id, x, y, label, tone, lines) => ({ id, kind: "obj", x, y, w: 190, h: 30 + 15 * lines.length, label, tone, lines });
+Stage.run({
+  title: "Where a commit lives: files in .git/objects, named by their content",
+  w: 960, h: 500,
+  steps: [
+    { caption: "A new repository. Your folder has one file, <code>greeting.txt</code>, containing <code>hello</code>. Its store, <code>.git/objects</code>, is <b>empty</b>.",
+      cmd: "git init -b main demo",
+      add: [{ id: "wt", kind: "zone", x: 16, y: 16, w: 270, h: 468, label: "your folder", sub: "what you edit" },
+            { id: "f1", kind: "obj", x: 40, y: 80, w: 220, h: 50, label: "greeting.txt", tone: "#8b949e", lines: ["hello"] },
+            { id: "db", kind: "zone", x: 310, y: 16, w: 634, h: 468, label: ".git/objects", sub: "what git keeps" }] },
+    { caption: "Git puts a short header in front of the bytes (<code>blob 6</code>, a zero byte) and runs <b>SHA-1</b> over the lot. The answer, 40 hex characters, is the object's <b>name</b>.",
+      cmd: "git hash-object greeting.txt",
+      add: [{ id: "h", kind: "text", x: 330, y: 170, label: "\"blob 6\\0hello\\n\"  →  SHA-1  →  ce013625030ba8db…", cls: "mono" }],
+      flows: [{ from: "f1", to: "h", n: 2, color: BLOB }] },
+    { caption: "<code>git add</code> stores it: a <b>blob</b>, the bytes and nothing else (no file name), compressed, in a file called <code>objects/ce/013625…</code>.",
+      cmd: "git add greeting.txt",
+      remove: ["h"],
+      add: [card("b1", 420, 360, "blob ce01362", BLOB, ["hello"])],
+      flows: [{ from: "f1", to: "b1", n: 2, color: BLOB }] },
+    { caption: "<code>git commit</code> first writes a <b>tree</b>: the folder's listing, one line per entry: mode, id, <b>name</b> (<code>cat-file</code> also prints the kind). Names live here, not in blobs.",
+      cmd: "git commit -m \"First commit\"",
+      add: [card("t1", 330, 215, "tree 57e9529", TREE, ["100644 blob ce01362", "  greeting.txt"]),
+            { id: "a1", kind: "arrow", from: "t1", to: "b1", tone: TREE }] },
+    { caption: "Then the <b>commit</b>: the root tree's id, author, time, message. That's all a commit is, a small text file pointing at one tree.",
+      add: [card("c1", 330, 80, "commit c96d6e7", COMMIT, ["tree 57e9529", "First commit"]),
+            { id: "a2", kind: "arrow", from: "c1", to: "t1", tone: COMMIT }] },
+    { caption: "Copy the file and commit. <b>Same content, same id</b>: no new blob. Only a new tree (two names, one id) and a new commit, which records its <b>parent</b>.",
+      cmd: "cp greeting.txt copy.txt && git add copy.txt && git commit -m \"Add a copy\"",
+      add: [{ id: "f2", kind: "obj", x: 40, y: 150, w: 220, h: 50, label: "copy.txt", tone: "#8b949e", lines: ["hello"] },
+            card("t2", 540, 215, "tree 373e0c2", TREE, ["copy.txt → ce01362", "greeting.txt → ce01362"]),
+            card("c2", 540, 80, "commit e3c5d4b", COMMIT, ["tree 373e0c2", "parent c96d6e7"]),
+            { id: "a3", kind: "arrow", from: "t2", to: "b1", tone: TREE },
+            { id: "a4", kind: "arrow", from: "c2", to: "t2", tone: COMMIT },
+            { id: "a5", kind: "arrow", from: "c2", to: "c1", tone: COMMIT, dashed: true }] },
+    { caption: "Change one file. Its new content is a new <b>blob</b>, so its tree changes, so a new commit. <code>copy.txt</code> still points at the old blob: nothing is copied.",
+      cmd: "echo 'hello world' > greeting.txt && git commit -am \"Change greeting\"",
+      update: [{ id: "f1", lines: ["hello world"] }],
+      add: [card("b2", 740, 360, "blob 3b18e51", BLOB, ["hello world"]),
+            card("t3", 740, 215, "tree 775a696", TREE, ["copy.txt → ce01362", "greeting.txt → 3b18e51"]),
+            card("c3", 740, 80, "commit df0cd88", COMMIT, ["tree 775a696", "parent e3c5d4b"]),
+            { id: "a6", kind: "arrow", from: "t3", to: "b2", tone: TREE },
+            { id: "a7", kind: "arrow", from: "t3", to: "b1", tone: TREE },
+            { id: "a8", kind: "arrow", from: "c3", to: "t3", tone: COMMIT },
+            { id: "a9", kind: "arrow", from: "c3", to: "c2", tone: COMMIT, dashed: true }] },
+    { caption: "Nothing in the store is ever edited: change anything and its id changes, and so does every id above it. So a <b>commit id names a whole snapshot and all its history</b>.",
+      focus: ["c3", "t3", "b2", "a8", "a6", "a9"] },
+    { caption: "Three kinds of object, each named by the hash of its content: <b>blob</b> (bytes), <b>tree</b> (names → ids), <b>commit</b> (tree + parents + message). Git never edits an object, it only adds new ones (lesson 3 shows when old ones are removed). Lesson 2 is about what decides which commit is \"yours\".",
+      focus: ["c1", "c2", "c3", "t1", "t2", "t3", "b1", "b2"] },
+  ],
+});
+</script></body></html>

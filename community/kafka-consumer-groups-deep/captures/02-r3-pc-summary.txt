@@ -1,0 +1,26 @@
+$ for i in 1 2 3 4 5; do python3 analyze.py 02-r3-pc-$i coop w1 w2; done
+02-r3-pc-1 coop: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [] at +2967 ms (w3 file line 3)
+  w3 assigned [2, 5] at +5972 ms (w3 file line 7)
+  w1: partition 2 revoked +2961 ms (line 27) -> w3 assigned +5972 ms (w3 line 7): 3011 ms
+  w2: partition 5 revoked +2962 ms (line 20) -> w3 assigned +5972 ms (w3 line 7): 3010 ms
+02-r3-pc-2 coop: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [] at +4307 ms (w3 file line 5)
+  w3 assigned [2, 5] at +7310 ms (w3 file line 9)
+  w1: partition 2 revoked +4300 ms (line 34) -> w3 assigned +7310 ms (w3 line 9): 3010 ms
+  w2: partition 5 revoked +4302 ms (line 26) -> w3 assigned +7310 ms (w3 line 9): 3008 ms
+02-r3-pc-3 coop: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [] at +4841 ms (w3 file line 5)
+  w3 assigned [2, 5] at +7841 ms (w3 file line 9)
+  w1: partition 2 revoked +4835 ms (line 31) -> w3 assigned +7841 ms (w3 line 9): 3006 ms
+  w2: partition 5 revoked +4835 ms (line 23) -> w3 assigned +7841 ms (w3 line 9): 3006 ms
+02-r3-pc-4 coop: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [] at +2421 ms (w3 file line 3)
+  w3 assigned [2, 5] at +5422 ms (w3 file line 7)
+  w1: partition 2 revoked +2416 ms (line 31) -> w3 assigned +5422 ms (w3 line 7): 3006 ms
+  w2: partition 5 revoked +2416 ms (line 23) -> w3 assigned +5422 ms (w3 line 7): 3006 ms
+02-r3-pc-5 coop: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [] at +4216 ms (w3 file line 5)
+  w3 assigned [2, 5] at +7217 ms (w3 file line 9)
+  w1: partition 2 revoked +4211 ms (line 31) -> w3 assigned +7217 ms (w3 line 9): 3006 ms
+  w2: partition 5 revoked +4211 ms (line 23) -> w3 assigned +7217 ms (w3 line 9): 3006 ms

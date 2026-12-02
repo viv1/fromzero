@@ -1,0 +1,14 @@
+== snapshots only (save 10 1): 1000 keys, SAVE
+1000
+OK
+== restarted on the same volume with appendonly yes added
+$ docker exec demo redis-cli DBSIZE
+0
+$ docker exec demo ls -l /data/dump.rdb
+-rw------- 1 redis redis 22095 Nov 26 11:10 /data/dump.rdb
+$ docker exec demo redis-cli SET one-new-key x
+OK
+$ docker exec demo ls -l /data/dump.rdb   (12 s later)
+-rw------- 1 redis redis 109 Nov 26 11:10 /data/dump.rdb
+1:M 26 Nov 2026 11:10:17.065 * 1 changes in 10 seconds. Saving...
+58:C 26 Nov 2026 11:10:17.073 * DB saved on disk

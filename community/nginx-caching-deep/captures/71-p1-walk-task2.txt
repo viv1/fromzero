@@ -1,0 +1,14 @@
+$ docker exec fzv-nginx-caching-deep-walk1-nginx nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+$ docker exec fzv-nginx-caching-deep-walk1-nginx nginx -s reload
+2026/11/30 11:11:56 [notice] 38#38: signal process started
+$ curl -si -b session=alice http://localhost:18097/account | grep -E 'X-Cache|user'
+X-Cache-Status: MISS
+{"page": "account", "user": "alice", "made_at": "11:11:57"}
+$ curl -si -b session=bob http://localhost:18097/account | grep -E 'X-Cache|user'
+X-Cache-Status: HIT
+{"page": "account", "user": "alice", "made_at": "11:11:57"}
+$ curl -si http://localhost:18097/account | grep -E 'X-Cache|user'
+X-Cache-Status: HIT
+{"page": "account", "user": "alice", "made_at": "11:11:57"}

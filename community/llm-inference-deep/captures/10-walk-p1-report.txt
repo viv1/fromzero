@@ -1,0 +1,10 @@
+$ python3 report/report.py
+| file | MB | prefill t/s | decode t/s | perplexity | same answer as fp16 |
+|---|---|---|---|---|---|
+| fp16 | 1266 | 1608 | 162 | 14.1747 | yes |
+| q8_0 | 676 | 3366 | 289 | 14.2517 | yes |
+| q4_k_m | 491 | 1916 | 323 | 14.8644 | no |
+
+KV cache at -c 2048: 24.00 MiB
+KV cache at -c 8192: 96.00 MiB
+KV cache at -c 32768: 384.00 MiB

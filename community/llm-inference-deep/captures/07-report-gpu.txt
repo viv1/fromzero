@@ -1,0 +1,11 @@
+$ python3 report/report.py     # report/ filled from the GPU runs: 07-bench-jsonl.txt, 06-ppl-*.txt, 07-ppl-q2_k.txt, 06-answer-*.txt, 07-answer-q2_k.txt, 05-kv-2048.txt, 06-mem-q4-8192.txt, 06-mem-q4-32768.txt
+| file | MB | prefill t/s | decode t/s | perplexity | same answer as fp16 |
+|---|---|---|---|---|---|
+| fp16 | 1266 | 7729 | 186 | 14.1759 | yes |
+| q8_0 | 676 | 7556 | 272 | 14.2080 | yes |
+| q4_k_m | 491 | 7078 | 285 | 14.8279 | yes |
+| q2_k | 415 | 7464 | 318 | 16.2309 | no |
+
+KV cache at -c 2048: 24.00 MiB
+KV cache at -c 8192: 96.00 MiB
+KV cache at -c 32768: 384.00 MiB

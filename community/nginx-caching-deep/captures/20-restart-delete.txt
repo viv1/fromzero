@@ -1,0 +1,68 @@
+$ bash tools/measure/scripts/e12.sh
+$ curl -s -D - -o /dev/null 'http://localhost:18088/a?case=A' | grep X-Cache
+X-Cache-Status: MISS
+$ curl -s -D - -o /dev/null 'http://localhost:18088/a?case=B' | grep X-Cache
+X-Cache-Status: MISS
+$ curl -s -D - -o /dev/null 'http://localhost:18088/a?case=C' | grep X-Cache
+X-Cache-Status: MISS
+$ curl -s -D - -o /dev/null 'http://localhost:18088/a?case=D' | grep X-Cache
+X-Cache-Status: MISS
+$ docker exec fzv-nginx-caching-deep-nginx find /var/cache/nginx/api -type f
+/var/cache/nginx/api/d/27/a4ee92a2ed911cb66ffc0503c3d9827d
+/var/cache/nginx/api/9/94/8f0c6433d07360ff38a4b01c5e13d949
+/var/cache/nginx/api/c/25/03f7e71c99699101beb87a60e79ce25c
+/var/cache/nginx/api/2/e6/d40b89f02ae4c6a243eb2fbca0a14e62
+=== restart the nginx container
+$ docker restart fzv-nginx-caching-deep-nginx
+fzv-nginx-caching-deep-nginx
+$ docker exec fzv-nginx-caching-deep-nginx ps | grep -E 'nginx'
+    1 root      0:00 nginx: master process nginx -g daemon off;
+   20 nginx     0:00 nginx: worker process
+   21 nginx     0:00 nginx: worker process
+   22 nginx     0:00 nginx: worker process
+   23 nginx     0:00 nginx: worker process
+   24 nginx     0:00 nginx: cache manager process
+   25 nginx     0:00 nginx: cache loader process
+$ curl -s -D - -o /dev/null 'http://localhost:18088/a?case=A' | grep X-Cache
+X-Cache-Status: HIT
+=== wait 65 s (the cache loader runs about 60 s after start)
+$ docker exec fzv-nginx-caching-deep-nginx ps | grep -E 'nginx'
+    1 root      0:00 nginx: master process nginx -g daemon off;
+   20 nginx     0:00 nginx: worker process
+   21 nginx     0:00 nginx: worker process
+   22 nginx     0:00 nginx: worker process
+   23 nginx     0:00 nginx: worker process
+   24 nginx     0:00 nginx: cache manager process
+$ curl -s -D - -o /dev/null 'http://localhost:18088/a?case=B' | grep X-Cache
+X-Cache-Status: HIT
+=== delete the file of C by hand
+$ docker exec fzv-nginx-caching-deep-nginx rm /var/cache/nginx/api/c/25/03f7e71c99699101beb87a60e79ce25c
+$ curl -s -D - -o /dev/null 'http://localhost:18088/a?case=C' | grep X-Cache
+X-Cache-Status: MISS
+$ curl -s -D - -o /dev/null 'http://localhost:18088/a?case=C' | grep X-Cache
+X-Cache-Status: HIT
+=== delete the file of D (requested twice just before, so its node is hot)
+$ curl -s -D - -o /dev/null 'http://localhost:18088/a?case=D' | grep X-Cache
+X-Cache-Status: HIT
+$ docker exec fzv-nginx-caching-deep-nginx rm /var/cache/nginx/api/d/27/a4ee92a2ed911cb66ffc0503c3d9827d
+$ curl -s -D - -o /dev/null 'http://localhost:18088/a?case=D' | grep X-Cache
+X-Cache-Status: MISS
+$ curl -s -D - -o /dev/null 'http://localhost:18088/a?case=D' | grep X-Cache
+X-Cache-Status: HIT
+=== nginx log (stderr):
+$ docker logs fzv-nginx-caching-deep-nginx 2>&1 | grep -v ' GET ' | tail -n 15
+2026/11/30 09:59:02 [notice] 1#1: start worker process 22
+2026/11/30 09:59:02 [notice] 1#1: start worker process 23
+2026/11/30 09:59:02 [notice] 1#1: start cache manager process 24
+2026/11/30 09:59:02 [notice] 1#1: start cache loader process 25
+172.20.0.1 - - [30/Nov/2026:09:59:03 +0000] "GET /a?case=A HTTP/1.1" 200 58 "-" "curl/8.14.1" "-"
+2026/11/30 10:00:02 [notice] 25#25: http file cache: /var/cache/nginx/api 0.016M, bsize: 4096
+2026/11/30 10:00:02 [notice] 1#1: signal 17 (SIGCHLD) received from 25
+2026/11/30 10:00:02 [notice] 1#1: cache loader process 25 exited with code 0
+2026/11/30 10:00:02 [notice] 1#1: signal 29 (SIGIO) received
+172.20.0.1 - - [30/Nov/2026:10:00:08 +0000] "GET /a?case=B HTTP/1.1" 200 58 "-" "curl/8.14.1" "-"
+172.20.0.1 - - [30/Nov/2026:10:00:09 +0000] "GET /a?case=C HTTP/1.1" 200 59 "-" "curl/8.14.1" "-"
+172.20.0.1 - - [30/Nov/2026:10:00:09 +0000] "GET /a?case=C HTTP/1.1" 200 59 "-" "curl/8.14.1" "-"
+172.20.0.1 - - [30/Nov/2026:10:00:09 +0000] "GET /a?case=D HTTP/1.1" 200 59 "-" "curl/8.14.1" "-"
+172.20.0.1 - - [30/Nov/2026:10:00:10 +0000] "GET /a?case=D HTTP/1.1" 200 59 "-" "curl/8.14.1" "-"
+172.20.0.1 - - [30/Nov/2026:10:00:10 +0000] "GET /a?case=D HTTP/1.1" 200 59 "-" "curl/8.14.1" "-"

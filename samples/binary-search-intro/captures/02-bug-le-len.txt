@@ -1,0 +1,9 @@
+$ python3 -c "from bug_le import search; print(search([1, 3], 5))"
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    from bug_le import search; print(search([1, 3], 5))
+                                     ~~~~~~^^^^^^^^^^^
+  File "~/fromzero/.fz/scratch/binary-search-intro/measure-2/bug_le.py", line 5, in search
+    if a[mid] < x:
+       ~^^^^^
+IndexError: list index out of range

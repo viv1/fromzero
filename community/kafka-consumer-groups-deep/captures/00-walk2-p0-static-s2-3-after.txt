@@ -1,0 +1,14 @@
+$ NAME=s2 ./run Watcher.java watchers-static s2 group.instance.id=s2
+05:01:13.684 s2 assigned [2, 3]  now [2, 3]
+05:01:14.010 s2 read 440 from [2, 3]
+05:01:15.009 s2 read 33 from [2, 3]
+05:01:16.033 s2 read 34 from [2, 3]
+05:01:17.004 s2 read 33 from [2, 3]
+05:01:18.015 s2 read 33 from [2, 3]
+05:01:19.037 s2 read 34 from [2, 3]
+05:01:20.008 s2 read 33 from [2, 3]
+05:01:21.010 s2 read 33 from [2, 3]
+05:01:22.031 s2 read 34 from [2, 3]
+05:01:23.002 s2 read 33 from [2, 3]
+05:01:23.511 s2 leaving the group
+05:01:23.525 s2 revoked  [2, 3]  now []

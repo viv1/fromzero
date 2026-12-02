@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m2-lab bash -c 'ip netns list'
+red

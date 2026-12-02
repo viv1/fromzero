@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Routing</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+const card = (id, x, y, label, lines, tone) => ({ id, kind: "obj", x, y, w: 230, h: 30 + 15 * lines.length, label, lines, tone });
+Stage.run({
+  title: "A router between two networks",
+  w: 960, h: 500,
+  prompt: "root@netlab:/#",
+  steps: [
+    { caption: "Two networks: <code>10.0.1.0/24</code> on the left, <code>10.0.2.0/24</code> on the right. <b>router</b> has a leg in each; red and blue each have one.",
+      add: [{ id: "lnet", kind: "zone", x: 20, y: 20, w: 450, h: 460, label: "network 10.0.1.0/24" },
+            { id: "rnet", kind: "zone", x: 490, y: 20, w: 450, h: 460, label: "network 10.0.2.0/24" },
+            { id: "red", kind: "node", x: 40, y: 70, w: 190, h: 90, label: "red  10.0.1.2", tone: "bad" },
+            { id: "router", kind: "node", x: 370, y: 70, w: 220, h: 90, label: "router  .1.1 | .2.1", tone: "warn" },
+            { id: "blue", kind: "node", x: 730, y: 70, w: 190, h: 90, label: "blue  10.0.2.2", tone: "svc" },
+            { id: "c1", kind: "arrow", from: "red", to: "router", label: "" },
+            { id: "c2", kind: "arrow", from: "router", to: "blue", label: "" }] },
+    { caption: "Red's routing table knows only its own network, added by the kernel with the address. For <code>10.0.2.2</code> nothing matches.",
+      cmd: "ip -n red route get 10.0.2.2",
+      add: [card("rrt", 40, 200, "red's routes", ["10.0.1.0/24 dev veth-red", "", "get 10.0.2.2:", "Network is unreachable"], "deploy")] },
+    { caption: "A <b>default route</b> catches every address no other route matches, and hands it to a <b>gateway</b> on red's link: the router, <code>10.0.1.1</code>. Blue gets the mirror image.",
+      cmd: "ip -n red route add default via 10.0.1.1",
+      update: [{ id: "rrt", lines: ["10.0.1.0/24 dev veth-red", "default via 10.0.1.1", "get 10.0.2.2:", "via 10.0.1.1 dev veth-red"] }],
+      add: [card("brt", 690, 200, "blue's routes", ["10.0.2.0/24 dev veth-blue", "default via 10.0.2.1"], "deploy")] },
+    { caption: "With <code>ip_forward = 0</code> the router takes red's pings in and <b>drops</b> them: nothing leaves on the blue side, and no error goes back. Red sees only silence.",
+      cmd: "ip netns exec red ping -c3 -W1 10.0.2.2",
+      add: [card("fw", 365, 200, "router", ["net.ipv4.ip_forward = 0", "r-red:  3 requests in", "r-blue: 0 out"], "bad")],
+      flows: [{ from: "red", to: "router", n: 3, color: "deploy" }] },
+    { caption: "Forwarding on: the requests cross to blue, blue replies through its own default route, and the replies arrive with <code>ttl=63</code>: one router lowered 64 by one.",
+      cmd: "ip netns exec red ping -c3 10.0.2.2",
+      update: [{ id: "fw", tone: "#2f9e6b", lines: ["net.ipv4.ip_forward = 1", "forwards both ways", "TTL 64 -> 63"] }],
+      add: [card("res", 40, 360, "red sees", ["ttl=63  0% packet loss"], "#2f9e6b")],
+      flows: [{ from: "red", to: "blue", n: 3, color: "deploy" }, { from: "blue", to: "red", n: 3, color: "svc" }] },
+    { caption: "Delete blue's default route. The requests still reach blue, but blue has <b>no route back</b> to <code>10.0.1.2</code>, so no reply leaves it. From red it looks exactly like the router dropping them.",
+      cmd: "ip -n blue route del default",
+      update: [{ id: "brt", tone: "bad", lines: ["10.0.2.0/24 dev veth-blue", "(no default)"] },
+               { id: "res", tone: "bad", lines: ["100% packet loss"] }],
+      flows: [{ from: "red", to: "blue", n: 3, color: "deploy" }] },
+    { caption: "The most specific route wins. A <code>/25</code> for half of blue's network beats <code>default</code> (<code>/0</code>): <code>10.0.2.200</code> now goes straight out of <code>veth-red</code>, while <code>10.0.2.2</code> still goes via the router (blue's default route is back).",
+      cmd: "ip -n red route add 10.0.2.128/25 dev veth-red",
+      update: [{ id: "brt", tone: "deploy", lines: ["10.0.2.0/24 dev veth-blue", "default via 10.0.2.1"] },
+               { id: "res", tone: "#2f9e6b", lines: ["ttl=63  0% packet loss"] },
+               { id: "rrt", h: 105, lines: ["10.0.1.0/24 dev veth-red", "10.0.2.128/25 dev veth-red", "default via 10.0.1.1", "get .200: dev veth-red", "get .2:   via 10.0.1.1"] }] },
+    { caption: "The model: each machine looks up the destination, takes the <b>longest matching route</b>, and sends to the link or the gateway it names. Routers forward only when allowed, and <b>every reply needs a route back</b>.",
+      focus: ["red", "router", "blue", "rrt", "brt"] },
+  ],
+});
+</script></body></html>

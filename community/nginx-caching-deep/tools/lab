@@ -1,0 +1,771 @@
+#!/usr/bin/env python3
+"""lab — the lab script for "nginx: HTTP Caching in Depth".
+
+  ./lab                 the practicals, and what each one needs
+  ./lab setup pN        get what pN needs that isn't its topic (files, containers); safe to run again
+  ./lab check pN        checks your work for pN; sends requests, never changes your files
+  ./lab reset pN        a clean start at pN: new containers, and your files moved into a new folder
+  ./lab update          get the newest copy of this script
+
+Every command setup, reset and update run, with its output, is in lab.log; -v shows them as they run.
+Your book opens at another address than http://localhost:8800? LAB_BOOK=http://<address> ./lab ...
+"""
+import json
+import os
+import random
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+
+G, R, Y, D, X = ("\033[32m", "\033[31m", "\033[33m", "\033[2m", "\033[0m") if sys.stdout.isatty() else ("",) * 5
+SLUG = "nginx-caching-deep"
+NGINX = os.environ.get("CACHE_NGINX", "cache-nginx")       # container names; the network and volume are setup's own
+ORIGIN = os.environ.get("CACHE_ORIGIN", "cache-origin")
+NET = os.environ.get("CACHE_NET", "cache-net")
+GOCACHE = os.environ.get("CACHE_GOCACHE", "cache-gobuild")
+PORT = os.environ.get("CACHE_PORT", "8088")
+NGINX_IMAGE, GO_IMAGE = "nginx:1.30.8-alpine", "golang:1.27.4-alpine"
+LABEL = f"fromzero.course={SLUG}"                          # on what setup creates; reset removes only what has it
+WS = os.path.dirname(os.path.realpath(__file__))           # the workspace: the lab script lives in ~/nginx-caching
+BOOK = os.environ.get("LAB_BOOK", "http://localhost:8800").rstrip("/") + "/" + SLUG
+SELF_URL = BOOK + "/tools/lab"
+VERBOSE = "-v" in sys.argv[1:]
+LOG = os.path.join(WS, "lab.log")
+logging = False
+results = []
+FILES_P0 = {"origin/main.go": "labs/lab-00-a-cache-in-front/origin/main.go",
+            "origin/go.mod": "labs/lab-00-a-cache-in-front/origin/go.mod",
+            "nginx/api.conf": "labs/lab-00-a-cache-in-front/nginx/api.conf"}
+SHOP_NGINX = os.environ.get("SHOP_NGINX", "shop-nginx")     # the capstone's own names: the learner creates these
+SHOP_API = os.environ.get("SHOP_API", "shop-api")
+SHOP_NET = os.environ.get("SHOP_NET", "shop-net")
+SHOP_PORT = os.environ.get("SHOP_PORT", "8089")
+FILES_P1 = {"origin/account.go": "labs/lab-01-keep-users-apart/origin/account.go"}
+
+
+def check(ok, msg, hint=""):
+    results.append(bool(ok))
+    print(f"  {G + 'PASS' + X if ok else R + 'FAIL' + X} {msg}")
+    if not ok and hint:
+        print(f"       {D}{hint}{X}")
+    return bool(ok)
+
+
+def sh(args, timeout=60):
+    """Run a command that only looks (docker inspect, INFO); during setup and reset it goes to lab.log too."""
+    try:
+        r = subprocess.run(args, capture_output=True, text=True, timeout=timeout, cwd=WS)
+        rc, out = r.returncode, (r.stdout + r.stderr).strip()
+    except subprocess.TimeoutExpired:
+        rc, out = 124, f"no answer after {timeout} s"
+    except FileNotFoundError:
+        rc, out = 127, f"{args[0]}: not found"
+    if logging:
+        with open(LOG, "a") as log:
+            log.write(f"$ {' '.join(args)}\n{out}\n[exit {rc}]\n")
+    return rc, out
+
+
+def inspect(name, kind="container"):
+    rc, out = sh(["docker", "inspect", "--type", kind, name])
+    return json.loads(out)[0] if rc == 0 else None
+
+
+def labels(record, kind="container"):
+    return ((record or {}).get("Config", {}) if kind == "container" else (record or {})).get("Labels") or {}
+
+
+def ours(lab):
+    k, v = LABEL.split("=")
+    return lab.get(k) == v
+
+
+def step(text):
+    """One plain line for the learner per step of setup or reset."""
+    print(f"  {text}", flush=True)
+
+
+def done(text, start=None):
+    step(f"{G}✓{X} {text}" + (f" ({round(time.monotonic() - start)} s)" if start is not None else ""))
+
+
+def log_header():
+    global logging
+    logging = True
+    with open(LOG, "a") as log:
+        log.write(f"\n==== {time.strftime('%Y-%m-%d %H:%M:%S')}  ./lab {' '.join(sys.argv[1:])}\n")
+
+
+def run(cmd, timeout=600):
+    """Run a command in the workspace quietly: it and its whole output go to lab.log (and to the screen with -v).
+    If it fails, show the command and the last lines of its output, and stop the lab script."""
+    tail = []
+    with open(LOG, "a") as log:
+        log.write(f"$ {cmd}\n")
+        log.flush()
+        if VERBOSE:
+            print(f"  {D}${X} {cmd}", flush=True)
+        p = subprocess.Popen(cmd, shell=True, cwd=WS, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                             start_new_session=True)  # its own process group, so a timeout stops all of it
+
+        def copy():                                  # in a thread, so the timeout holds while nothing is printed
+            for line in p.stdout:
+                log.write(line)
+                tail[:] = (tail + [line.rstrip("\n")])[-8:]
+                if VERBOSE:
+                    print(line, end="", flush=True)
+        reader = threading.Thread(target=copy, daemon=True)
+        reader.start()
+        try:
+            rc = p.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, 9)
+            p.wait()
+            rc = 124
+            tail.append(f"(no answer after {timeout} s, so it was stopped)")
+        reader.join(5)
+        log.write(f"[exit {rc}]\n")
+    if rc != 0:
+        print(f"  {R}failed (exit {rc}){X}: {cmd}")
+        for line in tail:
+            print(f"    {line}")
+        if BOOK in cmd:
+            print(f"  is your book open at another address than {BOOK.rsplit('/', 1)[0]}? Then run "
+                  "LAB_BOOK=http://localhost:<port> ./lab ...")
+        print(f"  the whole run is in {LOG}; fix what it says and run the same ./lab command again")
+        sys.exit(1)
+
+
+def fetch(path, dest):
+    """Download a file the book serves into the workspace. Never overwrites: a file you already have may hold your
+    changes, so it's kept and said so."""
+    if os.path.exists(os.path.join(WS, dest)):
+        step(f"{D}kept your {dest} (delete it first for a fresh copy){X}")
+        return False
+    run(f"curl -fsS --create-dirs -o {dest} {BOOK}/{path}")
+    return True
+
+
+def port_free(port):
+    import socket
+    with socket.socket() as s:
+        return s.connect_ex(("127.0.0.1", int(port))) != 0
+
+
+def refuse_unlabelled(verb):
+    """A container, network or volume with our names but without our label may be the learner's own: stop."""
+    found = []
+    for name, kind in ((NGINX, "container"), (ORIGIN, "container"), (NET, "network"), (GOCACHE, "volume")):
+        rec = inspect(name, kind)
+        if rec and not ours(labels(rec, kind)):
+            found.append((name, kind))
+    if not found:
+        return
+    print(f"{R}found {', '.join(f'the {k} {n}' for n, k in found)} without the label {LABEL}{X}.\n"
+          f"./lab setup didn't create {'them' if len(found) > 1 else 'it'}, so {verb} won't touch "
+          f"{'them' if len(found) > 1 else 'it'}. Nothing was changed.\n"
+          "If it's this course's, made by hand: remove it yourself, then run the same ./lab command again.\n"
+          "If it's something of yours: rename it, or use other names here, e.g.\n"
+          "  CACHE_NGINX=my-nginx CACHE_ORIGIN=my-origin CACHE_NET=my-net CACHE_GOCACHE=my-gobuild ./lab setup p0")
+    sys.exit(1)
+
+
+def wait_origin():
+    """Wait until the origin has compiled and listens (it answers /health inside its own container)."""
+    run(f"until docker exec {ORIGIN} wget -q -O- http://127.0.0.1:9000/health 2>/dev/null | grep -q ok; do "
+        f"docker inspect -f '{{{{.State.Running}}}}' {ORIGIN} | grep -q true || {{ docker logs --tail 20 {ORIGIN}; exit 1; }}; "
+        "sleep 1; done", timeout=600)
+
+
+def setup_p0(alone=True, files=True):
+    log_header()
+    if not shutil.which("docker"):
+        print(f"{R}docker isn't installed{X}: see https://docs.docker.com/engine/install/, then ./lab setup p0 again")
+        sys.exit(1)
+    refuse_unlabelled("setup")
+    for dest, path in FILES_P0.items() if files else ():
+        if fetch(path, dest):
+            done(f"{dest} in your workspace")
+    if inspect(NET, "network") is None:
+        run(f"docker network create --label {LABEL} {NET}")
+    if inspect(GOCACHE, "volume") is None:
+        run(f"docker volume create --label {LABEL} {GOCACHE}")
+    start = time.monotonic()
+    if inspect(ORIGIN) is None:
+        step("starting the slow API (the first time it downloads Go and compiles: a minute or two, plus the download)...")
+        run(f"docker run -d --name {ORIGIN} --label {LABEL} --network {NET} --network-alias cache-origin "
+            f'-v "{WS}/origin:/src" -w /src -v {GOCACHE}:/root/.cache/go-build {GO_IMAGE} go run .')
+    elif not inspect(ORIGIN)["State"]["Running"]:
+        run(f"docker start {ORIGIN}")
+    wait_origin()
+    done(f"Go 1.27.4 running your origin/main.go in a container named {ORIGIN}", start)
+    if inspect(NGINX) is None:
+        if not port_free(PORT):
+            print(f"{R}something on this computer already listens on port {PORT}{X}: choose a free one, e.g.\n"
+                  f"  CACHE_PORT=8098 ./lab setup p0\nand use that port in the practicals' commands")
+            sys.exit(1)
+        run(f"docker run -d --name {NGINX} --label {LABEL} --network {NET} -p 127.0.0.1:{PORT}:80 "
+            f'-v "{WS}/nginx:/etc/nginx/conf.d:ro" {NGINX_IMAGE}')
+    elif not inspect(NGINX)["State"]["Running"]:
+        run(f"docker start {NGINX}")
+    run(f"until curl -fsS http://127.0.0.1:{PORT}/health | grep -q ok; do sleep 0.5; done", timeout=60)
+    done(f"nginx 1.30.8 in a container named {NGINX}, on port {PORT} of this computer")
+    if alone:
+        print(f"\n{G}ready for p0{X}. Next:  curl http://localhost:{PORT}/products/1\n"
+              f"{D}every command is in lab.log (./lab setup p0 -v shows them as they run){X}")
+
+
+def setup_p1():
+    setup_p0(alone=False)
+    new = False
+    for dest, path in FILES_P1.items():
+        if fetch(path, dest):
+            done(f"{dest} in your workspace")
+            new = True
+    if new:
+        start = time.monotonic()
+        step("restarting the API with it (it compiles again: a few seconds, longer if its first build isn't cached)...")
+        run(f"docker restart -t 1 {ORIGIN}")
+        wait_origin()
+        done(f"{ORIGIN} restarted", start)
+    print(f"\n{G}ready for p1{X}. Next:  curl -i -b session=alice http://localhost:{PORT}/account")
+
+
+SETUP = {"p0": setup_p0, "p1": setup_p1}
+P0_CONF = """proxy_cache_path /var/cache/nginx/api levels=1:2 keys_zone=api:10m
+                 inactive=10m max_size=100m use_temp_path=off;
+
+server {
+    listen 80;
+
+    location / {
+        proxy_pass http://cache-origin:9000;
+    }
+
+    location /products/ {
+        proxy_pass http://cache-origin:9000;
+        proxy_cache api;
+        proxy_cache_valid 200 60s;
+        add_header X-Cache-Status $upstream_cache_status always;
+    }
+}
+"""
+P0_GO = ('\tw.Header().Set("Content-Type", "application/json")\n',
+         '\tw.Header().Set("Content-Type", "application/json")\n\tw.Header().Set("Cache-Control", "max-age=5")\n')
+
+
+def solve_p0():
+    """P0's solutions, copied from its page: the cache config, and the API's Cache-Control."""
+    with open(os.path.join(WS, "nginx/api.conf"), "w") as f:
+        f.write(P0_CONF)
+    path = os.path.join(WS, "origin/main.go")
+    src = open(path).read()
+    with open(path, "w") as f:
+        f.write(src.replace(*P0_GO))
+    done("P0's solutions: nginx/api.conf and Cache-Control in origin/main.go")
+
+
+SOLUTIONS = {"p0": solve_p0}            # the earlier practicals' solutions, replayed by reset, in order
+FIRST_RESETTABLE = 0
+
+
+def reset_p2():
+    """The capstone starts from an empty folder: remove what its page creates, move the folder away."""
+    log_header()
+    found = [(n, k) for n, k in ((SHOP_NGINX, "container"), (SHOP_API, "container"), (SHOP_NET, "network")) if inspect(n, k)]
+    foreign = [(n, k) for n, k in found if not ours(labels(inspect(n, k), k))]
+    if foreign:
+        print(f"{R}found {', '.join(f'the {k} {n}' for n, k in foreign)} without the label {LABEL}{X}, so reset won't "
+              "touch anything. Nothing was changed.\nIf it's this course's, made without the label: remove it yourself, "
+              "then run ./lab reset p2 again.\nIf it's something of yours: rename it.")
+        sys.exit(1)
+    if found:
+        print(f"This removes {', '.join(f'the {k} {n}' for n, k in found)} (nginx's cache goes with its container).")
+    print(f"Your files in {os.path.join(WS, 'capstone')} move into a new folder before-reset-<date>/; nothing is deleted.")
+    if "--yes" not in sys.argv and input("Go on? [y/N] ").strip().lower() != "y":
+        sys.exit(1)
+    for n, k in found:
+        run(f"docker rm -f {n}" if k == "container" else f"docker network rm {n}")
+    if os.path.isdir(os.path.join(WS, "capstone")):
+        keep = os.path.join(WS, f"before-reset-{time.strftime('%Y%m%d-%H%M%S')}")
+        os.makedirs(keep, exist_ok=True)
+        shutil.move(os.path.join(WS, "capstone"), os.path.join(keep, "capstone"))
+        done(f"your files are in {os.path.basename(keep)}/")
+    for sub in ("origin", "nginx"):                        # what the page's mkdir makes, so the start is the same
+        os.makedirs(os.path.join(WS, "capstone", sub), exist_ok=True)
+    print(f"\n{G}reset to the start of p2{X}: an empty capstone/ folder, with origin/ and nginx/ in it")
+
+
+def reset(p):
+    if p == "p2":
+        return reset_p2()
+    log_header()
+    refuse_unlabelled("reset")
+    boxes = [n for n in (NGINX, ORIGIN) if inspect(n)]
+    print((f"This removes {' and '.join('the container ' + n for n in boxes)} and creates them again (nginx's cache goes "
+           "with its container)." if boxes else "This creates the containers (there are none now).") + f"\nYour files in {WS} (origin/ and nginx/) move into a new "
+          "folder before-reset-<date>/; nothing is deleted.")
+    if "--yes" not in sys.argv and input("Go on? [y/N] ").strip().lower() != "y":
+        sys.exit(1)
+    if boxes:
+        run("docker rm -f " + " ".join(boxes))
+    keep = f"before-reset-{time.strftime('%Y%m%d-%H%M%S')}"
+    for d in ("origin", "nginx"):
+        if os.path.isdir(os.path.join(WS, d)):
+            os.makedirs(os.path.join(WS, keep), exist_ok=True)
+            shutil.move(os.path.join(WS, d), os.path.join(WS, keep, d))
+    if os.path.isdir(os.path.join(WS, keep)):
+        done(f"your files are in {keep}/")
+    n = int(p[1:])
+    if n >= 1:
+        for dest, path in FILES_P0.items():
+            if fetch(path, dest):
+                done(f"{dest} in your workspace")
+        solve_p0()
+    setup_p0(alone=False, files=n < 1)
+    if n >= 1:
+        for dest, path in FILES_P1.items():
+            if fetch(path, dest):
+                done(f"{dest} in your workspace")
+        run(f"docker restart -t 1 {ORIGIN}")
+        wait_origin()
+    print(f"\n{G}reset to the start of {p}{X}")
+
+
+def update():
+    me = os.path.realpath(__file__)
+    log_header()
+    run(f"curl -fsSo {me}.new {SELF_URL}")
+    os.replace(me + ".new", me)
+    os.chmod(me, 0o755)
+    print(f"{G}updated{X}")
+
+
+def get(path, headers=None, method="GET", port=None):
+    """(status, headers, body, seconds) of one request to nginx; status 0 if nginx didn't answer."""
+    req = urllib.request.Request(f"http://localhost:{port or PORT}{path}", headers=headers or {}, method=method)
+    t = time.monotonic()
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            return r.status, r.headers, r.read().decode(), time.monotonic() - t
+    except urllib.error.HTTPError as e:
+        return e.code, e.headers, e.read().decode(errors="replace"), time.monotonic() - t
+    except OSError:
+        return 0, {}, "", time.monotonic() - t
+
+
+def lab_running():
+    ok = check(shutil.which("docker"), "docker is installed", "see https://docs.docker.com/engine/install/")
+    for name in (NGINX, ORIGIN):
+        rec = inspect(name) if ok else None
+        ok = ok and check(rec, f"a container named {name} exists", "./lab setup p0")
+        ok = ok and check(rec["State"]["Running"], f"{name} is running", f"docker logs {name}; then docker start {name}")
+    return ok
+
+
+def refused(container):
+    """The [emerg] line nginx logged when it refused the last reload (it keeps running the old config, and nginx -t
+    and nginx -T, which read the files, can't tell), or "" when the last reload was taken."""
+    _, started = sh(["docker", "inspect", "-f", "{{.State.StartedAt}}", container])
+    _, log = sh(["docker", "logs", "--since", started.strip(), container])   # this run only: a restart starts afresh
+    lines = log.splitlines()
+    last = max((i for i, l in enumerate(lines) if "signal process started" in l or "reconfiguring" in l), default=-1)
+    return next((l.strip() for l in lines[last + 1:] if "[emerg]" in l), "")
+
+
+def config_valid(rc, container):
+    emerg = refused(container)
+    check(rc == 0 and not emerg, "nginx's config is valid",
+          f"nginx refused the last reload and still runs the old config: {emerg[-160:]}. "
+          f"docker restart {container} starts it with the new one" if emerg else f"docker exec {container} nginx -t")
+
+
+SIZE = {"": 1, "k": 1024, "m": 1024 ** 2, "g": 1024 ** 3}
+TIME = {"ms": 0.001, "": 1, "s": 1, "m": 60, "h": 3600, "d": 86400}
+
+
+def cache_line(conf, folder):
+    """The parameters of the proxy_cache_path for `folder`, as {name: value} with sizes in bytes and times in seconds,
+    whatever the spelling (10m, 10M, 10240k; 1h, 60m, 3600s, 3600), or None if there's no such line."""
+    m = re.search(r"^\s*proxy_cache_path\s+" + re.escape(folder) + r"/?\s([^;]*);", conf, re.M)
+    if not m:
+        return None, ""
+    got = {}
+    for k, v in re.findall(r"\b(\w+)=(\S+)", m.group(1)):
+        v = v.lower()
+        if k == "keys_zone" and ":" in v:
+            got["zone"], v = v.split(":", 1)
+            k = "zone_size"
+        n = re.fullmatch(r"(\d+)(k|m|g)?", v) if k in ("zone_size", "max_size") else re.fullmatch(r"(\d+)(ms|s|m|h|d)?", v) if k == "inactive" else None
+        if n:
+            v = int(n.group(1)) * (SIZE if k != "inactive" else TIME)[n.group(2) or ""]
+        got[k] = v
+    return got, " ".join(m.group(1).split())
+
+
+def p0():
+    if not lab_running():
+        return
+    st, _, body, _ = get("/health")
+    if not check(st == 200 and body.strip() == "ok", "nginx passes /health to the origin",
+                 f"got {st or 'no answer'}: docker exec {NGINX} nginx -t, and docker logs {ORIGIN}"):
+        return
+    rc, conf = sh(["docker", "exec", NGINX, "nginx", "-T"])
+    config_valid(rc, NGINX)
+    got, path = cache_line(conf, "/var/cache/nginx/api")
+    check(got and got.get("zone") == "api" and got.get("zone_size") == 10 * 1024 ** 2 and got.get("inactive") == 600
+          and got.get("max_size") == 100 * 1024 ** 2 and got.get("use_temp_path") == "off",
+          "proxy_cache_path: /var/cache/nginx/api, zone api of 10 MB, 10 minutes unasked, 100 MB at most, temp files in place",
+          f"got {path or 'no proxy_cache_path for /var/cache/nginx/api'}: task 2's requirements")
+    check(re.search(r"^\s*proxy_cache\s+api\s*;", conf, re.M), "proxy_cache api is used", "task 2's requirements")
+    check(re.search(r"proxy_cache_path\s[^;]*\blevels=1:2\b", conf), "two folder levels: levels=1:2", "task 2's requirements")
+    check(re.search(r"^\s*proxy_cache_valid\s+200\s+(60s?|1m)\s*;", conf, re.M), "a 200 is kept 60 seconds when the API says nothing",
+          "proxy_cache_valid 200 60s;")
+    url = f"/products/check-{random.randrange(10**9)}"
+    s1, h1, b1, _ = get(url)
+    s2, h2, b2, _ = get(url)
+    x1, x2 = h1.get("X-Cache-Status"), h2.get("X-Cache-Status")
+    check(s1 == 200 and x1 == "MISS", "the first request for a new URL is a MISS",
+          f"got status {s1}, X-Cache-Status: {x1} (no header? add_header X-Cache-Status $upstream_cache_status always, then nginx -s reload)")
+    check(x2 == "HIT" and b1 == b2, "the second request is a HIT with the same answer",
+          f"X-Cache-Status: {x2}. MISS again? Look for a response header that stops caching: curl -si http://localhost:{PORT}/products/1")
+    check("Set-Cookie" not in h1, "the origin sends no Set-Cookie with a product",
+          "task 5: remove it from origin/main.go, docker restart " + ORIGIN)
+    check("max-age=5" in (h1.get("Cache-Control") or ""), "the origin sends Cache-Control: max-age=5",
+          f"got {h1.get('Cache-Control')}: task 4 in origin/main.go, then docker restart {ORIGIN}")
+    if x2 == "HIT":
+        time.sleep(6.5)
+        _, h3, b3, _ = get(url)
+        check(h3.get("X-Cache-Status") == "EXPIRED" and b3 != b1, "after 6 seconds the copy has expired and a new answer was computed",
+              f"X-Cache-Status: {h3.get('X-Cache-Status')}")
+    _, hh, _, _ = get("/health")
+    check(hh.get("X-Cache-Status") in (None, "", "-"), "/health isn't cached", "only location /products/ has proxy_cache")
+
+
+CHECKS = {"p0": p0}
+
+
+def p1():
+    """Two states: with the API running, whose answer is whose; with it stopped, does the copy keep going out."""
+    if not (check(shutil.which("docker"), "docker is installed", "see https://docs.docker.com/engine/install/")
+            and check((inspect(NGINX) or {}).get("State", {}).get("Running"), f"{NGINX} is running", "./lab setup p1")):
+        return
+    rec = inspect(ORIGIN)
+    if not check(rec, f"a container named {ORIGIN} exists", "./lab setup p1"):
+        return
+    rc, conf = sh(["docker", "exec", NGINX, "nginx", "-T"])
+    if rec["State"]["Running"]:
+        config_valid(rc, NGINX)
+        st, _, body, _ = get("/health")
+        if not check(st == 200 and body.strip() == "ok", "nginx passes /health to the origin",
+                     f"got {st or 'no answer'}: is the origin still compiling? docker logs --tail 5 {ORIGIN}"):
+            return
+        p1_running(conf)
+        step(f"{D}now docker stop {ORIGIN}, and run this again: it checks the other half{X}")
+    else:
+        p1_stopped()
+
+
+def body_user(body):
+    try:
+        return json.loads(body).get("user")
+    except ValueError:
+        return None
+
+
+STALE_WORDS = {"error", "timeout", "updating", "http_500", "http_502", "http_503", "http_504"}
+
+
+def stale_words(conf):
+    """The words of every proxy_cache_use_stale in the config, comments left out."""
+    return set(re.sub(r"#.*", "", " ".join(re.findall(r"^\s*proxy_cache_use_stale\s+([^;]*);", conf, re.M))).split())
+
+
+def p1_running(conf):
+    rnd = random.randrange(10**9)
+    for path in ("/account", "/recommendations"):
+        _, h, a, _ = get(path, {"Cookie": "session=alice"})
+        _, _, b, _ = get(path, {"Cookie": "session=bob"})
+        _, _, c, _ = get(path)
+        _, _, d, _ = get(path, {"Cookie": "session=alice"})
+        check([body_user(x) for x in (a, b, c, d)] == ["alice", "bob", "nobody", "alice"],
+              f"{path}: alice, bob and nobody each get their own answer",
+              f"got {[body_user(x) for x in (a, b, c, d)]} for alice, bob, nobody, alice: task 4")
+        check("private" in (h.get("Cache-Control") or ""), f"{path}: the API says Cache-Control: private",
+              "task 3 (origin/account.go), then docker restart " + ORIGIN)
+    url = f"/products/check-{rnd}"
+    _, h1, b1, _ = get(url, {"Cookie": "session=alice"})
+    _, h2, b2, _ = get(url)
+    check(h1.get("X-Cache-Status") == "BYPASS", "a request with a session cookie doesn't use the cache",
+          f"X-Cache-Status: {h1.get('X-Cache-Status')}: proxy_cache_bypass, task 4")
+    check(h2.get("X-Cache-Status") == "MISS" and b1 != b2, "and its answer isn't kept for the next person",
+          f"X-Cache-Status: {h2.get('X-Cache-Status')}, the same answer: {b1 == b2}: proxy_no_cache, task 4")
+    _, h3, _, _ = get(f"/products/auth-{rnd}", {"Authorization": "Bearer alice"})
+    check(h3.get("X-Cache-Status") == "BYPASS", "a request with an Authorization header doesn't use the cache either",
+          f"X-Cache-Status: {h3.get('X-Cache-Status')}: $http_authorization, task 4")
+    _, h4, _, _ = get(f"/products/auth-{rnd}")
+    check(h4.get("X-Cache-Status") == "MISS", "and that answer isn't kept", f"X-Cache-Status: {h4.get('X-Cache-Status')}")
+    _, h6, b6, _ = get(f"/products/zero-{rnd}", {"Cookie": "session=0"})
+    _, h7, b7, _ = get(f"/products/zero-{rnd}")
+    check(h6.get("X-Cache-Status") == "BYPASS" and h7.get("X-Cache-Status") == "MISS" and b6 != b7,
+          "a cookie whose value is 0 counts as logged in", f"session=0: {h6.get('X-Cache-Status')}, then no cookie: "
+          f"{h7.get('X-Cache-Status')} (BYPASS and MISS expected): the map, task 4")
+    need = STALE_WORDS - stale_words(conf)
+    check(not need, "the old copy is sent for errors, timeouts, 500s and during a refresh",
+          f"missing from proxy_cache_use_stale: {' '.join(sorted(need))}: task 5")
+    s = f"/products/stampede-{rnd}"
+    got = []
+    ts = [threading.Thread(target=lambda: got.append(get(s)[2])) for _ in range(10)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    check(len(set(got)) == 1, "10 people asking for a new product at once share one answer", f"{len(set(got))} different answers: proxy_cache_lock on, task 5")
+    get("/products/keep")
+    _, h5, _, _ = get("/products/keep")
+    check(h5.get("X-Cache-Status") in ("HIT", "UPDATING", "STALE"), "/products/keep has a copy (for the other half)", f"X-Cache-Status: {h5.get('X-Cache-Status')}")
+
+
+def p1_stopped():
+    time.sleep(6)                        # so the copy made while the API ran has certainly expired (max-age=5)
+    st, h, b, t = get("/products/keep")
+    check(st == 200 and h.get("X-Cache-Status") in ("STALE", "UPDATING"), "with the API stopped, /products/keep still answers, from its stale copy",
+          f"got {st}, X-Cache-Status: {h.get('X-Cache-Status')}: proxy_cache_use_stale, task 5 (a copy must exist: run the check with the API running first)")
+    check(t < 1, "and at once", f"it took {t:.1f} s: proxy_cache_background_update on, task 5")
+    st, _, b, t = get("/account", {"Cookie": "session=alice"})
+    check(st in (502, 504), "with the API stopped, /account is an error: nothing of alice's was kept", f"got {st}: tasks 3 and 4")
+    check(t < 4, "and it doesn't make alice wait", f"it took {t:.1f} s: proxy_connect_timeout, task 5")
+
+
+CHECKS["p1"] = p1
+
+
+def shop(path, headers=None):
+    return get(path, headers, port=SHOP_PORT)
+
+
+def field(body, name):
+    try:
+        return json.loads(body).get(name)
+    except (ValueError, AttributeError):
+        return None
+
+
+def together(n, path):
+    """n requests for path at once: a list of (status, headers, body, seconds)."""
+    got = []
+    ts = [threading.Thread(target=lambda: got.append(shop(path))) for _ in range(n)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    return got
+
+
+def xc(h):
+    return h.get("X-Cache-Status")
+
+
+def shop_up():
+    for _ in range(60):
+        if shop("/health")[0] == 200:
+            return True
+        time.sleep(1)
+    return False
+
+
+def p2():
+    """The capstone: answers kept, users apart, load, a failing and a slow API, a secret refresh, a dead API."""
+    if not check(shutil.which("docker"), "docker is installed", "see https://docs.docker.com/engine/install/"):
+        return
+    for name in (SHOP_API, SHOP_NGINX):
+        rec = inspect(name)
+        if not (check(rec, f"a container named {name} exists", "task 1 (the API) and task 2 (nginx)") and
+                check(rec["State"]["Running"], f"{name} is running", f"docker logs {name}; then docker start {name}")):
+            return
+    rc, conf = sh(["docker", "exec", SHOP_NGINX, "nginx", "-T"])
+    config_valid(rc, SHOP_NGINX)
+    if not check(shop_up(), "nginx passes /health to the API", f"docker logs --tail 5 {SHOP_API}"):
+        return
+    sh(["docker", "exec", SHOP_API, "rm", "-f", "/tmp/fail", "/tmp/slow"])
+    r = random.randrange(10**9)
+    got, path = cache_line(conf, "/var/cache/nginx/shop")
+    check(got and got.get("zone") == "shop" and got.get("zone_size") == 10 * 1024 ** 2
+          and got.get("max_size") == 100 * 1024 ** 2 and got.get("inactive") == 3600,
+          "the cache: /var/cache/nginx/shop, zone shop of 10 MB, 100 MB at most, 1 hour", f"got {path or 'no proxy_cache_path'}: task 2")
+    p2_copies(r)
+    p2_users(r)
+    p2_load(r)
+    p2_broken(r, conf)
+    p2_refresh(r)
+    p2_log()
+    p2_dead(r)
+
+
+def p2_copies(r):
+    print("  -- what is kept")
+    _, h1, b1, t1 = shop(f"/products/{r}")
+    _, h2, b2, _ = shop(f"/products/{r}")
+    check(t1 >= 0.28, "the API takes 300 ms or more to compute an answer", f"it took {t1 * 1000:.0f} ms: time.Sleep, task 1")
+    check((xc(h1), xc(h2)) == ("MISS", "HIT") and b1 == b2, "a product: MISS, then HIT with the same answer",
+          f"got {xc(h1)}, {xc(h2)}: proxy_cache and add_header, task 2")
+    check("max-age=2" in (h1.get("Cache-Control") or ""), "a product says max-age=2", f"got {h1.get('Cache-Control')}: task 1")
+    u = f"/feed?{r}"
+    _, h1, b1, _ = shop(u)
+    _, h2, b2, _ = shop(u)
+    check(not h1.get("Cache-Control"), "/feed says nothing about caching", f"got {h1.get('Cache-Control')}: task 1")
+    check((xc(h1), xc(h2)) == ("MISS", "HIT") and b1 == b2, "/feed: MISS, then HIT", f"got {xc(h1)}, {xc(h2)}: proxy_cache_valid, task 2")
+    time.sleep(3.5)
+    _, h3, _, _ = shop(u)
+    check(xc(h3) in ("STALE", "UPDATING", "EXPIRED"), "/feed's copy has expired after 3 seconds", f"got {xc(h3)}: proxy_cache_valid 200 1s, task 2")
+    _, hh, _, _ = shop("/health")
+    check(xc(hh) in (None, "", "-"), "/health isn't cached", "a location of its own, proxy_cache off")
+
+
+def p2_users(r):
+    print("  -- whose answer")
+    alice, bob = {"Cookie": "session=alice"}, {"Cookie": "session=bob"}
+    bearer, zero = {"Authorization": "Bearer carol"}, {"Cookie": "session=0"}
+    ans = [field(shop("/account", h)[2], "user") for h in (alice, bob, {}, bearer, zero, alice)]
+    check(ans == ["alice", "bob", "nobody", "carol", "0", "alice"], "/account: six requests, each its own answer",
+          f"got {ans}, for alice, bob, nobody, Bearer carol, session=0, alice: tasks 1 and 3; config right? a leaked copy may be left: task 6's delete")
+    _, h, _, _ = shop("/account", alice)
+    check("private" in (h.get("Cache-Control") or ""), "the API says private for /account", "task 1")
+    for who, hd in (("a session cookie", alice), ("an Authorization header", bearer), ("a cookie of 0", zero)):
+        u = f"/products/{random.randrange(10**9)}"
+        _, ha, ba, _ = shop(u, hd)
+        _, hb, bb, _ = shop(u)
+        check(xc(ha) == "BYPASS" and xc(hb) == "MISS" and field(ba, "answer") != field(bb, "answer"),
+              f"{who}: the cache isn't used, and nothing is left for the next person",
+              f"got {xc(ha)}, then {xc(hb)} (BYPASS, MISS expected): task 3")
+    u = f"/products/{random.randrange(10**9)}"
+    _, _, ba, _ = shop(u, {"Host": "a.example"})
+    _, _, bb, _ = shop(u, {"Host": "b.example"})
+    check((field(ba, "host"), field(bb, "host")) == ("a.example", "b.example"), "two hosts, two answers",
+          f"got {field(ba, 'host')}, {field(bb, 'host')}: proxy_set_header Host and the key, task 2")
+
+
+def p2_load(r):
+    print("  -- 50 at once")
+    u = f"/products/new-{r}"
+    got = together(50, u)
+    n = len({g[2] for g in got})
+    check(n == 1, "50 requests for a new product: the API computed 1 answer", f"{n} different answers: proxy_cache_lock, task 4")
+    time.sleep(3.5)
+    got = together(50, u)
+    n, slow = len({g[2] for g in got}), max(g[3] for g in got)
+    check(n <= 2 and slow < 1, "50 requests for an expired one: answered at once, 1 refresh at most",
+          f"{n} different answers, the slowest {slow:.1f} s: proxy_cache_use_stale updating, proxy_cache_background_update, task 4")
+
+
+def p2_broken(r, conf):
+    print("  -- an API that fails, then one that hangs (the checker makes it: /tmp/fail and /tmp/slow in its container)")
+    need = STALE_WORDS - stale_words(conf)
+    check(not need, "the old copy is sent for errors, timeouts, 500s and during a refresh",
+          f"missing from proxy_cache_use_stale: {' '.join(sorted(need))}: task 4")
+    u, new, hang = f"/reports/{r}", f"/reports/new-{r}", f"/products/hang-{r}"
+    shop(u), shop(hang)
+    time.sleep(3.5)
+    try:
+        sh(["docker", "exec", SHOP_API, "touch", "/tmp/fail"])
+        st, h, _, _ = shop(u)
+        check(st == 200 and xc(h) in ("STALE", "UPDATING"), "a report that has a copy: 200 from the stale copy while the API answers 500",
+              f"got {st}, {xc(h)}: proxy_cache_use_stale, task 4")
+        check(shop(new)[0] == 500, "a report that has none: the API's 500", "/reports/ answers 500 while /tmp/fail exists, task 1")
+        sh(["docker", "exec", SHOP_API, "rm", "-f", "/tmp/fail"])
+        check(shop(new)[0] == 200, "and that 500 wasn't kept", "only proxy_cache_valid 200, task 2")
+        sh(["docker", "exec", SHOP_API, "touch", "/tmp/slow"])
+        st, h, _, t = shop(hang)
+        check(st == 200 and t < 1, "a product with a copy: answered at once while the API hangs", f"got {st} in {t:.1f} s: task 4")
+        st, _, _, t = shop(f"/products/never-{r}")
+        check(st == 504 and t < 5, "a product without one: an error within 5 seconds", f"got {st} in {t:.1f} s: proxy_read_timeout 3s, task 4")
+        got = together(10, f"/products/never10-{r}")
+        check(all(g[0] == 504 and g[3] < 5 for g in got), "10 at once for one without: each within 5 seconds",
+              f"statuses {sorted({g[0] for g in got})}, the slowest {max(g[3] for g in got):.1f} s: proxy_cache_lock_timeout, task 4")
+    finally:
+        sh(["docker", "exec", SHOP_API, "rm", "-f", "/tmp/fail", "/tmp/slow"])
+
+
+def p2_refresh(r):
+    print("  -- the refresh header")
+    time.sleep(1)
+    u = f"/products/refresh-{r}"
+    _, _, b1, _ = shop(u)
+    _, h2, b2, _ = shop(u, {"X-Refresh": "guess"})
+    check(xc(h2) == "HIT" and b2 == b1, "a wrong X-Refresh value changes nothing", f"got {xc(h2)}: the map, task 5")
+    _, h3, b3, _ = shop(u, {"X-Refresh": "open-sesame"})
+    _, h4, b4, _ = shop(u)
+    check(xc(h3) == "BYPASS" and b3 != b1, "the secret asks the API", f"got {xc(h3)}: task 5")
+    check(xc(h3) == "BYPASS" and xc(h4) == "HIT" and b4 == b3, "and its answer replaces the copy", f"got {xc(h4)}, the new answer: {b4 == b3}: task 5")
+    v = f"/products/both-{r}"
+    shop(v, {"X-Refresh": "open-sesame", "Cookie": "session=alice"})
+    _, _, b5, _ = shop(v)
+    check(field(b5, "user") == "nobody", "the secret sent by a logged-in user: their answer isn't kept",
+          f"got {field(b5, 'user')}'s: proxy_no_cache $logged_in, tasks 3 and 5")
+
+
+def p2_log():
+    print("  -- the log")
+    _, out = sh(["docker", "exec", SHOP_NGINX, "tail", "-n", "400", "/var/log/nginx/cache.log"])
+    seen = set(re.findall(r"\bcache=(\S+)", out))
+    check({"MISS", "HIT", "BYPASS"} <= seen, "cache.log has cache=MISS, HIT and BYPASS", f"got {' '.join(sorted(seen)) or 'nothing'}: task 2 (BYPASS appears once task 3 is done)")
+
+
+def p2_dead(r):
+    print(f"  -- the API is dead (the checker stops {SHOP_API}, and starts it again)")
+    urls = [f"/products/dead-{r}", f"/feed?dead-{r}", f"/reports/dead-{r}"]
+    for u in urls:
+        shop(u)
+    time.sleep(3.5)
+    try:
+        sh(["docker", "stop", "-t", "1", SHOP_API])
+        for u in urls:
+            st, h, _, t = shop(u)
+            check(st == 200 and t < 1, f"{u.split('-')[0].split('?')[0]}: still answered, at once", f"got {st}, {xc(h)}, {t:.1f} s: task 4")
+        got = together(50, urls[0])
+        check(all(g[0] == 200 for g in got), "50 at once: all 200", f"statuses {sorted({g[0] for g in got})}")
+        st, _, b, t = shop("/account", {"Cookie": "session=alice"})
+        check(st in (502, 504) and t < 4, "/account as alice: an error, quickly, and not somebody's copy", f"got {st} in {t:.1f} s: tasks 3 and 4")
+        st, _, b, _ = shop("/account")
+        check(st in (502, 504), "/account as nobody: an error too: nothing of it was kept", f"got {st}: {b[:80]}")
+    finally:
+        sh(["docker", "start", SHOP_API])
+        check(shop_up(), f"{SHOP_API} is back", f"docker start {SHOP_API}; docker logs --tail 5 {SHOP_API}")
+
+
+CHECKS["p2"] = p2
+
+
+def listing():
+    print(__doc__)
+    for k in sorted(CHECKS, key=lambda k: int(k[1:])):
+        does = ["check"] + (["setup"] if k in SETUP else []) + (["reset"] if int(k[1:]) >= FIRST_RESETTABLE else [])
+        print(f"  {k:4} {' · '.join(does)}")
+
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith("-")]
+    verb, p = (args + ["", ""])[:2]
+    if verb == "update":
+        return update()
+    if verb not in ("setup", "check", "reset") or not re.fullmatch(r"p\d+", p):
+        listing()
+        sys.exit(2)
+    if p not in CHECKS:
+        print(f"this copy of lab doesn't know {p} yet: ./lab update")
+        sys.exit(2)
+    if verb == "setup":
+        (SETUP.get(p) or (lambda: print(f"{p} needs nothing set up: its tasks start from where you are")))()
+        return
+    if verb == "reset":
+        return reset(p)
+    print(f"\nchecking {p}")
+    CHECKS[p]()
+    passed = sum(results)
+    print(f"\n{G if passed == len(results) else Y}{passed}/{len(results)} passed{X}")
+    sys.exit(0 if passed == len(results) else 1)
+
+
+if __name__ == "__main__":
+    main()

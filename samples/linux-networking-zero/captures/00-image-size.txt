@@ -1,0 +1,2 @@
+$ docker image ls ubuntu:26.04 --format '{{.Size}}'
+181MB

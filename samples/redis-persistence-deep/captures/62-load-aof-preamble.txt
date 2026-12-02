@@ -1,0 +1,27 @@
+$ docker exec demo redis-cli BGREWRITEAOF   (aof-use-rdb-preamble yes, the default)
+Background append only file rewriting started
+$ docker exec demo ls -l /data/appendonlydir
+total 370420
+-rw------- 1 redis redis 379299818 Nov 26 10:43 appendonly.aof.2.base.rdb
+-rw------- 1 redis redis         0 Nov 26 10:43 appendonly.aof.2.incr.aof
+-rw------- 1 redis redis       110 Nov 26 10:43 appendonly.aof.manifest
+1:M 26 Nov 2026 10:43:11.627 * Reading RDB base file on AOF loading...
+1:M 26 Nov 2026 10:43:11.627 * Loading RDB produced by version 8.10.3
+1:M 26 Nov 2026 10:43:11.627 * RDB is base AOF
+1:M 26 Nov 2026 10:43:13.167 * Done loading RDB, keys loaded: 3160831, keys expired: 0.
+1:M 26 Nov 2026 10:43:13.167 * DB loaded from base file appendonly.aof.2.base.rdb: 1.540 seconds
+1:M 26 Nov 2026 10:43:13.167 * DB loaded from append only file: 1.540 seconds
+1:M 26 Nov 2026 10:43:13.167 * Opening AOF incr file appendonly.aof.2.incr.aof on server start
+1:M 26 Nov 2026 10:43:13.167 * Ready to accept connections tcp
+docker start to first PONG: 1.78 s
+DBSIZE: 3160831
+1:M 26 Nov 2026 10:43:13.646 * Reading RDB base file on AOF loading...
+1:M 26 Nov 2026 10:43:13.646 * Loading RDB produced by version 8.10.3
+1:M 26 Nov 2026 10:43:13.646 * RDB is base AOF
+1:M 26 Nov 2026 10:43:15.011 * Done loading RDB, keys loaded: 3160831, keys expired: 0.
+1:M 26 Nov 2026 10:43:15.011 * DB loaded from base file appendonly.aof.2.base.rdb: 1.366 seconds
+1:M 26 Nov 2026 10:43:15.011 * DB loaded from append only file: 1.366 seconds
+1:M 26 Nov 2026 10:43:15.011 * Opening AOF incr file appendonly.aof.2.incr.aof on server start
+1:M 26 Nov 2026 10:43:15.011 * Ready to accept connections tcp
+docker start to first PONG: 1.65 s
+DBSIZE: 3160831

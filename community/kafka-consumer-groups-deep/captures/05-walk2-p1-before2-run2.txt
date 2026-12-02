@@ -1,0 +1,28 @@
+$ NAME=b2 ./run sink/OrderSink.java sink-before-2 b2 sink/before2-2.txt commit=before session.timeout.ms=10000
+04:58:17.042 b2 processed 0 (total 0)
+04:58:18.050 b2 processed 0 (total 0)
+04:58:19.055 b2 processed 0 (total 0)
+04:58:20.060 b2 processed 0 (total 0)
+04:58:21.065 b2 processed 0 (total 0)
+04:58:22.069 b2 processed 0 (total 0)
+04:58:23.074 b2 processed 0 (total 0)
+04:58:24.079 b2 processed 0 (total 0)
+04:58:24.482 b2 assigned [0, 1, 2, 3, 4, 5]  bookmarks {0=500, 1=0, 2=2000, 3=2000, 4=0, 5=0}
+04:58:27.128 b2 processed 500 (total 500)
+04:58:29.698 b2 processed 500 (total 1000)
+04:58:32.264 b2 processed 500 (total 1500)
+04:58:34.827 b2 processed 500 (total 2000)
+04:58:37.393 b2 processed 500 (total 2500)
+04:58:39.955 b2 processed 500 (total 3000)
+04:58:42.521 b2 processed 500 (total 3500)
+04:58:45.080 b2 processed 500 (total 4000)
+04:58:47.653 b2 processed 500 (total 4500)
+04:58:50.213 b2 processed 500 (total 5000)
+04:58:52.774 b2 processed 500 (total 5500)
+04:58:55.331 b2 processed 500 (total 6000)
+04:58:57.895 b2 processed 500 (total 6500)
+04:59:00.478 b2 processed 500 (total 7000)
+04:59:03.045 b2 processed 500 (total 7500)
+04:59:04.050 b2 processed 0 (total 7500)
+04:59:04.536 b2 leaving the group
+04:59:04.540 b2 revoked  [0, 1, 2, 3, 4, 5]

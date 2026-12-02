@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A copy of the answer</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+Stage.run({
+  title: "One answer, kept and used again",
+  w: 960, h: 460,
+  steps: [
+    { caption: "A user asks for a product. The <b>origin</b>, your API, works for half a second and answers.",
+      add: [{ id: "u", kind: "actor", x: 40, y: 80, w: 70, h: 70, label: "user" },
+            { id: "o", kind: "plane", x: 700, y: 60, w: 220, h: 100, label: "origin (your API)", sub: "0.5 s per answer", tone: "deploy" }],
+      flows: [{ from: "u", to: "o", n: 1 }] },
+    { caption: "Every user who asks gets the same answer, built again each time.",
+      add: [{ id: "c", kind: "obj", x: 700, y: 190, w: 220, h: 62, label: "answers built", tone: "bad", lines: ["1, 2, 3, ... 1,000"] }],
+      flows: [{ from: "u", to: "o", n: 4 }] },
+    { caption: "<b>nginx</b> goes in between: a <b>reverse proxy</b>. It passes requests on and sees every answer.",
+      add: [{ id: "n", kind: "plane", x: 320, y: 60, w: 220, h: 100, label: "nginx", sub: "reverse proxy", tone: "svc" }],
+      flows: [{ from: "u", to: "n", n: 1 }, { from: "n", to: "o", n: 1 }] },
+    { caption: "First request for /products/41: no copy yet. <b>MISS</b>: nginx asks the origin.",
+      update: [{ id: "c", lines: ["82"] }],
+      add: [{ id: "s", kind: "text", x: 330, y: 190, label: "X-Cache-Status: MISS", cls: "lbl mono" }],
+      flows: [{ from: "n", to: "o", n: 1 }] },
+    { caption: "nginx sends the answer on <b>and keeps a copy</b>.",
+      add: [{ id: "copy", kind: "obj", x: 320, y: 215, w: 220, h: 62, label: "copy of /products/41", tone: "ok", lines: ["answer 82"] }],
+      flows: [{ from: "o", to: "n", n: 1 }, { from: "n", to: "u", n: 1 }] },
+    { caption: "The next request: <b>HIT</b>. nginx sends the copy. The origin isn't asked.",
+      update: [{ id: "s", label: "X-Cache-Status: HIT" }],
+      flows: [{ from: "copy", to: "u", n: 1 }] },
+    { caption: "The copy has a lifetime. Within it, the copy is <b>fresh</b>: here, <code>max-age=60</code> means 60 seconds.",
+      add: [{ id: "life", kind: "zone", x: 320, y: 300, w: 220, h: 40, label: "fresh for 60 s", tone: "ok" }] },
+    { caption: "After that it's <b>stale</b>. The next request asks the origin again: <b>EXPIRED</b>, and the copy is replaced.",
+      update: [{ id: "life", label: "stale", tone: "bad" }, { id: "s", label: "X-Cache-Status: EXPIRED" }, { id: "copy", lines: ["answer 83"] }, { id: "c", lines: ["83"] }],
+      flows: [{ from: "n", to: "o", n: 1 }] },
+    { caption: "The whole idea: the first request pays, the rest read the copy, until it goes stale.",
+      update: [{ id: "life", label: "fresh again", tone: "ok" }, { id: "s", label: "MISS, HIT, HIT, ... EXPIRED, HIT" }],
+      focus: ["n", "copy", "life"] },
+  ],
+});
+</script></body></html>

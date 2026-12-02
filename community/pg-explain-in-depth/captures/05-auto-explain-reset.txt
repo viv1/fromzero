@@ -1,0 +1,15 @@
+$ docker exec fzv-pg-explain-in-depth-p2 psql -U postgres -d shop -c "ALTER SYSTEM RESET session_preload_libraries;" -c "ALTER SYSTEM RESET auto_explain.log_min_duration;" -c "ALTER SYSTEM RESET auto_explain.log_analyze;" -c "ALTER SYSTEM RESET auto_explain.log_buffers;" -c "SELECT pg_reload_conf();"; docker exec fzv-pg-explain-in-depth-p2 psql -U postgres -d shop -c "SHOW session_preload_libraries;"
+ALTER SYSTEM
+ALTER SYSTEM
+ALTER SYSTEM
+ALTER SYSTEM
+ pg_reload_conf 
+----------------
+ t
+(1 row)
+
+ session_preload_libraries 
+---------------------------
+ 
+(1 row)
+

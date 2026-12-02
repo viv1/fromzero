@@ -1,0 +1,6 @@
+$ curl -s -o /dev/null -D - -w '%{time_total}\n' http://localhost:18590/products/keep | grep -E 'HTTP|X-Cache|^0'
+HTTP/1.1 200 OK
+X-Cache-Status: STALE
+0.002194
+$ curl -s -o /dev/null -w '%{http_code} %{time_total}\n' -b session=alice http://localhost:18590/account
+504 2.004202

@@ -1,0 +1,67 @@
+$ NAME=lag-1-c2 timeout -s TERM 400 ./run Committer.java lag-1 c2 after /work/lag-1-c2.out work.ms=10 </dev/null
+04:06:02.078 c2 processed 0
+04:06:03.025 c2 processed 0
+04:06:04.029 c2 processed 0
+04:06:05.036 c2 processed 0
+04:06:06.041 c2 processed 0
+04:06:07.045 c2 processed 0
+04:06:07.632 c2 assigned [2, 3]  committed {2=11807, 3=11294}
+04:06:07.721 c2 polled 500
+04:06:12.861 c2 committed {2=12307, 3=11294} in 7 ms
+04:06:12.861 c2 processed 500
+04:06:12.867 c2 polled 500
+04:06:17.959 c2 committed {2=12807, 3=11294} in 3 ms
+04:06:17.959 c2 processed 500
+04:06:17.970 c2 polled 500
+04:06:23.065 c2 committed {2=13173, 3=11428} in 4 ms
+04:06:23.066 c2 processed 500
+04:06:23.068 c2 polled 500
+04:06:28.166 c2 committed {2=13173, 3=11928} in 4 ms
+04:06:28.167 c2 processed 500
+04:06:28.168 c2 polled 500
+04:06:33.254 c2 committed {2=13173, 3=12428} in 4 ms
+04:06:33.254 c2 processed 500
+04:06:33.258 c2 polled 500
+04:06:38.377 c2 committed {2=13173, 3=12928} in 4 ms
+04:06:38.377 c2 processed 500
+04:06:38.380 c2 polled 500
+04:06:43.488 c2 committed {2=13428, 3=13173} in 4 ms
+04:06:43.488 c2 processed 500
+04:06:43.490 c2 polled 500
+04:06:48.590 c2 committed {2=13516, 3=13585} in 3 ms
+04:06:48.590 c2 processed 500
+04:06:48.591 c2 polled 500
+04:06:53.672 c2 committed {2=13516, 3=14085} in 3 ms
+04:06:53.672 c2 processed 500
+04:06:53.674 c2 polled 500
+04:06:58.779 c2 committed {2=13905, 3=14196} in 4 ms
+04:06:58.780 c2 processed 500
+04:06:58.783 c2 polled 500
+04:07:03.867 c2 committed {2=14367, 3=14234} in 3 ms
+04:07:03.867 c2 processed 500
+04:07:03.869 c2 polled 500
+04:07:08.992 c2 committed {2=14395, 3=14706} in 3 ms
+04:07:08.992 c2 processed 500
+04:07:08.994 c2 polled 500
+04:07:14.107 c2 committed {2=14876, 3=14725} in 4 ms
+04:07:14.107 c2 processed 500
+04:07:14.108 c2 polled 500
+04:07:19.196 c2 committed {2=15055, 3=15046} in 3 ms
+04:07:19.196 c2 processed 500
+04:07:19.197 c2 polled 58
+04:07:19.794 c2 committed {2=15080, 3=15079} in 3 ms
+04:07:20.096 c2 processed 58
+04:07:21.002 c2 processed 0
+04:07:22.009 c2 processed 0
+04:07:23.014 c2 processed 0
+04:07:24.018 c2 processed 0
+04:07:25.030 c2 processed 0
+04:07:26.038 c2 processed 0
+04:07:27.043 c2 processed 0
+04:07:28.049 c2 processed 0
+04:07:29.056 c2 processed 0
+04:07:30.061 c2 processed 0
+04:07:31.066 c2 processed 0
+04:07:32.070 c2 processed 0
+04:07:32.868 c2 leaving the group
+04:07:32.876 c2 revoked  [2, 3]

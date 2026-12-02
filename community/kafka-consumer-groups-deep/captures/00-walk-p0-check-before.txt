@@ -1,0 +1,12 @@
+$ ./lab check p0
+
+checking p0
+  PASS docker is installed
+  FAIL broker fzv-kafka-consumer-groups-deep-walk0-1 is running
+       ./lab setup p0
+  FAIL broker fzv-kafka-consumer-groups-deep-walk0-2 is running
+       ./lab setup p0
+  FAIL broker fzv-kafka-consumer-groups-deep-walk0-3 is running
+       ./lab setup p0
+
+1/4 passed

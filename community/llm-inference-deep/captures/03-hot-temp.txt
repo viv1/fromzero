@@ -1,0 +1,3 @@
+$ llama/llama-completion -m models/qwen2.5-0.5b-instruct-fp16.gguf -p 'The capital of France is' -n 30 -no-cnv --no-display-prompt --temp 5 --top-k 0 --top-p 1 --min-p 0 --seed 1 2>/dev/null
+ﮮ דור anxiety dignity JAXB Déầu станетễn financ Hartfordacoesbirthdifficulty ويم grilled ymax하시는馒头比起烜 kö	filesヒוסףاي τ dispatch southwestern
+

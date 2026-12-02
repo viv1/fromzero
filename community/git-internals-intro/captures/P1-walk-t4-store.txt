@@ -1,0 +1,7 @@
+$ git stash store -m 'rescued stash' e5c4468
+git stash list
+git stash show --stat
+stash@{0}: rescued stash
+ a.txt | 1 +
+ b.txt | 1 +
+ 2 files changed, 2 insertions(+)

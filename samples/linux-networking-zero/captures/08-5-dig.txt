@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m8-lab bash -c 'ip netns exec red dig +short web.lab'
+10.0.0.2

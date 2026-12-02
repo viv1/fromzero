@@ -1,0 +1,13 @@
+$ for i in 1 2 3; do python3 cache.py; echo ---; done    # against a llama-server just started on 127.0.0.1:8811 (-c 2048, GPU)
+1st same prompt {'prompt_n': 487, 'prompt_ms': 82.211, 'predicted_n': 16, 'predicted_ms': 88.697, 'predicted_per_second': 169.11507717284687}
+2nd same prompt {'prompt_n': 1, 'prompt_ms': 6.768, 'predicted_n': 16, 'predicted_ms': 86.431, 'predicted_per_second': 173.54884242922103}
+3rd, last sentence changed {'prompt_n': 12, 'prompt_ms': 90.813, 'predicted_n': 16, 'predicted_ms': 87.097, 'predicted_per_second': 172.22177572132222}
+---
+1st same prompt {'prompt_n': 42, 'prompt_ms': 15.116, 'predicted_n': 16, 'predicted_ms': 86.397, 'predicted_per_second': 173.61713948400984}
+2nd same prompt {'prompt_n': 1, 'prompt_ms': 6.188, 'predicted_n': 16, 'predicted_ms': 85.639, 'predicted_per_second': 175.15384345917167}
+3rd, last sentence changed {'prompt_n': 12, 'prompt_ms': 8.722, 'predicted_n': 16, 'predicted_ms': 86.586, 'predicted_per_second': 173.238167833137}
+---
+1st same prompt {'prompt_n': 42, 'prompt_ms': 15.08, 'predicted_n': 16, 'predicted_ms': 86.015, 'predicted_per_second': 174.38818810672555}
+2nd same prompt {'prompt_n': 1, 'prompt_ms': 5.702, 'predicted_n': 16, 'predicted_ms': 84.722, 'predicted_per_second': 177.0496447203796}
+3rd, last sentence changed {'prompt_n': 12, 'prompt_ms': 8.793, 'predicted_n': 16, 'predicted_ms': 86.568, 'predicted_per_second': 173.27418907679512}
+---

@@ -1,0 +1,3 @@
+$ docker exec fzv-linux-networking-zero-m8-lab bash -c 'ip netns exec green ss -ulnp'
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                           
+UNCONN 0      0           10.0.0.3:53        0.0.0.0:*    users:(("dnsmasq",pid=2813,fd=4))

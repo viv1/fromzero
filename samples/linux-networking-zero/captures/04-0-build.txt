@@ -1,0 +1,15 @@
+$ docker exec fzv-linux-networking-zero-m4-lab bash -c 'ip netns add red; ip netns add router; ip netns add blue
+ip link add veth-red type veth peer name r-red; ip link set veth-red netns red; ip link set r-red netns router
+ip link add veth-blue type veth peer name r-blue; ip link set veth-blue netns blue; ip link set r-blue netns router
+ip -n red addr add 10.0.1.2/24 dev veth-red; ip -n router addr add 10.0.1.1/24 dev r-red
+ip -n router addr add 10.0.2.1/24 dev r-blue; ip -n blue addr add 10.0.2.2/24 dev veth-blue
+for ns in red router blue; do ip -n $ns link set lo up; done
+ip -n red link set veth-red up; ip -n router link set r-red up; ip -n router link set r-blue up; ip -n blue link set veth-blue up
+ip -n red -br addr; ip -n router -br addr; ip -n blue -br addr'
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+veth-red@if3     UP             10.0.1.2/24 fe80::d87f:31ff:fe58:e295/64 
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+r-red@if4        UP             10.0.1.1/24 fe80::8c12:21ff:fe39:1faf/64 
+r-blue@if6       UP             10.0.2.1/24 fe80::6480:99ff:fe6b:c813/64 
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+veth-blue@if5    UP             10.0.2.2/24 fe80::5071:d7ff:fefc:2661/64 

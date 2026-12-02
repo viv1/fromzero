@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory, a file, and the disk</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+Stage.run({
+  title: "Where a write lives: Redis's memory, the kernel's cache, the disk",
+  w: 960, h: 500,
+  steps: [
+    { caption: "A client writes 50 keys. Redis answers <code>OK</code> as soon as each one is in its <b>memory</b>. Nothing has touched a disk.",
+      add: [{ id: "cli", kind: "actor", x: 20, y: 200, w: 90, label: "client", tone: "user" },
+            { id: "rs", kind: "node", x: 150, y: 110, w: 270, h: 250, label: "redis-server", sub: "one process", tone: "deploy" },
+            { id: "mem", kind: "obj", x: 175, y: 170, w: 220, h: 96, label: "memory", tone: "rs",
+              lines: ["order:1 .. order:50", "DBSIZE 50"] },
+            { id: "dk", kind: "disk", x: 790, y: 300, w: 150, h: 110, label: "/data (empty)", tone: "pvc" }],
+      flows: [{ from: "cli", to: "mem", n: 4, color: "deploy" }] },
+    { caption: "<code>docker kill</code> sends <b>SIGKILL</b>. The process can't catch it: it's gone at once, and its memory goes back to the system.",
+      update: [{ id: "rs", tone: "bad", sub: "killed (SIGKILL)", opacity: 0.5 }, { id: "mem", lines: ["(freed)", ""], tone: "bad" }] },
+    { caption: "Start it again: <b>0 keys</b>, and <code>/data</code> is still empty. The default save rules hadn't fired yet: <code>rdb_saves:0</code> just before the kill.",
+      update: [{ id: "rs", tone: "deploy", sub: "started again", opacity: 1 }, { id: "mem", lines: ["DBSIZE 0", ""], tone: "rs" }],
+      pulse: ["dk"] },
+    { caption: "A <b>clean stop</b> is different. <code>docker stop</code> sends <b>SIGTERM</b>, and Redis saves a final snapshot before it exits. Start it again: 50 keys.",
+      update: [{ id: "mem", lines: ["order:1 .. order:50", "DBSIZE 50"] }, { id: "dk", label: "dump.rdb" }],
+      add: [{ id: "a0", kind: "arrow", from: "mem", to: "dk", label: "final save", bend: 30 }] },
+    { caption: "But a crash, an out-of-memory kill or a power cut gives Redis no warning. To survive those it must copy data to disk <b>while it runs</b>. Two ways:",
+      remove: ["a0"],
+      update: [{ id: "dk", label: "/data" }] },
+    { caption: "<b>Idea 1, a snapshot:</b> every so often, write the <b>whole dataset</b> as it is at that moment into one file. Lose what came after the last one.",
+      add: [{ id: "snap", kind: "obj", x: 470, y: 60, w: 250, h: 70, label: "snapshot (RDB)", tone: "pvc", lines: ["all keys, at 12:00:00"] }],
+      flows: [{ from: "mem", to: "snap", n: 2, color: "pvc" }] },
+    { caption: "<b>Idea 2, a log:</b> append <b>every write</b> to a file as it happens. Replay the file to rebuild the dataset. Lose only what wasn't written yet.",
+      add: [{ id: "log", kind: "obj", x: 470, y: 380, w: 250, h: 86, label: "log (AOF)", tone: "cm", lines: ["SET order:49 paid", "SET order:50 paid"] }],
+      flows: [{ from: "mem", to: "log", n: 3, color: "cm" }] },
+    { caption: "Either way, Redis hands the bytes to the kernel with <b>write()</b>. The kernel keeps them in its <b>page cache</b> (memory) and writes them to the disk a little later.",
+      add: [{ id: "pc", kind: "plane", x: 760, y: 120, w: 190, h: 120, label: "page cache", sub: "kernel memory", tone: "warn" }],
+      flows: [{ from: "snap", to: "pc", n: 2, color: "pvc" }, { from: "log", to: "pc", n: 2, color: "cm" }] },
+    { caption: "<b>fsync()</b> makes the program wait until the bytes are on the disk. If only Redis dies, the page cache survives. In a power cut, whatever wasn't fsynced is lost.",
+      add: [{ id: "a1", kind: "arrow", from: "pc", to: "dk", label: "fsync" }],
+      flows: [{ from: "pc", to: "dk", n: 2, color: "warn" }] },
+    { caption: "The model: <b>memory → write() → page cache → fsync() → disk</b>. How often Redis snapshots, logs and fsyncs decides how many acknowledged writes a crash can take.",
+      focus: ["mem", "snap", "log", "pc", "dk"] },
+  ],
+});
+</script></body></html>

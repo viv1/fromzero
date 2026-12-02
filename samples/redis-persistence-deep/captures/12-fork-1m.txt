@@ -1,0 +1,2 @@
+$ docker exec fzv-redis-persistence-deep-l2 redis-cli INFO stats | grep latest_fork_usec
+latest_fork_usec:2513

@@ -1,0 +1,6 @@
+$ git --version
+git version 2.47.3
+$ git branch -d feature
+error: the branch 'feature' is not fully merged
+hint: If you are sure you want to delete it, run 'git branch -D feature'
+hint: Disable this message with "git config advice.forceDeleteBranch false"

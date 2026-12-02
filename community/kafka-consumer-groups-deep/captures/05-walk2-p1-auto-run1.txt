@@ -1,0 +1,15 @@
+$ NAME=a1 ./run sink/OrderSink.java sink-auto a1 sink/auto-1.txt commit=auto session.timeout.ms=10000
+04:49:15.144 a1 processed 0 (total 0)
+04:49:16.092 a1 processed 0 (total 0)
+04:49:17.005 a1 processed 0 (total 0)
+04:49:18.010 a1 processed 0 (total 0)
+04:49:19.017 a1 processed 0 (total 0)
+04:49:19.698 a1 assigned [0, 1, 2, 3, 4, 5]  bookmarks {0=none, 1=none, 2=none, 3=none, 4=none, 5=none}
+04:49:22.416 a1 processed 500 (total 500)
+04:49:24.996 a1 processed 500 (total 1000)
+04:49:27.572 a1 processed 500 (total 1500)
+04:49:30.139 a1 processed 500 (total 2000)
+04:49:32.767 a1 processed 500 (total 2500)
+04:49:35.342 a1 processed 500 (total 3000)
+04:49:37.908 a1 processed 500 (total 3500)
+04:49:40.489 a1 processed 500 (total 4000)

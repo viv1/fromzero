@@ -1,0 +1,8 @@
+$ python3 count.py k-after-1.txt
+partition 0: 521 lines, offsets 29322-29835, 7 duplicates, 0 missing
+partition 1: 520 lines, offsets 29322-29835, 6 duplicates, 0 missing
+partition 2: 607 lines, offsets 29322-29921, 7 duplicates, 0 missing
+partition 3: 517 lines, offsets 29322-29835, 3 duplicates, 0 missing
+partition 4: 514 lines, offsets 29320-29833, 0 duplicates, 0 missing
+partition 5: 553 lines, offsets 29321-29873, 0 duplicates, 0 missing
+total: 3232 lines, 23 duplicates, 0 missing

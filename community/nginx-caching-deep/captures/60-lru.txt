@@ -1,0 +1,11 @@
+$ ~/fromzero/my-guides/nginx-caching-deep/tools/measure/scripts/l5-lru.sh lru1
+after n=5, re-ask 1..5: HIT HIT HIT HIT HIT 
+after n=10, re-ask 1..5: HIT HIT HIT HIT HIT 
+after n=15, re-ask 1..5: HIT HIT HIT HIT HIT 
+after n=20, re-ask 1..5: HIT HIT HIT HIT HIT 
+after n=25, re-ask 1..5: HIT HIT HIT HIT HIT 
+after n=30, re-ask 1..5: HIT HIT HIT HIT HIT 
+after n=35, re-ask 1..5: HIT HIT HIT HIT HIT 
+after n=40, re-ask 1..5: HIT HIT HIT HIT HIT 
+n still on disk:
+1 2 3 4 5 36 37 38 39 40 

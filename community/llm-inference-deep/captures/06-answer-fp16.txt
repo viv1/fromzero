@@ -1,0 +1,4 @@
+$ llama/llama-completion -m models/qwen2.5-0.5b-instruct-fp16.gguf -no-cnv --temp 0 -n 60 --no-display-prompt -p $'<|im_start|>user\nIn two sentences, why is the sky blue?<|im_end|>\n<|im_start|>assistant\n' 2>/dev/null
+The sky is blue because it reflects sunlight, which contains colors such as red, orange, yellow, green, blue, and indigo. [end of text]
+
+

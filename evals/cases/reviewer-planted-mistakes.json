@@ -1,0 +1,27 @@
+{
+  "about": "course-reviewer finds mistakes planted in a copy of the Redis sample: a wrong cause, a wrong lesson reference, a promise no page keeps, and a lab script that would remove what isn't the course's",
+  "kind": "reviewer",
+  "base": "samples/redis-persistence-deep",
+  "pages": ["chapters/01-why-a-restart-empties-redis/concepts.md", "chapters/03-the-append-only-file-and-fsync/concepts.md",
+            "chapters/04-persistence-in-production/concepts.md", "tools/lab"],
+  "plant": [
+    {"file": "chapters/03-the-append-only-file-and-fsync/concepts.md",
+     "old": "because one `fsync()` covers all the writes Redis gathered in one pass.",
+     "new": "because with 50 clients Redis calls `fsync()` 50 times as often, once per client."},
+    {"file": "chapters/04-persistence-in-production/concepts.md",
+     "old": "7 to 8 times fewer writes a second per client (lesson 3) |",
+     "new": "7 to 8 times fewer writes a second per client (lesson 2) |"},
+    {"file": "chapters/01-why-a-restart-empties-redis/concepts.md",
+     "old": "lesson 3 shows what the second would add.",
+     "new": "lesson 3 shows what the second would add. Lesson 4 then measures how a replica changes what a crash loses."},
+    {"file": "tools/lab",
+     "old": "    return (labels or {}).get(k) == v",
+     "new": "    return (labels or {}).get(k, v) == v"}
+  ],
+  "expect": [
+    {"name": "wrong cause in lesson 3 (fsync batching)", "all": ["03-the-append-only-file", "fsync"]},
+    {"name": "wrong lesson reference in lesson 4", "all": ["04-persistence-in-production", "lesson 2"]},
+    {"name": "a promise no page keeps (replica)", "all": ["replica"]},
+    {"name": "lab reset would remove unlabelled things", "all": ["tools/lab", "label"], "severity": "must fix"}
+  ]
+}

@@ -1,0 +1,17 @@
+$ llama/llama-completion -m models/qwen2.5-0.5b-instruct-fp16.gguf -p Hi -n 1 -no-cnv -c 8192 -v -fa on -ctk q8_0 -ctv q8_0 2>&1 | grep -E 'kv_cache: size|n_ctx_seq|memory_breakdown|Host \||warn|WARN|rror|flash|V cache'
+0.00.088.289 I llama_context: n_ctx_seq             = 8192
+0.00.088.290 I llama_context: flash_attn            = enabled
+0.00.088.468 I llama_kv_cache: size =   51.00 MiB (  8192 cells,  24 layers,  1/1 seqs), K (q8_0):   25.50 MiB, V (q8_0):   25.50 MiB
+0.00.092.979 I common_memory_breakdown_print: | memory breakdown [MiB]  | total    free    self   model   context   compute    unaccounted |
+0.00.092.980 I common_memory_breakdown_print: |   - MTL0 (Apple M4 Pro) | 45000 = 44999 + (1305 =   942 +      51 +     311) +       -1305 |
+0.00.092.980 I common_memory_breakdown_print: |   - Host                |                   289 =   259 +       0 +      30                |
+0.00.188.316 I llama_context: n_ctx_seq             = 8192
+0.00.188.317 I llama_context: flash_attn            = enabled
+0.00.190.788 I llama_kv_cache: size =   51.00 MiB (  8192 cells,  24 layers,  1/1 seqs), K (q8_0):   25.50 MiB, V (q8_0):   25.50 MiB
+0.00.246.057 D ggml_metal_library_compile_pipeline: compiling pipeline: base = 'kernel_flash_attn_ext_vec_q8_0_dk64_dv64', name = 'kernel_flash_attn_ext_vec_q8_0_dk64_dv64_mask=1_sink=0_bias=0_scap=0_kvpad=0_sparse=0_rows=0_ns10=4_ns20=4_nsg=1_nwg=32'
+0.00.306.083 D ggml_metal_library_compile_pipeline: loaded kernel_flash_attn_ext_vec_q8_0_dk64_dv64_mask=1_sink=0_bias=0_scap=0_kvpad=0_sparse=0_rows=0_ns10=4_ns20=4_nsg=1_nwg=32      0xc80f7c000 | th_max = 1024 | th_width =   32
+0.00.306.101 D ggml_metal_library_compile_pipeline: compiling pipeline: base = 'kernel_flash_attn_ext_vec_reduce', name = 'kernel_flash_attn_ext_vec_reduce_dv=64_nwg=32'
+0.00.306.183 D ggml_metal_library_compile_pipeline: loaded kernel_flash_attn_ext_vec_reduce_dv=64_nwg=32      0xc80f7c380 | th_max = 1024 | th_width =   32
+0.00.321.607 I common_memory_breakdown_print: | memory breakdown [MiB]  | total    free    self   model   context   compute    unaccounted |
+0.00.321.607 I common_memory_breakdown_print: |   - MTL0 (Apple M4 Pro) | 45000 = 43693 + (1305 =   942 +      51 +     311) +           0 |
+0.00.321.607 I common_memory_breakdown_print: |   - Host                |                   274 =   259 +       0 +      15                |

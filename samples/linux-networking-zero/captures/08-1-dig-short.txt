@@ -1,0 +1,3 @@
+$ docker exec fzv-linux-networking-zero-m8-lab bash -c 'dig +short example.com'
+104.20.23.154
+172.66.147.243

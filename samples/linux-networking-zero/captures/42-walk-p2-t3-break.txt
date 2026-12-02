@@ -1,0 +1,1 @@
+$ ./on pkill -x nc; setsid -f ip netns exec blue nc -lk 127.0.0.1 8080 </dev/null >/dev/null 2>&1

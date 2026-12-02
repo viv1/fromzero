@@ -1,0 +1,12 @@
+$ NAME=r-latest timeout -s INT 10 ./run Committer.java r-latest m1 auto r-latest.txt work.ms=0
+04:29:02.004 m1 processed 0
+04:29:03.043 m1 processed 0
+04:29:04.052 m1 processed 0
+04:29:05.057 m1 processed 0
+04:29:05.227 m1 assigned [0, 1, 2, 3, 4, 5]  committed {0=none, 1=none, 2=none, 3=none, 4=none, 5=none}
+04:29:06.093 m1 processed 0
+04:29:07.002 m1 processed 0
+04:29:08.010 m1 processed 0
+04:29:09.020 m1 processed 0
+04:29:09.311 m1 leaving the group
+04:29:09.329 m1 revoked  [0, 1, 2, 3, 4, 5]

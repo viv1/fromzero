@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m3-lab ip netns exec red sysctl net.ipv4.tcp_syn_retries
+net.ipv4.tcp_syn_retries = 6

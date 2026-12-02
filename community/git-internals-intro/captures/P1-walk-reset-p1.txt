@@ -1,0 +1,15 @@
+$ ./lab reset p1 --yes
+Nothing to move, then replays p0's solution.
+Your other files in ~/fromzero/.fz/scratch/git-internals-intro/walk-p1 stay as they are.
+  [32m✓[0m git version 2.39.3 (Apple Git-146) (2.28 or newer)
+  [32m✓[0m workspace ~/fromzero/.fz/scratch/git-internals-intro/walk-p1
+  [31mfailed (exit 129)[0m: cd byhand && git update-index --add --cacheinfo 100644,ce013625030ba8dba906f756967f9e9ca394464a,greeting.txt && git update-ref refs/heads/main $(git commit-tree 57e9529754dc514a3ec10db2ff882018fbe1fcbf -m 'Built by hand') && git restore greeting.txt
+    
+        -m <reason>           reason of the update
+        -d                    delete the reference
+        --no-deref            update <refname> not the one it points to
+        -z                    stdin has NUL-terminated arguments
+        --stdin               read updates from stdin
+        --create-reflog       create a reflog
+    
+  the whole run is in ~/fromzero/.fz/scratch/git-internals-intro/walk-p1/lab.log; fix what it says and run the same ./lab command again

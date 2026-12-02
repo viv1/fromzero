@@ -1,0 +1,23 @@
+$ bash tools/measure/scripts/l3-map.sh
+$ curl -s -i -b session=0 'http://localhost:18096/map/a?case=m&ms=10' | grep -E 'X-Cache|user'
+X-Cache-Status: BYPASS
+{"user": "0", "host": "cache-origin:9000", "lang": "", "answer": 1, "made_at": "10:43:05"}
+$ curl -s -i -b session=0 'http://localhost:18096/map/a?case=m&ms=10' | grep -E 'X-Cache|user'
+X-Cache-Status: BYPASS
+{"user": "0", "host": "cache-origin:9000", "lang": "", "answer": 2, "made_at": "10:43:05"}
+$ curl -s -i  'http://localhost:18096/map/a?case=m&ms=10' | grep -E 'X-Cache|user'
+X-Cache-Status: MISS
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 3, "made_at": "10:43:05"}
+$ curl -s -i  'http://localhost:18096/map/a?case=m&ms=10' | grep -E 'X-Cache|user'
+X-Cache-Status: HIT
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 3, "made_at": "10:43:05"}
+$ curl -s -i -H 'Authorization: Bearer alice' 'http://localhost:18096/map/a?case=m&ms=10' | grep -E 'X-Cache|user'
+X-Cache-Status: BYPASS
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 4, "made_at": "10:43:05"}
+=== a location with its own directives
+$ curl -s -i -b session=alice 'http://localhost:18096/own/a?case=o&ms=10' | grep -E 'X-Cache|user'
+X-Cache-Status: MISS
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 5, "made_at": "10:43:05"}
+$ curl -s -i  'http://localhost:18096/own/a?case=o&ms=10' | grep -E 'X-Cache|user'
+X-Cache-Status: HIT
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 5, "made_at": "10:43:05"}

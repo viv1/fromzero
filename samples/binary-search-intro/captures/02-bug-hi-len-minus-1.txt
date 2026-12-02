@@ -1,0 +1,2 @@
+$ python3 -c "from bug_hi_len_minus_1 import search; print(search([1, 3, 5], 5), search([1, 3, 5], 1))"
+-1 0

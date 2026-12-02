@@ -1,0 +1,7 @@
+$ docker exec fzv-redis-persistence-deep-l2 redis-cli DBSIZE
+4445566
+$ (time docker exec fzv-redis-persistence-deep-l2 redis-cli SAVE) & sleep 0.5; time docker exec fzv-redis-persistence-deep-l2 redis-cli PING; wait
+OK
+PONG
+docker exec $N redis-cli PING  0.03s user 0.02s system 2% cpu 1.993 total
+docker exec $N redis-cli SAVE  0.03s user 0.01s system 1% cpu 2.500 total

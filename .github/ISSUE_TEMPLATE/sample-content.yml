@@ -1,0 +1,27 @@
+name: A guide in the kit is wrong or unclear
+description: Something in a guide under samples/ or community/ is incorrect, unclear, outdated or didn't work
+labels: [sample]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      placeholder: "binary-search-intro, Practical 1, Task 2"
+    validations: { required: true }
+  - type: textarea
+    id: quote
+    attributes:
+      label: The passage
+      render: markdown
+    validations: { required: true }
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What's wrong
+      options: [incorrect, unclear, outdated, didn't work for me, too verbose, missing something, typo]
+    validations: { required: true }
+  - type: textarea
+    id: detail
+    attributes:
+      label: Details
+      description: What you expected, what you saw, your OS and versions if a command failed.

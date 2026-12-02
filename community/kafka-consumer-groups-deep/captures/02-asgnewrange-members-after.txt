@@ -1,0 +1,6 @@
+$ ./kafka kafka-consumer-groups --describe --group asg-new-range --members --verbose
+
+GROUP           CONSUMER-ID            HOST            CLIENT-ID       #PARTITIONS     CURRENT-EPOCH   CURRENT-ASSIGNMENT   TARGET-EPOCH    TARGET-ASSIGNMENT   
+asg-new-range   auLDLu2zQZaEoj9hokjF1A /172.19.0.5     w1              2               6               orders:2,3           6               orders:2,3          
+asg-new-range   Z_VzG5S6TxKCL8EiCGXQMA /172.19.0.8     w4              2               6               orders:0,1           6               orders:0,1          
+asg-new-range   y1pKSY2uQgmCzXCz0mPkZA /172.19.0.7     w3              2               6               orders:4,5           6               orders:4,5          

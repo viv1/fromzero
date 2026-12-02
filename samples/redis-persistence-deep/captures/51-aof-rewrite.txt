@@ -1,0 +1,58 @@
+$ docker exec demo redis-benchmark -q -n 100000 INCR writes
+ 
+INCR writes: rps=0.0 (overall: 0.0) avg_msec=0.000 (overall: 0.000)
+                                                                    
+INCR writes: rps=332496.0 (overall: 332496.0) avg_msec=0.080 (overall: 0.080)
+                                                                              
+INCR writes: 334448.16 requests per second, p50=0.079 msec
+$ docker exec demo redis-cli GET writes
+100002
+$ docker exec demo ls -l /data/appendonlydir
+total 2548
+-rw------- 1 redis redis      89 Nov 26 10:38 appendonly.aof.1.base.rdb
+-rw------- 1 redis redis 2600111 Nov 26 10:39 appendonly.aof.1.incr.aof
+-rw------- 1 redis redis     102 Nov 26 10:38 appendonly.aof.manifest
+$ docker exec demo redis-cli INFO persistence | grep -E "^aof_(enabled|current_size|base_size|rewrite_in_progress|last_write_status|last_bgrewrite_status)"
+aof_enabled:1
+aof_rewrite_in_progress:0
+aof_last_bgrewrite_status:ok
+aof_last_write_status:ok
+aof_current_size:2600111
+aof_base_size:0
+$ docker exec demo redis-cli BGREWRITEAOF
+Background append only file rewriting started
+$ docker exec demo ls -l /data/appendonlydir
+total 8
+-rw------- 1 redis redis 121 Nov 26 10:39 appendonly.aof.2.base.rdb
+-rw------- 1 redis redis   0 Nov 26 10:39 appendonly.aof.2.incr.aof
+-rw------- 1 redis redis 107 Nov 26 10:39 appendonly.aof.manifest
+$ docker exec demo cat /data/appendonlydir/appendonly.aof.manifest
+file appendonly.aof.2.base.rdb seq 2 type b
+file appendonly.aof.2.incr.aof seq 2 type i startoffset 100003
+$ docker exec demo redis-cli INFO persistence | grep -E "^aof_(current_size|base_size)"
+aof_current_size:121
+aof_base_size:121
+$ docker logs demo 2>&1 | tail -n 12
+1:M 26 Nov 2026 10:38:59.012 * Ready to accept connections tcp
+1:M 26 Nov 2026 10:38:59.012 # WARNING: Redis does not require authentication and is not protected by network restrictions. Redis will accept connections from any IP address on any network interface.
+1:M 26 Nov 2026 10:39:13.438 * Creating AOF incr file appendonly.aof.2.incr.aof on background rewrite
+1:M 26 Nov 2026 10:39:13.438 * Background append only file rewriting started by pid 105
+105:C 26 Nov 2026 10:39:13.439 * BGSAVE done, 2 keys saved, 0 keys skipped, 121 bytes written.
+105:C 26 Nov 2026 10:39:13.442 * Successfully created the temporary AOF base file temp-rewriteaof-bg-105.aof
+105:C 26 Nov 2026 10:39:13.443 * Fork CoW for AOF rewrite: current 0 MB, peak 0 MB, average 0 MB
+1:M 26 Nov 2026 10:39:13.500 * Background AOF rewrite terminated with success
+1:M 26 Nov 2026 10:39:13.501 * Successfully renamed the temporary AOF base file temp-rewriteaof-bg-105.aof into appendonly.aof.2.base.rdb
+1:M 26 Nov 2026 10:39:13.503 * Removing the history file appendonly.aof.1.incr.aof in the background
+1:M 26 Nov 2026 10:39:13.503 * Removing the history file appendonly.aof.1.base.rdb in the background
+1:M 26 Nov 2026 10:39:13.505 * Background AOF rewrite finished successfully
+$ docker exec demo redis-cli CONFIG GET auto-aof-rewrite-*
+auto-aof-rewrite-min-size
+67108864
+auto-aof-rewrite-percentage
+100
+$ docker exec demo redis-cli CONFIG GET aof-use-rdb-preamble
+aof-use-rdb-preamble
+yes
+$ docker exec demo redis-cli CONFIG GET aof-load-truncated
+aof-load-truncated
+yes

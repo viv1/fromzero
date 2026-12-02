@@ -1,0 +1,4 @@
+$ llama/llama-quantize models/qwen2.5-0.5b-instruct-fp16.gguf models/qwen2.5-0.5b-instruct-q8_0.gguf Q8_0 2>&1 | grep -E 'model size|quant size|total time'
+llama_model_quantize_impl: model size  =  1202.09 MiB (16.0018 BPW)
+llama_model_quantize_impl: quant size  =   638.74 MiB ( 8.5027 BPW)
+llama_quantize:    total time =   565.82 ms

@@ -1,0 +1,6 @@
+$ docker exec fzv-linux-networking-zero-m5-lab bash -c 'bash -c "time ip netns exec red nc -zv -w5 10.0.0.9 8080"'
+nc: connect to 10.0.0.9 port 8080 (tcp) failed: No route to host
+
+real	0m3.113s
+user	0m0.000s
+sys	0m0.003s

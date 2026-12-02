@@ -1,0 +1,39 @@
+$ echo y | ./lab reset p1
+This removes nothing (neither exists yet), then starts them again and replays the solution of p0.
+Your files in /tmp/fzv-pg-explain-in-depth/w1/pg-explain stay as they are.
+Go on? [y/N]   $ mkdir -p sql
+  $ docker run -d --name fzv-pg-explain-in-depth-w1 -e POSTGRES_PASSWORD=explain -e POSTGRES_DB=shop -v fzv-pg-explain-in-depth-w1-data:/var/lib/postgresql -v "/tmp/fzv-pg-explain-in-depth/w1/pg-explain/sql:/sql" postgres:19.0
+23a68be590d8d1178b00f4d67e3be1c26a26a5a0f070a2389c68ec5d885198fb
+  $ until docker exec fzv-pg-explain-in-depth-w1 pg_isready -h 127.0.0.1 -U postgres -q; do sleep 1; done
+  $ curl -fsSo sql/shop.sql http://localhost:8800/pg-explain-in-depth/labs/lab-00-your-postgres/shop.sql
+  $ docker exec fzv-pg-explain-in-depth-w1 psql -U postgres -d shop -f /sql/shop.sql
+Timing is on.
+psql:/sql/shop.sql:7: NOTICE:  table "orders" does not exist, skipping
+DROP TABLE
+Time: 0.837 ms
+psql:/sql/shop.sql:8: NOTICE:  table "customers" does not exist, skipping
+DROP TABLE
+Time: 0.239 ms
+CREATE TABLE
+Time: 28.626 ms
+CREATE TABLE
+Time: 20.345 ms
+ setseed 
+---------
+ 
+(1 row)
+
+Time: 0.855 ms
+INSERT 0 200000
+Time: 3517.138 ms (00:03.517)
+INSERT 0 2000000
+Time: 58875.826 ms (00:58.876)
+VACUUM
+Time: 390.840 ms
+VACUUM
+Time: 900.902 ms
+  $ docker exec fzv-pg-explain-in-depth-w1 psql -U postgres -d shop -c "CREATE INDEX orders_customer_id_idx ON orders (customer_id);"
+CREATE INDEX
+
+reset to the start of p1 in 1 min 12 s. psql in the container:  docker exec -it fzv-pg-explain-in-depth-w1 psql -U postgres -d shop
+[exit 0]

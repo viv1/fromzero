@@ -1,0 +1,4 @@
+$ ./kafka kafka-consumer-groups --describe --group pause-new --state
+
+GROUP           COORDINATOR (ID)          ASSIGNMENT-STRATEGY  STATE                #MEMBERS
+pause-new       kcg-3:9092  (3)           uniform              Stable               3

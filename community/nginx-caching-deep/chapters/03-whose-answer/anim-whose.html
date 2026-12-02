@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whose answer is it?</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+Stage.run({
+  title: "Alice, Bob and one cache",
+  w: 960, h: 500,
+  steps: [
+    { caption: "Two people, one nginx, one API. The API knows who is asking from a <b>cookie</b>.",
+      add: [{ id: "al", kind: "actor", x: 30, y: 50, w: 150, h: 70, label: "alice", sub: "session=alice", tone: "svc" },
+            { id: "bo", kind: "actor", x: 30, y: 370, w: 150, h: 70, label: "bob", sub: "session=bob", tone: "ing" },
+            { id: "ng", kind: "plane", x: 330, y: 190, w: 170, h: 80, label: "nginx", sub: "the cache", tone: "cm" },
+            { id: "api", kind: "plane", x: 760, y: 190, w: 170, h: 80, label: "origin", sub: "your API", tone: "deploy" }] },
+    { caption: "Alice asks for <code>/account</code>. No copy yet: <b>MISS</b>. nginx asks the API, cookie included.",
+      add: [{ id: "r1", kind: "obj", x: 200, y: 50, w: 190, h: 62, label: "GET /account", tone: "svc", lines: ["Cookie: session=alice"] }],
+      flows: [{ from: "al", to: "ng", n: 1 }, { from: "ng", to: "api", n: 1 }] },
+    { caption: "nginx keeps the answer. The <b>key</b> is the address and path: the cookie isn't in it.",
+      add: [{ id: "copy", kind: "disk", x: 345, y: 320, w: 140, h: 78, label: "alice's page", tone: "bad" },
+            { id: "key", kind: "obj", x: 530, y: 330, w: 250, h: 62, label: "key", tone: "cm", lines: ["...:9000/account"] }],
+      flows: [{ from: "api", to: "ng", n: 1 }, { from: "ng", to: "copy", n: 1 }] },
+    { caption: "Bob asks for <code>/account</code>. Same key, so it's a <b>HIT</b>: he gets alice's page. The API never hears of him.",
+      add: [{ id: "r2", kind: "obj", x: 200, y: 420, w: 190, h: 62, label: "GET /account", tone: "ing", lines: ["Cookie: session=bob"] }],
+      flows: [{ from: "bo", to: "ng", n: 1 }, { from: "copy", to: "bo", n: 1 }] },
+    { caption: "Fix 1: the API says <code>Cache-Control: private</code>. Nothing is kept; each person gets their own answer.",
+      remove: ["copy", "key"],
+      add: [{ id: "priv", kind: "obj", x: 720, y: 60, w: 220, h: 62, label: "answer", tone: "ok", lines: ["Cache-Control: private"] }] },
+    { caption: "Fix 2, half of it: <code>proxy_cache_bypass</code> alone. Alice gets the right page, but it <b>replaces the copy</b>: the next visitor gets it.",
+      remove: ["priv"],
+      add: [{ id: "bp", kind: "obj", x: 560, y: 60, w: 340, h: 62, label: "bypass alone", tone: "bad", lines: ["don't USE a copy"] },
+            { id: "copy2", kind: "disk", x: 345, y: 320, w: 140, h: 78, label: "alice's page", tone: "bad" }],
+      flows: [{ from: "api", to: "ng", n: 1 }, { from: "ng", to: "copy2", n: 1 }] },
+    { caption: "Add <code>proxy_no_cache</code>: don't keep it either. With both, the visitors' copy stays theirs.",
+      update: [{ id: "bp", label: "bypass + no_cache", tone: "ok", lines: ["don't USE, don't KEEP"] },
+               { id: "copy2", label: "visitors' page", tone: "ok" }] },
+    { caption: "Fix 3: put the person in the key. Each has a copy, named by a different key. Keep the <b>separator</b>.",
+      remove: ["bp"],
+      update: [{ id: "copy2", label: "key ...|alice", tone: "ok" }],
+      add: [{ id: "copy3", kind: "disk", x: 520, y: 320, w: 140, h: 78, label: "key ...|bob", tone: "ok" }] },
+    { caption: "One rule: whatever the API uses to build the answer must be in the key, or the answer must not be kept.",
+      focus: ["copy2", "copy3", "ng"] },
+  ],
+});
+</script></body></html>

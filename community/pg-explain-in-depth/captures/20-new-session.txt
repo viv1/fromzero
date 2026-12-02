@@ -1,0 +1,19 @@
+$ docker exec -i fzv-pg-explain-in-depth-p2 psql -U postgres -d shop <<'SQL'
+SHOW work_mem;
+EXPLAIN SELECT customer_id, sum(total_cents) AS spent FROM orders GROUP BY customer_id ORDER BY spent DESC LIMIT 10;
+SQL
+ work_mem 
+----------
+ 4MB
+(1 row)
+
+                                                    QUERY PLAN                                                     
+-------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=123370.20..123370.23 rows=10 width=16)
+   ->  Sort  (cost=123370.20..123817.25 rows=178819 width=16)
+         Sort Key: (sum(total_cents)) DESC
+         ->  GroupAggregate  (cost=0.43..119505.99 rows=178819 width=16)
+               Group Key: customer_id
+               ->  Index Scan using orders_customer_id_idx on orders  (cost=0.43..107717.80 rows=2000000 width=12)
+(6 rows)
+

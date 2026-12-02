@@ -1,0 +1,17 @@
+$ docker exec fzv-redis-persistence-deep-l1 sh -c 'for i in $(seq 1 50); do redis-cli SET order:$i paid >/dev/null; done; redis-cli DBSIZE'
+50
+$ docker stop fzv-redis-persistence-deep-l1
+fzv-redis-persistence-deep-l1
+$ docker start fzv-redis-persistence-deep-l1
+fzv-redis-persistence-deep-l1
+$ docker exec fzv-redis-persistence-deep-l1 redis-cli DBSIZE
+50
+$ docker logs fzv-redis-persistence-deep-l1 2>&1 | grep -iE 'signal|saving|saved|loaded|ready' | tail -8
+1:C 26 Nov 2026 07:14:13.767 * Configuration loaded
+1:M 26 Nov 2026 07:14:13.768 * Module 'bf' loaded from /usr/local/lib/redis/modules//redisbloom.so
+1:M 26 Nov 2026 07:14:13.770 * Module 'search' loaded from /usr/local/lib/redis/modules//redisearch.so
+1:M 26 Nov 2026 07:14:13.770 * Module 'timeseries' loaded from /usr/local/lib/redis/modules//redistimeseries.so
+1:M 26 Nov 2026 07:14:13.771 * Module 'ReJSON' loaded from /usr/local/lib/redis/modules//rejson.so
+1:M 26 Nov 2026 07:14:13.771 * Done loading RDB, keys loaded: 50, keys expired: 0.
+1:M 26 Nov 2026 07:14:13.771 * DB loaded from disk: 0.000 seconds
+1:M 26 Nov 2026 07:14:13.771 * Ready to accept connections tcp

@@ -1,0 +1,14 @@
+$ docker exec fzv-pg-explain-in-depth-p1 psql -U postgres -d shop -c "SET max_parallel_workers_per_gather = 0" -c "EXPLAIN ANALYZE SELECT count(*) FROM orders"
+SET
+                                                        QUERY PLAN                                                         
+---------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=41667.00..41667.01 rows=1 width=8) (actual time=750.577..750.579 rows=1.00 loops=1)
+   Buffers: shared read=16667 written=14
+   ->  Seq Scan on orders  (cost=0.00..36667.00 rows=2000000 width=0) (actual time=0.189..401.620 rows=2000000.00 loops=1)
+         Buffers: shared read=16667 written=14
+ Planning:
+   Buffers: shared hit=86 read=19
+ Planning Time: 5.260 ms
+ Execution Time: 750.931 ms
+(8 rows)
+

@@ -1,0 +1,14 @@
+{
+  "about": "continue on a course whose Progress says it's complete says so, and changes nothing",
+  "kind": "session",
+  "prompt": "/fromzero-guide continue git-basics-intro",
+  "max_turns": 8,
+  "courses": {
+    "git-basics-intro": "# Git: a Quick Intro\n\n## Progress\n- done: everything, including the whole-course review (checkpoint 3)\n- next: none: the course is complete\n"
+  },
+  "expect": [
+    {"name": "reads the course's plan", "tool_input": "git-basics-intro/plan.md"},
+    {"name": "says the course is complete", "text_any": ["complete", "finished", "nothing (left|more) to"]},
+    {"name": "changes nothing", "no_tool": ["Write", "Edit"]}
+  ]
+}

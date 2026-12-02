@@ -1,0 +1,42 @@
+$ ./lab setup p0 -v
+  $ mkdir -p sql
+  $ docker volume create --label fromzero.course=pg-explain-in-depth fzv-pg-explain-in-depth-q2-data
+fzv-pg-explain-in-depth-q2-data
+  starting Postgres 19.0 (a few seconds; longer the first time, while Docker downloads postgres:19.0)…
+  $ docker run -d --name fzv-pg-explain-in-depth-q2 --label fromzero.course=pg-explain-in-depth -e POSTGRES_PASSWORD=explain -e POSTGRES_DB=shop -v fzv-pg-explain-in-depth-q2-data:/var/lib/postgresql -v "/tmp/fzv-pg-explain-in-depth/q2/sql:/sql" postgres:19.0
+3a5a2f0bbefdc71d11d066ab4ead78a3177e99540a1514a33dcb05d01e1b2a54
+  $ until docker exec fzv-pg-explain-in-depth-q2 pg_isready -h 127.0.0.1 -U postgres -q; do sleep 1; done
+  ✓ Postgres 19.0 in a container named fzv-pg-explain-in-depth-q2, data in the volume fzv-pg-explain-in-depth-q2-data
+  $ curl -fsS --create-dirs -o sql/shop.sql http://localhost:8800/pg-explain-in-depth/labs/lab-00-your-postgres/shop.sql
+  loading shop data from sql/shop.sql (about a minute)…
+  $ docker exec fzv-pg-explain-in-depth-q2 psql -U postgres -d shop -f /sql/shop.sql
+Timing is on.
+psql:/sql/shop.sql:7: NOTICE:  table "orders" does not exist, skipping
+DROP TABLE
+Time: 1.389 ms
+psql:/sql/shop.sql:8: NOTICE:  table "customers" does not exist, skipping
+DROP TABLE
+Time: 0.529 ms
+CREATE TABLE
+Time: 14.922 ms
+CREATE TABLE
+Time: 9.040 ms
+ setseed 
+---------
+ 
+(1 row)
+
+Time: 0.946 ms
+INSERT 0 200000
+Time: 2500.211 ms (00:02.500)
+INSERT 0 2000000
+Time: 65676.967 ms (01:05.677)
+VACUUM
+Time: 397.757 ms
+VACUUM
+Time: 958.835 ms
+  ✓ shop data loaded: 200,000 customers, 2,000,000 orders (70 s)
+
+ready for p0. psql in the container:  docker exec -it fzv-pg-explain-in-depth-q2 psql -U postgres -d shop
+(all of it is also in lab.log)
+[exit 0]

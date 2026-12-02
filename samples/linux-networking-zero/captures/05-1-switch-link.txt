@@ -1,0 +1,6 @@
+$ docker exec fzv-linux-networking-zero-m5-lab bash -c 'ip -n switch -br link'
+lo               DOWN           00:00:00:00:00:00 <LOOPBACK> 
+br0              UP             52:3c:54:50:a5:27 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+sw-red@if4       UP             5a:b7:c4:4b:c3:68 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+sw-blue@if6      UP             de:04:85:2a:bc:a6 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+sw-green@if8     UP             52:3c:54:50:a5:27 <BROADCAST,MULTICAST,UP,LOWER_UP> 

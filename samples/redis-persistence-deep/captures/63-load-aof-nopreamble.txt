@@ -1,0 +1,21 @@
+$ docker exec demo redis-cli CONFIG SET aof-use-rdb-preamble no
+OK
+$ docker exec demo redis-cli BGREWRITEAOF
+Background append only file rewriting started
+$ docker exec demo ls -l /data/appendonlydir
+total 444500
+-rw------- 1 redis redis 455159687 Nov 26 10:43 appendonly.aof.3.base.aof
+-rw------- 1 redis redis         0 Nov 26 10:43 appendonly.aof.3.incr.aof
+-rw------- 1 redis redis       110 Nov 26 10:43 appendonly.aof.manifest
+1:M 26 Nov 2026 10:43:19.381 * DB loaded from base file appendonly.aof.3.base.aof: 2.261 seconds
+1:M 26 Nov 2026 10:43:19.381 * DB loaded from append only file: 2.261 seconds
+1:M 26 Nov 2026 10:43:19.381 * Opening AOF incr file appendonly.aof.3.incr.aof on server start
+1:M 26 Nov 2026 10:43:19.381 * Ready to accept connections tcp
+docker start to first PONG: 2.48 s
+DBSIZE: 3160831
+1:M 26 Nov 2026 10:43:21.989 * DB loaded from base file appendonly.aof.3.base.aof: 2.145 seconds
+1:M 26 Nov 2026 10:43:21.989 * DB loaded from append only file: 2.145 seconds
+1:M 26 Nov 2026 10:43:21.989 * Opening AOF incr file appendonly.aof.3.incr.aof on server start
+1:M 26 Nov 2026 10:43:21.989 * Ready to accept connections tcp
+docker start to first PONG: 2.33 s
+DBSIZE: 3160831

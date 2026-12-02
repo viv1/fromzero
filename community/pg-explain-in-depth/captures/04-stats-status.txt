@@ -1,0 +1,6 @@
+$ docker exec fzv-pg-explain-in-depth-l4b psql -U postgres -d shop -c "SELECT n_distinct, most_common_vals, most_common_freqs FROM pg_stats WHERE tablename = 'orders' AND attname = 'status'"
+ n_distinct |           most_common_vals            |             most_common_freqs              
+------------+---------------------------------------+--------------------------------------------
+          4 | {delivered,shipped,pending,cancelled} | {0.9009333,0.0596,0.029833334,0.009633333}
+(1 row)
+

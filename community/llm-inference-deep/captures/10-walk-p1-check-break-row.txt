@@ -1,0 +1,9 @@
+$ sed -i 's/("yes" if answer == fp16_answer else "no")/("no" if answer == fp16_answer else "yes")/' report/report.py; ./lab check p1
+  FAIL its fp16 row: 1266 MB, prefill 1608 and decode 162 t/s, perplexity 14.1747, same answer yes (the file, bench.jsonl, ppl-fp16.txt, answer-fp16.txt)
+       it printed: fp16 | 1266 | 1608 | 162 | 14.1747 | no
+  FAIL its q8_0 row: 676 MB, prefill 3366 and decode 289 t/s, perplexity 14.2517, same answer yes (the file, bench.jsonl, ppl-q8_0.txt, answer-q8_0.txt)
+       it printed: q8_0 | 676 | 3366 | 289 | 14.2517 | no
+  FAIL its q4_k_m row: 491 MB, prefill 1916 and decode 323 t/s, perplexity 14.8644, same answer no (the file, bench.jsonl, ppl-q4_k_m.txt, answer-q4_k_m.txt)
+       it printed: q4_k_m | 491 | 1916 | 323 | 14.8644 | yes
+--
+19/22 passed

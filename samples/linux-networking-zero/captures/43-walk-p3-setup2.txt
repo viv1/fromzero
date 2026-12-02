@@ -1,0 +1,9 @@
+$ ./lab setup p3
+  PASS docker is installed
+  PASS Docker is running
+  PASS a container named fzv-linux-networking-zero-walk3-lab exists
+  PASS fzv-linux-networking-zero-walk3-lab is running
+  ✓ Dnsmasq version 2.92 is installed in fzv-linux-networking-zero-walk3-lab
+
+ready for p3. Next: write p3.sh (task 1)
+(every command is in lab.log)

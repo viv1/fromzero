@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The window [lo, hi)</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+// The rounds are the ones in captures/02-trace.txt: search(a, 24).
+const A = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91];
+const CX = (i) => 40 + i * 84;                       // left edge of cell i
+const cells = A.map((v, i) => ({ id: "c" + i, kind: "node", x: CX(i), y: 150, w: 74, h: 60, label: String(v), sub: "i=" + i }));
+const W = (lo, hi) => ({ id: "win", x: CX(lo) - 6, w: Math.max(12, (hi - lo) * 84 - 4) });
+const M = (id, i, y, label, color) => ({ id, kind: "text", x: CX(i) + 37, y, label, anchor: "middle", color });
+const gone = (from, to) => Array.from({ length: to - from }, (_, k) => ({ id: "c" + (from + k), opacity: 0.3 }));
+Stage.run({
+  title: "Searching for 24 with the window [lo, hi)",
+  w: 960, h: 500,
+  steps: [
+    { caption: "A sorted list of 10 numbers, positions 0 to 9. We look for <b>24</b>, which isn't there. Position 10 doesn't exist: it's just past the end.",
+      add: [{ id: "win", kind: "zone", x: CX(0) - 6, y: 110, w: 10 * 84 - 4, h: 120, label: "", tone: "ok" },
+            ...cells,
+            { id: "end", kind: "node", x: CX(10), y: 150, w: 74, h: 60, label: "", sub: "i=10", dashed: true, opacity: 0.5 }] },
+    { caption: "The window is <code>[lo, hi)</code>: <b>lo is in it, hi is not</b>. Start: <code>lo = 0</code>, <code>hi = len(a) = 10</code>. The promise: <b>if 24 is in the list, it's inside the window</b>.",
+      add: [M("lo", 0, 250, "lo=0", "ok"), { id: "hi", kind: "text", x: 954, y: 250, label: "hi=10", anchor: "end", color: "warn" },
+            { id: "rule", kind: "obj", x: 40, y: 300, w: 420, h: 70, label: "the promise", lines: ["x is in a  →  x is in a[lo:hi]"] }] },
+    { caption: "Round 1: <code>mid = (0 + 10) // 2 = 5</code>. <code>a[5] = 23 &lt; 24</code>, so 24 can only be right of position 5: <code>lo = mid + 1 = 6</code>. Six numbers leave the window.",
+      add: [M("mid", 5, 135, "mid=5", "")],
+      update: [W(6, 10), ...gone(0, 6), { id: "lo", x: CX(6) + 37, label: "lo=6" }] },
+    { caption: "Round 2: <code>mid = (6 + 10) // 2 = 8</code>. <code>a[8] = 72 &gt; 24</code>, so 24 is left of 8: <code>hi = mid = 8</code>. Position 8 leaves too, because <b>hi is not in the window</b>.",
+      update: [{ id: "mid", x: CX(8) + 37, label: "mid=8" }, W(6, 8), ...gone(8, 10), { id: "hi", x: CX(8) + 37, label: "hi=8", anchor: "middle" }] },
+    { caption: "Round 3: <code>mid = 7</code>, <code>a[7] = 56 &gt; 24</code>: <code>hi = 7</code>.",
+      update: [{ id: "mid", x: CX(7) + 37, label: "mid=7" }, W(6, 7), ...gone(7, 8), { id: "hi", x: CX(7) + 37, label: "hi=7" }] },
+    { caption: "Round 4: one number left, <code>mid = 6</code>, <code>a[6] = 38 &gt; 24</code>: <code>hi = 6</code>.",
+      update: [{ id: "mid", x: CX(6) + 37, label: "mid=6" }, W(6, 6), ...gone(6, 7), { id: "hi", x: CX(6) + 37, y: 268, label: "hi=6" }] },
+    { caption: "Now <code>lo == hi == 6</code>: the window is <b>empty</b>, so <code>while lo &lt; hi</code> stops. By the promise, 24 isn't in the list: return <code>-1</code>.",
+      remove: ["mid"],
+      add: [{ id: "res", kind: "obj", x: 500, y: 300, w: 400, h: 70, label: "search(a, 24)", tone: "ok", lines: ["4 rounds, lo == hi == 6  →  -1"] }] },
+    { caption: "Three rules made it right: the loop runs <b>while the window isn't empty</b>; <b>mid is always inside it</b>; every round <b>removes mid</b>, so the window shrinks and the loop ends.",
+      update: [{ id: "rule", lines: ["while lo < hi   lo <= mid < hi", "lo = mid + 1    hi = mid"] }],
+      focus: ["rule"] },
+  ],
+});
+</script></body></html>

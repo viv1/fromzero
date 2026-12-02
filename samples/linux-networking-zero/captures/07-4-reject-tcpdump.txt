@@ -1,0 +1,9 @@
+$ docker exec fzv-linux-networking-zero-m7-lab bash -c 'ip netns exec red timeout 6 tcpdump -n -c 4 -i veth-red & sleep 1; ip netns exec red nc -z -w3 10.0.2.2 8080; wait'
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on veth-red, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+16:18:00.416173 IP 10.0.1.2.55868 > 10.0.2.2.8080: Flags [S], seq 2486578708, win 64240, options [mss 1460,sackOK,TS val 1615663135 ecr 0,nop,wscale 7], length 0
+16:18:00.416206 IP 10.0.2.2 > 10.0.1.2: ICMP 10.0.2.2 tcp port 8080 unreachable, length 68
+
+2 packets captured
+2 packets received by filter
+0 packets dropped by kernel

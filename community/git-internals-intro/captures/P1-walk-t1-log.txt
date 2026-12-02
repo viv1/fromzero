@@ -1,0 +1,17 @@
+$ git init -b main rescue
+cd rescue
+echo one > a.txt; git add a.txt; git commit -m one
+echo two >> a.txt; git commit -am two
+echo three >> a.txt; git commit -am three
+git log --oneline
+Initialized empty Git repository in ~/fromzero/.fz/scratch/git-internals-intro/walk-p1/rescue/.git/
+[main (root-commit) bf32ff7] one
+ 1 file changed, 1 insertion(+)
+ create mode 100644 a.txt
+[main 0f42d22] two
+ 1 file changed, 1 insertion(+)
+[main 643b851] three
+ 1 file changed, 1 insertion(+)
+643b851 three
+0f42d22 two
+bf32ff7 one

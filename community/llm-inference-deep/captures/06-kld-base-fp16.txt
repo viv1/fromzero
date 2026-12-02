@@ -1,0 +1,2 @@
+$ llama/llama-perplexity -m models/qwen2.5-0.5b-instruct-fp16.gguf -f wikitext/wikitext-2-raw/wiki.test.raw -c 512 --chunks 40 --kl-divergence-base ~/fromzero/.fz/scratch/llm-inference-deep/measure-4/fp16-logits.kld > ~/fromzero/.fz/scratch/llm-inference-deep/measure-4/kld-base-full.txt 2>&1; grep -E 'Final estimate|rror' ~/fromzero/.fz/scratch/llm-inference-deep/measure-4/kld-base-full.txt
+0.05.077.382 I Final estimate: PPL = 14.1759 +/- 0.40597

@@ -1,0 +1,14 @@
+$ docker exec fzv-pg-explain-in-depth-p2 psql -U postgres -d shop -c "SELECT pg_stat_statements_reset();"; docker exec fzv-pg-explain-in-depth-p2 pgbench -U postgres -n -c 1 -t 3 -f /tmp/l5w/revenue.sql shop > /dev/null; docker exec fzv-pg-explain-in-depth-p2 psql -U postgres -d shop -c "SELECT calls, query FROM pg_stat_statements WHERE query LIKE '%revenue_cents%';"
+   pg_stat_statements_reset    
+-------------------------------
+ 2026-11-24 16:36:27.501063+00
+(1 row)
+
+ calls |                                   query                                   
+-------+---------------------------------------------------------------------------
+     3 | SELECT c.country, count(*) AS orders, sum(o.total_cents) AS revenue_cents+
+       | FROM orders o JOIN customers c ON c.id = o.customer_id                   +
+       | WHERE o.created_at >= $1 AND o.created_at < $2                           +
+       | GROUP BY c.country ORDER BY revenue_cents DESC
+(1 row)
+

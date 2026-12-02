@@ -1,0 +1,16 @@
+$ docker exec fzv-linux-networking-zero-fix-lab bash -c 'ip -n r3 neigh flush all; ip netns exec b3 sysctl -w net.ipv4.conf.all.rp_filter=0 net.ipv4.conf.v-b3.rp_filter=0; (ip netns exec b3 timeout 5 tcpdump -lnni v-b3 -c 10 2>/dev/null &); sleep 1; ip netns exec r3 ping -c3 -W1 10.0.1.2; sleep 1; ip -n r3 neigh; ip -n b3 route get 10.0.0.1'
+net.ipv4.conf.all.rp_filter = 0
+net.ipv4.conf.v-b3.rp_filter = 0
+10:49:48.328298 ARP, Request who-has 10.0.1.2 tell 10.0.0.1, length 28
+10:49:48.328316 ARP, Reply 10.0.1.2 is-at b6:cb:d5:be:b3:d8, length 28
+10:49:48.328319 IP 10.0.0.1 > 10.0.1.2: ICMP echo request, id 4290, seq 1, length 64
+10:49:49.371131 IP 10.0.0.1 > 10.0.1.2: ICMP echo request, id 4290, seq 2, length 64
+10:49:50.395095 IP 10.0.0.1 > 10.0.1.2: ICMP echo request, id 4290, seq 3, length 64
+PING 10.0.1.2 (10.0.1.2) 56(84) bytes of data.
+
+--- 10.0.1.2 ping statistics ---
+3 packets transmitted, 0 received, 100% packet loss, time 2067ms
+
+
+10.0.1.2 dev v-r3 lladdr b6:cb:d5:be:b3:d8 REACHABLE 
+RTNETLINK answers: Network is unreachable

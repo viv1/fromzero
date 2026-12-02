@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m7-lab bash -c 'nft --version'
+nftables v1.1.6 (Commodore Bullmoose #7)

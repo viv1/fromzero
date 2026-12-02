@@ -1,0 +1,6 @@
+$ llama/llama-quantize models/qwen2.5-0.5b-instruct-fp16.gguf models/qwen2.5-0.5b-instruct-q4_k_m.gguf Q4_K_M > ~/fromzero/.fz/scratch/llm-inference-deep/measure-4/q4-types-full.txt 2>&1; grep '^\[' ~/fromzero/.fz/scratch/llm-inference-deep/measure-4/q4-types-full.txt | grep -o 'converting to *[a-zA-Z0-9_]*\|type = *f32, size' | sed 's/  */ /g' | sort | uniq -c
+  12 converting to q4_K
+ 133 converting to q5_0
+  12 converting to q6_K
+  13 converting to q8_0
+ 121 type = f32, size

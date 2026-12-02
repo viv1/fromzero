@@ -1,0 +1,2 @@
+$ git reset --hard HEAD~2
+HEAD is now at 24b4168 one

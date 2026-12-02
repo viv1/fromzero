@@ -1,0 +1,8 @@
+$ ./lab check p0
+
+checking p0
+  [32mPASS[0m git version 2.39.3 (Apple Git-146) (2.28 or newer)
+  [31mFAIL[0m ~/fromzero/.fz/scratch/git-internals-intro/walk-p0/git-internals-intro/byhand is a git repository
+       [2mPractical 0, task 2: git init -b main byhand, in this folder[0m
+
+[33m1/2 passed[0m

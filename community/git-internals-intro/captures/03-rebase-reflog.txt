@@ -1,0 +1,19 @@
+$ git log --oneline topic
+7b9b320 t1
+e7488a1 one
+$ git rebase main
+Rebasing (1/1)[KSuccessfully rebased and updated refs/heads/topic.
+$ git reflog topic
+b967802 topic@{0}: rebase (finish): refs/heads/topic onto 3bda87df0c17c43b3c8fd5023a982b1508400433
+7b9b320 topic@{1}: commit: t1
+e7488a1 topic@{2}: branch: Created from HEAD
+$ git reflog
+b967802 HEAD@{0}: rebase (finish): returning to refs/heads/topic
+b967802 HEAD@{1}: rebase (pick): t1
+3bda87d HEAD@{2}: rebase (start): checkout main
+7b9b320 HEAD@{3}: checkout: moving from main to topic
+3bda87d HEAD@{4}: commit: m1
+e7488a1 HEAD@{5}: checkout: moving from topic to main
+7b9b320 HEAD@{6}: commit: t1
+e7488a1 HEAD@{7}: checkout: moving from main to topic
+e7488a1 HEAD@{8}: commit (initial): one

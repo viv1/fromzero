@@ -1,0 +1,10 @@
+$ git reflog expire --expire-unreachable=now --all; git gc; git cat-file -t $(cat ../doomed-id); git count-objects -v
+commit
+count: 3
+size: 12
+in-pack: 24
+packs: 1
+size-pack: 3
+prune-packable: 0
+garbage: 0
+size-garbage: 0

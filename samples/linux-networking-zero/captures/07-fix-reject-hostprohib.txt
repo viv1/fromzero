@@ -1,0 +1,10 @@
+$ docker exec fzv-linux-networking-zero-fix-lab bash -c 'ip netns exec blue iptables -I INPUT -p tcp --dport 8080 -j REJECT --reject-with icmp-host-prohibited; (ip netns exec blue timeout 4 tcpdump -lnni veth-blue "tcp port 8080 or icmp" 2>/dev/null &); sleep 1; TIMEFORMAT="real %R s"; time ip netns exec red curl -sS -o /dev/null http://10.0.2.2:8080/; time ip netns exec red nc -zv -w5 10.0.2.2 8080; sleep 2; ip netns exec blue iptables -D INPUT -p tcp --dport 8080 -j REJECT --reject-with icmp-host-prohibited'
+curl: (7) Failed to connect to 10.0.2.2 port 8080 after 0 ms: Could not connect to server
+real 0.009 s
+nc: connect to 10.0.2.2 port 8080 (tcp) failed: No route to host
+real 0.003 s
+10:55:15.396498 IP 10.0.1.2.44756 > 10.0.2.2.8080: Flags [S], seq 99866734, win 64240, options [mss 1460,sackOK,TS val 1682698115 ecr 0,nop,wscale 7], length 0
+10:55:15.396516 IP 10.0.2.2 > 10.0.1.2: ICMP host 10.0.2.2 unreachable - admin prohibited, length 68
+10:55:15.400472 IP 10.0.1.2.44760 > 10.0.2.2.8080: Flags [S], seq 131939544, win 64240, options [mss 1460,sackOK,TS val 1682698119 ecr 0,nop,wscale 7], length 0
+10:55:15.400489 IP 10.0.2.2 > 10.0.1.2: ICMP host 10.0.2.2 unreachable - admin prohibited, length 68
+

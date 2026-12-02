@@ -1,0 +1,45 @@
+$ bash tools/measure/scripts/l4-anyplain.sh 1
+== /any/ (proxy_cache_valid any 10s, no 200 rule here)
+$ curl -s -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/any/x?case=any162111r1
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 8, "made_at": "10:51:12"}
+code=200 status=MISS time=0.504206
+# 3 s later:
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/any/x?case=any162111r1
+code=200 status=HIT time=0.001704
+# 11 s after the copy; origin answers 500:
+$ docker exec fzv-nginx-caching-deep-m4-origin wget -qO- 'http://127.0.0.1:9000/ctl?code=500'
+code 500 ms 0
+$ curl -s -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/any/x?case=any162111r1
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 9, "made_at": "10:51:24"}
+code=500 status=EXPIRED time=0.504866
+$ curl -s -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/any/x?case=any162111r1
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 9, "made_at": "10:51:24"}
+code=500 status=HIT time=0.001741
+$ docker exec fzv-nginx-caching-deep-m4-origin wget -qO- 'http://127.0.0.1:9000/ctl'
+code 0 ms 0
+# origin normal again:
+$ curl -s -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/any/x?case=any162111r1
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 9, "made_at": "10:51:24"}
+code=500 status=HIT time=0.001745
+# 11 s later:
+$ curl -s -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/any/x?case=any162111r1
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 10, "made_at": "10:51:35"}
+code=200 status=EXPIRED time=0.507104
+== /any5/ (200 2s, any 10s, use_stale http_500)
+$ curl -s -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/any5/x?case=anyfive162111r1
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 11, "made_at": "10:51:36"}
+code=200 status=MISS time=0.504754
+$ docker exec fzv-nginx-caching-deep-m4-origin wget -qO- 'http://127.0.0.1:9000/ctl?code=500'
+code 500 ms 0
+$ curl -s -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/any5/x?case=anyfive162111r1
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 11, "made_at": "10:51:36"}
+code=200 status=HIT time=0.001938
+$ curl -s -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/any5/x?case=anyfive162111r1
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 11, "made_at": "10:51:36"}
+code=200 status=HIT time=0.002222
+$ docker exec fzv-nginx-caching-deep-m4-origin wget -qO- 'http://127.0.0.1:9000/ctl'
+code 0 ms 0
+# origin normal again:
+$ curl -s -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/any5/x?case=anyfive162111r1
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 11, "made_at": "10:51:36"}
+code=200 status=HIT time=0.002476

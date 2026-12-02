@@ -1,0 +1,4 @@
+$ docker ps --filter name=^explain-db$ --format "{{.Names}} {{.Status}}"; docker inspect -f "{{range .Mounts}}{{.Name}} {{end}}" explain-db | xargs -n1 docker volume inspect -f "{{.Name}} still there"
+explain-db Up Less than a second
+8aa7d0bdf12a6ff9217eb8440808579da121da5a028a49d2c4a14c9359fa0dc3 still there
+[exit 0]

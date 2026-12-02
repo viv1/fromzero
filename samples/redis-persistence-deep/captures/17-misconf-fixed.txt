@@ -1,0 +1,6 @@
+$ docker exec -u root fzv-redis-persistence-deep-m chmod 755 /data
+$ docker exec fzv-redis-persistence-deep-m redis-cli INFO persistence | grep -E 'rdb_last_bgsave_status|rdb_saves_consecutive_failures'
+rdb_last_bgsave_status:ok
+rdb_saves_consecutive_failures:0
+$ docker exec fzv-redis-persistence-deep-m redis-cli SET x 1
+OK

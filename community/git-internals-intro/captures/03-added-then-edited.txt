@@ -1,0 +1,14 @@
+$ git add n.txt
+$ cat n.txt
+v1 added
+v2 edited, not added
+$ git status --short
+AM n.txt
+$ git reset --hard
+HEAD is now at 3411c6e three
+$ ls
+a.txt
+$ git fsck --lost-found
+dangling blob 3567e26ed88faf667e83f894953654fbf7f93d31
+$ cat .git/lost-found/other/3567e26ed88faf667e83f894953654fbf7f93d31
+v1 added

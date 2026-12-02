@@ -1,0 +1,4 @@
+$ docker exec fzv-nginx-caching-deep-final2-ngx find /var/cache/nginx/shop -type f -delete
+$ curl -si http://localhost:18591/account | grep -E 'X-Cache|path'
+X-Cache-Status: MISS
+{"path": "/account", "host": "localhost", "user": "nobody", "answer": 24}

@@ -1,0 +1,18 @@
+$ EXPLAIN_DB=fzv-pg-explain-in-depth-p2 ./explaincheck p2
+
+checking p2
+  PASS docker is installed
+  PASS a container named fzv-pg-explain-in-depth-p2 exists
+  PASS fzv-pg-explain-in-depth-p2 is running
+  PASS Postgres in it answers, and a database named shop exists
+  PASS the backlog is shipped: 211 pending orders left (211)
+  PASS orders has fresh statistics (0 rows changed since the last ANALYZE)
+  PASS no old row versions left in orders (0 dead)
+  PASS the pending orders with their emails: a Nested Loop over the index, not a Bitmap scan and a Hash Join
+  PASS customers have cities: 8,333 in Berlin (8333)
+  PASS extended statistics of kind dependencies on customers (country, city)
+  PASS and ANALYZE has filled them
+  PASS the planner now expects about 8,333 Berlin customers (8133)
+  PASS work_mem is still 4MB for everyone else (4MB)
+
+13/13 passed

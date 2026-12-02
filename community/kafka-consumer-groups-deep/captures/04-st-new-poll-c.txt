@@ -1,0 +1,8 @@
+$ for i in 1 2 3 4 5 6 7 8 9 10 11 12; do (date +%T.%3N; ./kafka kafka-consumer-groups --describe --group st-new --state 2>&1 | tr -s " \n" " "; date +%T.%3N) | paste -sd" "; done
+07:36:50.693  Warning: Consumer group 'st-new' is rebalancing. GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new kcg-1:9092 (1) uniform Reconciling 3 07:36:55.534
+07:36:55.536  Warning: Consumer group 'st-new' is rebalancing. GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new kcg-1:9092 (1) uniform Reconciling 3 07:36:59.454
+07:36:59.457  GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new kcg-1:9092 (1) uniform Stable 3 07:37:03.641
+07:37:03.643  GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new kcg-1:9092 (1) uniform Stable 3 07:37:07.185
+07:37:07.188  GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new kcg-1:9092 (1) uniform Stable 3 07:37:10.818
+07:37:10.822  Warning: Consumer group 'st-new' is rebalancing. GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new kcg-1:9092 (1) uniform Assigning 2 07:37:14.502
+07:37:14.505  Consumer group 'st-new' has no active members. GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new kcg-1:9092 (1) uniform Empty 0 07:37:18.009

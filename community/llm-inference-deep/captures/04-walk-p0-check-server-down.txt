@@ -1,0 +1,20 @@
+$ ./lab-alt check p0   (copy of lab with PORT=8831, because the 8811 server could not be stopped)
+
+checking p0
+  PASS llama.cpp build 12774 in llama/
+  PASS models/qwen2.5-0.5b-instruct-fp16.gguf
+  PASS tokens.sh is next to lab
+  PASS tokens.sh is executable
+  PASS ./tokens.sh "Hello" prints 1 (the count llama-tokenize gives)
+  PASS ./tokens.sh "The capital of France is" prints 5 (the count llama-tokenize gives)
+  PASS ./tokens.sh "unbelievably" prints 3 (the count llama-tokenize gives)
+  PASS ./tokens.sh "Schadenfreude 12345678 ☕" prints 15 (the count llama-tokenize gives)
+  PASS probs.py is next to lab
+  no server on port 8831: starting one for this check on 8832 (stopped afterwards)
+  PASS llama-server answers on http://127.0.0.1:8832
+  PASS python3 probs.py "The capital of France is" 3 prints 3 lines, one per generated token
+  PASS every line shows at least 5 candidates with a probability between 0 and 1
+  PASS the candidates are listed from most to least likely
+  PASS the first token chosen (temperature 0) is ' Paris'
+
+14/14 passed

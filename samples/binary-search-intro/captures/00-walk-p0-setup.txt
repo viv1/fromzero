@@ -1,0 +1,5 @@
+$ ./lab setup p0
+  ✓ Python 3.13.5 (3.9 or newer)
+  ✓ nothing to download: you write every file of this course yourself
+
+ready for p0. Next: write bsearch.py (task 2), then ./lab check p0

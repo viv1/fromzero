@@ -1,0 +1,46 @@
+$ docker exec -i fzv-pg-explain-in-depth-p3 psql -U postgres -d shop <<'SQL'
+SELECT status, count(*), sum(total_cents) FROM orders WHERE created_at::date = date '2026-11-30' - 23 GROUP BY status;
+SELECT status, count(*), sum(total_cents) FROM orders WHERE created_at >= date '2026-11-30' - 23 AND created_at < date '2026-11-30' - 23 + 1 GROUP BY status;
+EXPLAIN (ANALYZE, BUFFERS) SELECT status, count(*), sum(total_cents) FROM orders WHERE created_at >= date '2026-11-30' - 23 AND created_at < date '2026-11-30' - 23 + 1 GROUP BY status;
+EXPLAIN (ANALYZE, BUFFERS) SELECT status, count(*), sum(total_cents) FROM orders WHERE created_at >= date '2026-11-30' - 23 AND created_at < date '2026-11-30' - 23 + 1 GROUP BY status;
+SQL
+  status   | count |   sum    
+-----------+-------+----------
+ cancelled |    20 |   149316
+ delivered |  1663 | 17915543
+ shipped   |   155 |  1584153
+(3 rows)
+
+  status   | count |   sum    
+-----------+-------+----------
+ cancelled |    20 |   149316
+ delivered |  1663 | 17915543
+ shipped   |   155 |  1584153
+(3 rows)
+
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=0.43..4188.06 rows=4 width=25) (actual time=0.187..2.068 rows=3.00 loops=1)
+   Group Key: status
+   Buffers: shared hit=140
+   ->  Index Scan using orders_status_created_at_idx on orders  (cost=0.43..4173.78 rows=1898 width=13) (actual time=0.084..1.338 rows=1838.00 loops=1)
+         Index Cond: ((created_at >= '2026-11-07'::date) AND (created_at < '2026-11-08'::date))
+         Index Searches: 9
+         Buffers: shared hit=140
+ Planning Time: 0.326 ms
+ Execution Time: 2.162 ms
+(9 rows)
+
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=0.43..4188.06 rows=4 width=25) (actual time=0.321..2.285 rows=3.00 loops=1)
+   Group Key: status
+   Buffers: shared hit=140
+   ->  Index Scan using orders_status_created_at_idx on orders  (cost=0.43..4173.78 rows=1898 width=13) (actual time=0.109..1.525 rows=1838.00 loops=1)
+         Index Cond: ((created_at >= '2026-11-07'::date) AND (created_at < '2026-11-08'::date))
+         Index Searches: 9
+         Buffers: shared hit=140
+ Planning Time: 0.350 ms
+ Execution Time: 2.361 ms
+(9 rows)
+

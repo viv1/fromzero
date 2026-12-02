@@ -1,0 +1,4 @@
+$ ./lab update
+  failed (exit 7): curl -fsSo ~/fromzero/.fz/scratch/kafka-consumer-groups-deep/walk-p0/kafka-groups/lab.new http://localhost:8800/kafka-consumer-groups-deep/tools/lab
+    curl: (7) Failed to connect to localhost port 8800 after 0 ms: Connection refused
+  the whole run is in ~/fromzero/.fz/scratch/kafka-consumer-groups-deep/walk-p0/kafka-groups/lab.log; fix what it says and run the same ./lab command again

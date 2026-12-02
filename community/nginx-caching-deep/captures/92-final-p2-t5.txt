@@ -1,0 +1,13 @@
+$ U=http://localhost:18591/products/9
+curl -si $U | grep -E 'X-Cache|path'
+curl -si -H 'X-Refresh: guess' $U | grep -E 'X-Cache|path'
+curl -si -H 'X-Refresh: open-sesame' $U | grep -E 'X-Cache|path'
+curl -si $U | grep -E 'X-Cache|path'
+X-Cache-Status: MISS
+{"path": "/products/9", "host": "localhost", "user": "nobody", "answer": 3}
+X-Cache-Status: HIT
+{"path": "/products/9", "host": "localhost", "user": "nobody", "answer": 3}
+X-Cache-Status: BYPASS
+{"path": "/products/9", "host": "localhost", "user": "nobody", "answer": 4}
+X-Cache-Status: HIT
+{"path": "/products/9", "host": "localhost", "user": "nobody", "answer": 4}

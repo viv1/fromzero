@@ -1,0 +1,2 @@
+$ grep -o 'in [0-9]* ms' ~/fromzero/my-guides/kafka-consumer-groups-deep/captures/03-r2-s-sync-run-3.txt | awk '{print $2}' | sort -n | awk '{a[NR]=$1} END {print NR" commits, min "a[1]", median "a[int((NR+1)/2)]", max "a[NR]}'
+1447 commits, min 1, median 2, max 21

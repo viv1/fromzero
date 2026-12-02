@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a commit guarantees</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+const GREY = "#8b949e", BLUE = "#1f6feb", M2 = "#a371f7";
+const FIRST = 29517;
+const cell = (o, tone) => ({ id: "c" + o, kind: "container", x: 30 + (o - FIRST) * 64, y: 74, w: 58, h: 40,
+                             label: String(o), tone: tone || GREY });
+const tones = (from, to, tone) => { const r = []; for (let o = from; o <= to; o++) r.push({ id: "c" + o, tone }); return r; };
+const cells = []; for (let o = FIRST; o <= 29530; o++) cells.push(cell(o, o < 29524 ? "ok" : GREY));
+const bm = (lines) => ({ id: "bm", lines });
+const card = (lines) => ({ id: "card", lines });
+Stage.run({
+  title: "What a commit guarantees: the bookmark, a crash, and where it restarts",
+  w: 960, h: 500,
+  steps: [
+    { caption: "Partition 0 of <code>orders</code>. Records up to 29523 are processed (green). The group's <b>bookmark</b>, a record in <code>__consumer_offsets</code>, says <b>29524</b>: the offset of the <b>next</b> record to read, not the last one read.",
+      add: [{ id: "z", kind: "zone", x: 16, y: 30, w: 928, h: 100, label: "orders, partition 0 (offsets)" },
+            ...cells,
+            { id: "m1", kind: "svc", x: 60, y: 200, w: 220, h: 56, label: "m1", tone: BLUE },
+            { id: "bm", kind: "obj", x: 560, y: 180, w: 360, h: 96, label: "__consumer_offsets", tone: "cm",
+              lines: ["key: (group, orders, 0)", "value: offset 29524"] },
+            { id: "card", kind: "obj", x: 40, y: 330, w: 880, h: 90, label: "what the runs showed", tone: "cm",
+              lines: ["processed 0-99 on each partition, committed 100: next to read"] }] },
+    { caption: "<code>poll()</code> returns a batch, and m1 works through it, writing each result. Here it has processed <b>29524 to 29530</b> (yellow) and has not committed yet: the bookmark still says 29524.",
+      update: tones(29524, 29530, "warn"),
+      flows: [{ from: "c29524", to: "m1", n: 3, color: "warn" }] },
+    { caption: "The process is killed (<code>docker kill</code>, like a power cut). Its work is in the result file, but the bookmark was never moved.",
+      update: [{ id: "m1", label: "m1 (killed)", tone: "bad" }], pulse: ["bm"] },
+    { caption: "Started again, m1 asks the coordinator for the bookmark and reads from <b>29524</b>: 29524 to 29530 are processed <b>a second time</b>. Commit after processing = <b>at-least-once</b>: nothing lost, some repeated.",
+      update: [{ id: "m1", label: "m1 (restarted)", tone: BLUE }, ...tones(29524, 29530, "bad"),
+               card(["commit after each batch, killed 3 times: 23, 20, 8 repeated, 0 missing",
+                     "here: 7 of partition 0's records processed twice"])],
+      flows: [{ from: "bm", to: "m1", n: 1, color: "cm" }] },
+    { caption: "Had m1 committed <b>before</b> processing, the bookmark would already point past the batch. After the crash it restarts there, and whatever it had not reached is <b>never processed</b>: at-most-once.",
+      update: [...tones(29524, 29527, "ok"), ...tones(29528, 29530, GREY), bm(["key: (group, orders, 0)", "value: offset 29531"]),
+               card(["commit before processing, killed 3 times: 0 repeated, 2, 30, 9 missing",
+                     "the records after the crash point are skipped"])],
+      pulse: ["c29528", "c29529", "c29530"] },
+    { caption: "<b>Auto-commit</b> (the default): inside <code>poll()</code>, at most every 5 s, the client commits what earlier polls returned. A crash repeats up to 5 seconds of work.",
+      update: [...tones(29524, 29530, "warn"), bm(["key: (group, orders, 0)", "value: offset 29524 (auto, every 5 s)"]),
+               card(["auto-commit, killed 3 times: 304, 380, 7 repeated, 0 missing",
+                     "killed before its first commit: about 1,780 missing (latest)"])] },
+    { caption: "A <b>rebalance</b> hands the partition to m2, which also starts at the bookmark. Commit in <code>onPartitionsRevoked</code> and m2 starts exactly where m1 stopped.",
+      add: [{ id: "m2", kind: "svc", x: 320, y: 200, w: 200, h: 56, label: "m2 (new owner)", tone: M2 }],
+      update: [{ id: "m1", label: "m1 (revoked)", tone: GREY }, ...tones(29524, 29530, "ok"),
+               bm(["key: (group, orders, 0)", "value: offset 29531 (on revoke)"]),
+               card(["commit every 1,000 records: 138 to 1,208 repeated after two rebalances",
+                     "commit on revoke: 0 repeated; auto-commit: 0 repeated (3 runs each)"])],
+      flows: [{ from: "bm", to: "m2", n: 1, color: "cm" }] },
+    { caption: "The model: <b>the bookmark is the only thing a restarted or new owner trusts. Written after the work, a crash repeats work; written before, a crash skips it; the gap between the work and the bookmark is what you lose or repeat</b>.",
+      focus: ["bm", "c29524", "c29530", "m1", "m2"] },
+  ],
+});
+</script></body></html>

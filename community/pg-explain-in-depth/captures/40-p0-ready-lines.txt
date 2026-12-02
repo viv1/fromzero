@@ -1,0 +1,9 @@
+$ docker logs fzv-pg-explain-in-depth-w0 2>&1 | grep -E 'ready to accept|shutting down|listening on'
+2026-11-25 04:13:52.157 UTC [71] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-11-25 04:13:52.181 UTC [71] LOG:  database system is ready to accept connections
+2026-11-25 04:13:52.874 UTC [74] LOG:  shutting down
+2026-11-25 04:13:53.561 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-11-25 04:13:53.561 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-11-25 04:13:53.624 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-11-25 04:13:53.724 UTC [1] LOG:  database system is ready to accept connections
+[exit 0]

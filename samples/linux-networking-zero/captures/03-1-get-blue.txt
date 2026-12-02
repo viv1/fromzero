@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m3-lab bash -c 'ip -n red route get 10.0.1.2'
+RTNETLINK answers: Network is unreachable

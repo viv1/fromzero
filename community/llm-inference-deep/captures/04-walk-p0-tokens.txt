@@ -1,0 +1,5 @@
+$ for t in "Hello" "The capital of France is" "unbelievably" "Schadenfreude 12345678 ☕"; do ./tokens.sh "$t"; done
+1
+5
+3
+15

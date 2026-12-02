@@ -1,0 +1,11 @@
+$ docker start fzv-nginx-caching-deep-walk1-origin && until curl -sf http://localhost:18097/health; do sleep 1; done
+fzv-nginx-caching-deep-walk1-origin
+ok
+$ docker exec fzv-nginx-caching-deep-walk1-nginx nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+$ docker exec fzv-nginx-caching-deep-walk1-nginx nginx -s reload
+2026/11/30 11:12:23 [notice] 86#86: signal process started
+$ curl -s -o /dev/null http://localhost:18097/products/keep
+$ docker stop -t 1 fzv-nginx-caching-deep-walk1-origin
+fzv-nginx-caching-deep-walk1-origin

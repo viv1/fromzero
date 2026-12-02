@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m8-lab bash -c 'getent hosts localhost'
+::1             localhost ip6-localhost ip6-loopback

@@ -1,0 +1,11 @@
+$ docker exec fzv-pg-explain-in-depth-l4b psql -U postgres -d shop -c "SHOW work_mem" -c "SHOW hash_mem_multiplier"
+ work_mem 
+----------
+ 4MB
+(1 row)
+
+ hash_mem_multiplier 
+---------------------
+ 2
+(1 row)
+

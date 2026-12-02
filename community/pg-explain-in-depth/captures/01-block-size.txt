@@ -1,0 +1,6 @@
+$ docker exec fzv-pg-explain-in-depth-db psql -U postgres -d shop -c "SHOW block_size"
+ block_size 
+------------
+ 8192
+(1 row)
+

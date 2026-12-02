@@ -1,0 +1,41 @@
+$ for i in 1 2 3 4 5 6 7 8 9 10; do python3 analyze.py 02-r3-se-$i eager w1 s2; done
+02-r3-se-1 eager: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [4, 5] at +5594 ms (w3 file line 6)
+  w1: revoked +5298 ms (line 25) -> next assigned [2, 3] +5586 ms (line 26): 288 ms
+  s2: revoked +5579 ms (line 16) -> next assigned [0, 1] +5588 ms (line 17): 9 ms
+02-r3-se-2 eager: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [4, 5] at +2518 ms (w3 file line 3)
+  w1: revoked +2272 ms (line 21) -> next assigned [2, 3] +2512 ms (line 23): 240 ms
+  s2: revoked +2504 ms (line 13) -> next assigned [0, 1] +2513 ms (line 14): 9 ms
+02-r3-se-3 eager: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [4, 5] at +5007 ms (w3 file line 5)
+  w1: revoked +4788 ms (line 25) -> next assigned [2, 3] +5001 ms (line 26): 213 ms
+  s2: revoked +4994 ms (line 14) -> next assigned [0, 1] +5001 ms (line 15): 7 ms
+02-r3-se-4 eager: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [4, 5] at +5005 ms (w3 file line 5)
+  w1: revoked +4755 ms (line 21) -> next assigned [2, 3] +4999 ms (line 22): 244 ms
+  s2: revoked +4990 ms (line 13) -> next assigned [0, 1] +4999 ms (line 14): 9 ms
+02-r3-se-5 eager: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [4, 5] at +6611 ms (w3 file line 7)
+  w1: revoked +3391 ms (line 19) -> next assigned [2, 3] +6605 ms (line 23): 3214 ms
+  s2: revoked +6596 ms (line 15) -> next assigned [0, 1] +6605 ms (line 16): 9 ms
+02-r3-se-6 eager: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [4, 5] at +4052 ms (w3 file line 4)
+  w1: revoked +3816 ms (line 25) -> next assigned [2, 3] +4046 ms (line 26): 230 ms
+  s2: revoked +4037 ms (line 14) -> next assigned [0, 1] +4046 ms (line 15): 9 ms
+02-r3-se-7 eager: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [4, 5] at +4281 ms (w3 file line 5)
+  w1: revoked +4053 ms (line 24) -> next assigned [2, 3] +4274 ms (line 25): 221 ms
+  s2: revoked +4261 ms (line 14) -> next assigned [0, 1] +4274 ms (line 15): 13 ms
+02-r3-se-8 eager: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [4, 5] at +3530 ms (w3 file line 4)
+  w1: revoked +3306 ms (line 22) -> next assigned [2, 3] +3524 ms (line 23): 218 ms
+  s2: revoked +3516 ms (line 15) -> next assigned [0, 1] +3524 ms (line 16): 8 ms
+02-r3-se-9 eager: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [4, 5] at +5010 ms (w3 file line 5)
+  w1: revoked +4762 ms (line 21) -> next assigned [2, 3] +5004 ms (line 22): 242 ms
+  s2: revoked +4995 ms (line 13) -> next assigned [0, 1] +5004 ms (line 14): 9 ms
+02-r3-se-10 eager: w3 started 0 ms; all members had partitions before w3: True
+  w3 assigned [4, 5] at +5068 ms (w3 file line 6)
+  w1: revoked +4861 ms (line 22) -> next assigned [2, 3] +5061 ms (line 23): 200 ms
+  s2: revoked +5053 ms (line 14) -> next assigned [0, 1] +5061 ms (line 15): 8 ms

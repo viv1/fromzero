@@ -1,0 +1,4 @@
+$ git stash list && git log --oneline main..feature && git fsck --unreachable --no-reflogs
+stash@{0}: rescued stash
+8b68bea f2
+2f4ae19 f1

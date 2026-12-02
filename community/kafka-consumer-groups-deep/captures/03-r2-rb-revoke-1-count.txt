@@ -1,0 +1,8 @@
+$ cat rb-revoke-1-m1.txt rb-revoke-1-m2.txt > rb-revoke-1-all.txt; python3 count.py rb-revoke-1-all.txt
+partition 0: 692 lines, offsets 43433-44124, 0 duplicates, 0 missing
+partition 1: 693 lines, offsets 43432-44124, 0 duplicates, 0 missing
+partition 2: 693 lines, offsets 43432-44124, 0 duplicates, 0 missing
+partition 3: 693 lines, offsets 43432-44124, 0 duplicates, 0 missing
+partition 4: 693 lines, offsets 43431-44123, 0 duplicates, 0 missing
+partition 5: 693 lines, offsets 43431-44123, 0 duplicates, 0 missing
+total: 4157 lines, 0 duplicates, 0 missing

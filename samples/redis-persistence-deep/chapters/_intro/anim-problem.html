@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A restart empties Redis</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+Stage.run({
+  title: "Why Redis loses writes, and how many",
+  w: 960, h: 500,
+  steps: [
+    { caption: "Your app sends every new order to <b>Redis</b>. Redis keeps them all in <b>memory</b>: that's why it's fast.",
+      add: [{ id: "app", kind: "actor", x: 40, y: 190, w: 90, label: "your app", tone: "user" },
+            { id: "rs", kind: "node", x: 250, y: 120, w: 300, h: 220, label: "Redis", sub: "everything in memory", tone: "deploy" },
+            { id: "mem", kind: "obj", x: 280, y: 180, w: 240, h: 96, label: "memory", tone: "rs",
+              lines: ["order:1  paid", "order:2  paid", "... 50 orders"] }],
+      flows: [{ from: "app", to: "rs", n: 3, color: "deploy" }] },
+    { caption: "The container is killed: an out-of-memory kill, a crash, a <code>docker kill</code>. Redis comes back <b>empty</b>: 50 orders written, 0 left.",
+      update: [{ id: "mem", lines: ["(empty)", "", "0 keys"], tone: "bad" }, { id: "rs", sub: "killed, then started again", tone: "bad" }],
+      pulse: ["mem"] },
+    { caption: "Turn on <b>snapshots</b>: every 10 seconds Redis copies its memory to a file on disk.",
+      update: [{ id: "rs", sub: "save 10 1", tone: "deploy" }, { id: "mem", lines: ["writes: 2539", "", ""], tone: "rs" }],
+      add: [{ id: "disk", kind: "disk", x: 680, y: 170, w: 180, h: 120, label: "dump.rdb", tone: "pvc" },
+            { id: "a1", kind: "arrow", from: "mem", to: "disk", label: "every 10 s" }] },
+    { caption: "Kill it again. The snapshot comes back, but not the <b>467 writes</b> made after it: they were acknowledged to your app, then lost.",
+      update: [{ id: "mem", lines: ["writes: 2072", "467 acknowledged", "writes lost"], tone: "warn" }],
+      pulse: ["mem"] },
+    { caption: "A <b>log</b> of every write (the append-only file) loses less, at a price in disk writes. <b>Which</b> one, and <b>how much</b> you lose, is a choice you can measure: this course measures it.",
+      add: [{ id: "aof", kind: "disk", x: 680, y: 320, w: 180, h: 110, label: "appendonly.aof", tone: "cm" },
+            { id: "a2", kind: "arrow", from: "mem", to: "aof", label: "every write", dashed: true }] },
+  ],
+});
+</script></body></html>

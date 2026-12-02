@@ -1,0 +1,6 @@
+$ ./on time ip netns exec red nc -zv -w5 10.0.0.2 8080
+nc: connect to 10.0.0.2 port 8080 (tcp) failed: No route to host
+
+real	0m3.077s
+user	0m0.000s
+sys	0m0.003s

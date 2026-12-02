@@ -1,0 +1,3 @@
+$ ./on ip -n blue -br link
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+veth-blue@if41   UP             0a:7d:76:29:e1:38 <BROADCAST,MULTICAST,UP,LOWER_UP> 

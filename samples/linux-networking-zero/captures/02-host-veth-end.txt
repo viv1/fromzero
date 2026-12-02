@@ -1,0 +1,2 @@
+$ ip -o link show | grep '^841:'
+841: veth038851b@if2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue master docker0 state UP mode DEFAULT group default \    link/ether 1a:29:3c:50:72:9e brd ff:ff:ff:ff:ff:ff link-netnsid 0

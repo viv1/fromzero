@@ -1,0 +1,4 @@
+$ git log --format='%h %t %p %s'
+df0cd88 775a696 e3c5d4b Change greeting
+e3c5d4b 373e0c2 c96d6e7 Add a copy
+c96d6e7 57e9529  First commit

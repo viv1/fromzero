@@ -1,0 +1,361 @@
+#!/usr/bin/env python3
+"""lab — (example from a Kubernetes course; the verbs, the lab setup helpers and run() below are generic)
+the lab script for "Kubernetes from Zero": the same five verbs in every fromzero course.
+
+  ./lab                 the practicals, and what each one needs
+  ./lab setup pN        get what pN needs that isn't its topic (files, a container, data); prints every command
+  ./lab check pN        checks your work for pN; only reads, never changes anything
+  ./lab reset pN        a clean start at pN: removes this course's lab, rebuilds it, replays p0..p(N-1)'s solutions
+  ./lab update          get the newest copy of this script
+
+  check p0           on your Mac:              your VMs exist and are running
+  check p1           inside each VM:           the node is prepared for Kubernetes
+  check p2 .. p11    inside my-cp (kubectl):   your cluster and objects are right
+
+Each FAIL says what to look at.
+"""
+import json
+import os
+import platform
+import re
+import shutil
+import subprocess
+import sys
+
+G, R, Y, D, X = "\033[32m", "\033[31m", "\033[33m", "\033[2m", "\033[0m"
+results = []
+
+
+def check(ok, msg, hint=""):
+    results.append(bool(ok))
+    print(f"  {G + 'PASS' + X if ok else R + 'FAIL' + X} {msg}")
+    if not ok and hint:
+        print(f"       {D}{hint}{X}")
+    return bool(ok)
+
+
+def _shell(cmd, timeout, capture=True):
+    """Run a shell command in its own process group, so a timeout kills everything it started (a quiet step that
+    hangs, like a wait loop, would otherwise block forever or leave children behind). Returns (rc, output)."""
+    import signal
+    pr = subprocess.Popen(cmd, shell=True, text=True, start_new_session=True,
+                          stdout=subprocess.PIPE if capture else None, stderr=subprocess.STDOUT if capture else None)
+    try:
+        out, _ = pr.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        os.killpg(pr.pid, signal.SIGKILL)
+        pr.communicate()
+        return 124, f"timed out after {timeout} s"
+    return pr.returncode, out or ""
+
+
+def sh(cmd, timeout=60):
+    """A command that only looks (checks, inspect): its output is returned, and it's logged like every command."""
+    rc, out = _shell(cmd, timeout)
+    _log(cmd, out)
+    return rc, out.strip()
+
+
+# ---- lab setup helpers (see lab-setups.md): copy these into every checker --------------------------------
+WS = os.path.dirname(os.path.realpath(__file__))     # the workspace: the lab script lives in ~/<ws>
+VERBOSE = "-v" in sys.argv
+LOG = os.path.join(WS, "lab.log")                    # every command setup, reset and check run, with its output
+MACHINES = ("n1", "n2", "n3")
+
+
+def setup():
+    """'M' (machine-like containers), 'V' (Lima VMs) or 'R' (own machines over ssh).
+    On the learner's computer: which tool their own ./on script calls. Inside a machine: what this machine is."""
+    on_script = os.path.join(WS, "on")
+    if os.path.isfile(on_script) and not os.path.exists("/.dockerenv") and not platform.node().startswith("lima-"):
+        text = open(on_script).read()
+        for tool, kind in (("docker exec", "M"), ("limactl", "V"), ("ssh", "R")):
+            if tool in text:
+                return kind
+    if os.path.exists("/.dockerenv"):
+        return "M"
+    return "V" if platform.node().startswith("lima-") else "R"
+
+
+def on_host():
+    """True on the learner's computer (where ./on and ./push are run), False inside a lab machine."""
+    return os.path.isfile(os.path.join(WS, "on")) and not os.path.exists("/.dockerenv") \
+        and not platform.node().startswith("lima-") and shutil.which({"M": "docker", "V": "limactl", "R": "ssh"}[setup()]) is not None
+
+
+def on(machine, command, timeout=60):
+    """Run a command on a lab machine through the learner's own ./on script (host-side checks)."""
+    return sh(f"{os.path.join(WS, 'on')} {machine} {command} </dev/null", timeout)
+
+
+def _tree_digest(root):
+    import hashlib
+    paths = []
+    for d, dirs, files in os.walk(root):          # prune out/ (machine-written) and __pycache__ before descending
+        dirs[:] = [x for x in dirs if x != "__pycache__" and not (d == root and x == "out")]
+        paths += [os.path.join(d, f) for f in files]
+    h = hashlib.sha256()
+    for p in sorted(paths):
+        h.update(os.path.relpath(p, root).encode())
+        with open(p, "rb") as fh:
+            h.update(hashlib.sha256(fh.read()).digest())
+    return h.hexdigest()
+
+
+def pushed(machines=MACHINES):
+    """Setup R, on the learner's computer: each machine's copy of the workspace matches yours (except out/)."""
+    if setup() != "R" or not on_host():
+        return True
+    import inspect
+    mine = _tree_digest(WS)
+    code = f"import os\n{inspect.getsource(_tree_digest)}\nprint(_tree_digest(os.path.expanduser('~/{os.path.basename(WS)}')))"
+    ok = True
+    for m in machines:
+        r = subprocess.run(["ssh", m, "python3", "-"], input=code, capture_output=True, text=True, timeout=60)
+        ok &= check(r.stdout.strip() == mine, f"{m} has your latest workspace", "./push")
+    return ok
+
+
+def kj(*args):
+    rc, out = sh("kubectl " + " ".join(args) + " -o json")
+    if rc != 0:
+        return None
+    try:
+        return json.loads(out)
+    except ValueError:
+        return None
+
+
+def need_kubectl():
+    if not shutil.which("kubectl"):
+        check(False, "kubectl available here", "run this inside my-cp:  limactl shell my-cp")
+        return False
+    rc, out = sh("kubectl version --request-timeout=5s")
+    return check(rc == 0, "kubectl can reach your cluster", out.splitlines()[-1] if out else "")
+
+
+def ready(obj):
+    return any(c["type"] == "Ready" and c["status"] == "True" for c in obj.get("status", {}).get("conditions", []))
+
+
+# ---- doing things: setup and reset print each command before running it, so nothing is hidden ------------------
+BOOK = "http://localhost:8800/k8s-zero"      # where the book serves this course (SELF_URL below is BOOK + /tools/lab)
+
+
+def step(text):
+    """One plain line for the learner per step of setup or reset ("loading shop data (about a minute)")."""
+    print(f"  {text}", flush=True)
+
+
+def _log(cmd, out=""):
+    try:
+        with open(LOG, "a") as log:
+            log.write(f"$ {cmd}\n{out}")
+    except OSError:
+        pass
+
+
+def run(cmd, timeout=600):
+    """Run a command quietly: it and its output go to lab.log (and to the screen with -v). On a failure or a
+    timeout, show the command and its last lines, and stop the lab script."""
+    if VERBOSE:
+        print(f"  {D}${X} {cmd}", flush=True)
+    rc, out = _shell(cmd, timeout, capture=not VERBOSE)
+    _log(cmd, out)
+    if rc != 0:
+        tail = "\n".join(out.strip().splitlines()[-8:])
+        print(f"  {R}failed (exit {rc}){X}: {cmd}\n{tail}\n  the whole run is in lab.log; fix what it says and run the"
+              f" same ./lab command again")
+        sys.exit(1)
+
+
+def fetch(path, dest):
+    """Download a file the book serves (a practical's given file) into the workspace. Never overwrites: a file you
+    already have may hold your changes, so it's kept and said so."""
+    target = os.path.join(WS, dest)
+    if os.path.exists(target):
+        step(f"{D}kept your {dest} (delete it first for a fresh copy){X}")
+        return
+    os.makedirs(os.path.dirname(target) or WS, exist_ok=True)
+    run(f"curl -fsSo {dest} {BOOK}/{path}")
+
+
+def setup_p0():
+    # the VMs are P0's topic in this course, so the learner creates them; setup only fetches the given files
+    fetch("labs/lab-00-your-machines/my-cp.yaml", "my-cp.yaml")
+    step(f"{G}✓{X} my-cp.yaml in your workspace")
+    print(f"ready for p0 (every command is in lab.log; ./lab setup p0 -v shows them)")
+
+
+def setup_p3():
+    fetch("labs/lab-03-first-app/hello.yaml", "hello.yaml")
+
+
+SETUP = {"p0": setup_p0, "p3": setup_p3}    # practicals with nothing to set up are left out
+
+
+# What a learner who finished pN has, as the commands of pN's solution on its page, in order. reset replays them.
+# Copy them from the page's solution, never write a shortcut: the walk-through of p(N+1) starts from this replay.
+SOLUTIONS = {
+    "p3": ["./on my-cp kubectl apply -f hello.yaml",
+           "./on my-cp kubectl rollout status deploy/hello --timeout=120s"],
+}
+FIRST_RESETTABLE = 3     # p0..p2 build the cluster by hand: that's the topic, so reset starts after them
+
+
+def teardown():
+    """Remove what this course's practicals made, and nothing else: only what carries the course's label (here,
+    objects labelled course=k8s-zero; in a Docker course, containers and volumes that setup created with
+    --label fromzero.course=<slug>; refuse one without the label, it may be the learner's own)."""
+    run("./on my-cp kubectl delete deploy,svc -l course=k8s-zero --ignore-not-found")
+
+
+def reset(p):
+    n = int(p[1:])
+    if n < FIRST_RESETTABLE:
+        print(f"p0..p{FIRST_RESETTABLE - 1} build the lab by hand, so there's nothing to replay: redo the practical's"
+              " tasks, or start from Practical 0.")
+        sys.exit(2)
+    print(f"This removes what the practicals made in your cluster, then replays the solutions up to p{n - 1}.\n"
+          f"Your files in {WS} stay as they are.")
+    if "--yes" not in sys.argv and input("Go on? [y/N] ").strip().lower() != "y":
+        sys.exit(1)
+    teardown()
+    for k in sorted(SOLUTIONS, key=lambda k: int(k[1:])):
+        if FIRST_RESETTABLE <= int(k[1:]) < n:
+            if k in SETUP:
+                SETUP[k]()
+            for cmd in SOLUTIONS[k]:
+                run(cmd)
+    if p in SETUP:
+        SETUP[p]()
+    print(f"\n{G}ready for {p}{X}")
+
+
+def update():
+    me = os.path.realpath(__file__)
+    run(f"curl -fsSo {me}.new {SELF_URL}")
+    os.replace(me + ".new", me)
+    os.chmod(me, 0o755)
+    print(f"{G}updated{X}")
+
+
+# ---------------------------------------------------------------------------- checks, one function per practical
+def p0():
+    if platform.system() != "Darwin":
+        check(False, "run p0 on your Mac (not inside a VM)")
+        return
+    rc, out = sh("limactl list --format json")
+    vms = {}
+    for line in out.splitlines():
+        try:
+            v = json.loads(line)
+            vms[v["name"]] = v
+        except ValueError:
+            pass
+    for name in ("my-cp", "my-w1", "my-w2"):
+        v = vms.get(name)
+        if check(v, f"VM {name} exists", f"limactl create --name {name} ... (see Practical 0)"):
+            check(v.get("status") == "Running", f"VM {name} is Running", f"limactl start {name}")
+            nets = json.dumps(v.get("config", {}).get("networks", []))
+            check("user-v2" in nets, f"{name} is on the user-v2 network (VMs can reach each other)",
+                  "recreate it with --network lima:user-v2")
+    check(os.path.isdir(os.path.expanduser("~/k8s-zero")), "~/k8s-zero workspace exists")
+
+
+def p1():
+    if platform.system() != "Linux":
+        check(False, "run p1 inside a VM:  limactl shell my-cp   (then the same on my-w1, my-w2)")
+        return
+    print(f"  {D}node: {platform.node()}{X}")
+    rc, out = sh("swapon --show --noheadings")
+    check(out == "", "swap is off", "sudo swapoff -a  (and remove swap from /etc/fstab)")
+    rc, out = sh("lsmod")
+    check("br_netfilter" in out and "overlay" in out, "kernel modules overlay + br_netfilter loaded")
+    for k in ("net.ipv4.ip_forward", "net.bridge.bridge-nf-call-iptables"):
+        rc, out = sh(f"sysctl -n {k}")
+        check(out == "1", f"sysctl {k} = 1", "see /etc/sysctl.d/k8s.conf, then: sudo sysctl --system")
+    rc, out = sh("systemctl is-active containerd")
+    check(out == "active", "containerd is running")
+    rc, out = sh("containerd --version")
+    m = re.search(r" v?(\d+)\.(\d+)", out)
+    check(m and int(m.group(1)) >= 2, f"containerd is 2.x or newer ({out.split()[2] if len(out.split()) > 2 else out})",
+          "Kubernetes 1.36+ dropped containerd 1.x: install the release binaries (Practical 1, step 4)")
+    rc, out = sh("grep -E '^\\s*SystemdCgroup' /etc/containerd/config.toml")
+    check("true" in out, "containerd uses the systemd cgroup driver (SystemdCgroup = true)")
+    for b in ("kubeadm", "kubelet", "kubectl"):
+        check(shutil.which(b), f"{b} installed")
+    rc, out = sh("apt-mark showhold")
+    check(all(b in out for b in ("kubeadm", "kubelet", "kubectl")), "kubeadm/kubelet/kubectl are held (no surprise upgrades)")
+    rc, out = sh("cat /etc/default/kubelet")
+    m = re.search(r"--node-ip=(\S+)", out)
+    rc2, ips = sh("ip -4 -o addr show")
+    check(m and m.group(1) in ips and not m.group(1).startswith("192.168.5."),
+          "kubelet --node-ip is this VM's user-v2 address (not the 192.168.5.x NAT address)",
+          "echo \"KUBELET_EXTRA_ARGS=--node-ip=<your lima0 IP>\" | sudo tee /etc/default/kubelet")
+
+
+def p2():
+    if not need_kubectl():
+        return
+    nodes = kj("get", "nodes")
+    names = {n["metadata"]["name"]: n for n in (nodes or {}).get("items", [])}
+    for n in ("my-cp", "my-w1", "my-w2"):
+        if check(n in names, f"node {n} joined"):
+            node = names[n]
+            check(ready(node), f"node {n} is Ready", f"kubectl describe node {n}  (look at Conditions)")
+            ip = next((a["address"] for a in node["status"]["addresses"] if a["type"] == "InternalIP"), "")
+            check(not ip.startswith("192.168.5."), f"{n} InternalIP {ip} is its user-v2 address",
+                  "the kubelet picked the NAT interface: set --node-ip (Practical 1)")
+    cp = names.get("my-cp")
+    if cp:
+        taints = [t["key"] for t in cp["spec"].get("taints", [])]
+        check("node-role.kubernetes.io/control-plane" in taints, "my-cp keeps its control-plane taint (apps go to workers)")
+    pods = kj("get", "pods", "-A")
+    items = (pods or {}).get("items", [])
+    flannel = [p for p in items if p["metadata"]["namespace"] == "kube-flannel"]
+    check(flannel and all(ready(p) for p in flannel) and len(flannel) >= 3, f"flannel running on every node ({len(flannel)} pods)")
+    ds = kj("-n", "kube-flannel", "get", "ds", "kube-flannel-ds")
+    if ds:
+        args = " ".join(ds["spec"]["template"]["spec"]["containers"][0].get("args", []))
+        check("--iface" in args, "flannel told which interface to use (--iface)",
+              "without it flannel picks the NAT interface and pods on different nodes can't talk")
+    dns = [p for p in items if p["metadata"]["name"].startswith("coredns")]
+    check(dns and all(ready(p) for p in dns), "CoreDNS (cluster DNS) running")
+
+
+CHECKS = {"p0": p0, "p1": p1, "p2": p2}   # add one function per practical: pN()
+SELF_URL = BOOK + "/tools/lab"             # where the book serves this file
+
+
+def listing():
+    print(__doc__)
+    for k in sorted(CHECKS, key=lambda k: int(k[1:])):
+        does = ["check"] + (["setup"] if k in SETUP else []) + (["reset"] if int(k[1:]) >= FIRST_RESETTABLE else [])
+        print(f"  {k:4} {' · '.join(does)}")
+
+
+def main():
+    verb, p = (sys.argv[1:3] + ["", ""])[:2]
+    if verb == "update":
+        return update()
+    if verb not in ("setup", "check", "reset") or not re.fullmatch(r"p\d+", p):
+        listing()
+        sys.exit(2)
+    if p not in CHECKS:            # a copy from before this practical was written
+        print(f"this copy of lab doesn't know {p} yet: ./lab update")
+        sys.exit(2)
+    if verb == "setup":
+        (SETUP.get(p) or (lambda: print(f"{p} needs nothing set up: its tasks start from where you are")))()
+        return
+    if verb == "reset":
+        return reset(p)
+    print(f"\nchecking {p}")
+    CHECKS[p]()
+    passed = sum(results)
+    print(f"\n{G if passed == len(results) else Y}{passed}/{len(results)} passed{X}")
+    sys.exit(0 if passed == len(results) else 1)
+
+
+if __name__ == "__main__":
+    main()

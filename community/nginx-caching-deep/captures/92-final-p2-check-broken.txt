@@ -1,0 +1,57 @@
+$ ./lab check p2
+
+checking p2
+  PASS docker is installed
+  PASS a container named fzv-nginx-caching-deep-final2-api exists
+  PASS fzv-nginx-caching-deep-final2-api is running
+  PASS a container named fzv-nginx-caching-deep-final2-ngx exists
+  PASS fzv-nginx-caching-deep-final2-ngx is running
+  PASS nginx's config is valid
+  PASS nginx passes /health to the API
+  PASS the cache: /var/cache/nginx/shop, zone shop of 10 MB, 100 MB at most, 1 hour
+  -- what is kept
+  PASS the API takes 300 ms or more to compute an answer
+  PASS a product: MISS, then HIT with the same answer
+  PASS a product says max-age=2
+  PASS /feed says nothing about caching
+  PASS /feed: MISS, then HIT
+  PASS /feed's copy has expired after 3 seconds
+  PASS /health isn't cached
+  -- whose answer
+  FAIL /account: six requests, each its own answer
+       got ['alice', 'bob', 'bob', 'carol', '0', 'alice'], for alice, bob, nobody, Bearer carol, session=0, alice: tasks 1 and 3; config right? a leaked copy may be left: task 6's delete
+  PASS the API says private for /account
+  PASS a session cookie: the cache isn't used, and nothing is left for the next person
+  PASS an Authorization header: the cache isn't used, and nothing is left for the next person
+  PASS a cookie of 0: the cache isn't used, and nothing is left for the next person
+  PASS two hosts, two answers
+  -- 50 at once
+  PASS 50 requests for a new product: the API computed 1 answer
+  PASS 50 requests for an expired one: answered at once, 1 refresh at most
+  -- an API that fails, then one that hangs (the checker makes it: /tmp/fail and /tmp/slow in its container)
+  PASS the old copy is sent for errors, timeouts, 500s and during a refresh
+  PASS a report that has a copy: 200 from the stale copy while the API answers 500
+  PASS a report that has none: the API's 500
+  PASS and that 500 wasn't kept
+  PASS a product with a copy: answered at once while the API hangs
+  PASS a product without one: an error within 5 seconds
+  PASS 10 at once for one without: each within 5 seconds
+  -- the refresh header
+  PASS a wrong X-Refresh value changes nothing
+  PASS the secret asks the API
+  PASS and its answer replaces the copy
+  PASS the secret sent by a logged-in user: their answer isn't kept
+  -- the log
+  PASS cache.log has cache=MISS, HIT and BYPASS
+  -- the API is dead (the checker stops fzv-nginx-caching-deep-final2-api, and starts it again)
+  PASS /products/dead: still answered, at once
+  PASS /feed: still answered, at once
+  PASS /reports/dead: still answered, at once
+  PASS 50 at once: all 200
+  PASS /account as alice: an error, quickly, and not somebody's copy
+  FAIL /account as nobody: an error too: nothing of it was kept
+       got 200: {"path": "/account", "host": "localhost", "user": "alice", "answer": 64}
+
+  PASS fzv-nginx-caching-deep-final2-api is back
+
+40/42 passed

@@ -1,0 +1,2 @@
+$ docker restart fzv-pg-explain-in-depth-p2
+fzv-pg-explain-in-depth-p2

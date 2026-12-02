@@ -1,0 +1,15 @@
+$ ./on 'ip netns exec blue timeout 6 tcpdump -n -c 6 -i veth-blue icmp & sleep 1; ip netns exec red ping -c3 -W1 10.0.2.2; wait'
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on veth-blue, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+PING 10.0.2.2 (10.0.2.2) 56(84) bytes of data.
+
+--- 10.0.2.2 ping statistics ---
+3 packets transmitted, 0 received, 100% packet loss, time 2075ms
+
+15:49:27.456573 IP 10.0.1.2 > 10.0.2.2: ICMP echo request, id 2927, seq 1, length 64
+15:49:28.507104 IP 10.0.1.2 > 10.0.2.2: ICMP echo request, id 2927, seq 2, length 64
+15:49:29.531138 IP 10.0.1.2 > 10.0.2.2: ICMP echo request, id 2927, seq 3, length 64
+
+3 packets captured
+3 packets received by filter
+0 packets dropped by kernel

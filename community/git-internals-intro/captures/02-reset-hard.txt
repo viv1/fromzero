@@ -1,0 +1,6 @@
+$ git reset --hard HEAD~2
+HEAD is now at 8de11ef one
+$ git log --oneline
+8de11ef one
+$ cat .git/refs/heads/main
+8de11ef710973cb3b8a3e5f0e24fb4379ebb64e3

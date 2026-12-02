@@ -1,0 +1,2 @@
+$ ip -br addr show docker0
+docker0          UP             172.17.0.1/16 fe80::e892:21ff:feb2:1284/64 

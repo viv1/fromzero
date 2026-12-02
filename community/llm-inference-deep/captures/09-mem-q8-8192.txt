@@ -1,0 +1,9 @@
+$ llama/llama-completion -m models/qwen2.5-0.5b-instruct-q8_0.gguf -p Hi -n 1 -no-cnv -c 8192 -v 2>&1 | grep -E "kv_cache: size|memory_breakdown"
+0.00.090.540 I llama_kv_cache: size =   96.00 MiB (  8192 cells,  24 layers,  1/1 seqs), K (f16):   48.00 MiB, V (f16):   48.00 MiB
+0.00.094.278 I common_memory_breakdown_print: | memory breakdown [MiB]  | total    free    self   model   context   compute    unaccounted |
+0.00.094.280 I common_memory_breakdown_print: |   - MTL0 (Apple M4 Pro) | 45000 = 44999 + ( 908 =   500 +      96 +     311) +        -908 |
+0.00.094.280 I common_memory_breakdown_print: |   - Host                |                   167 =   137 +       0 +      30                |
+0.00.386.436 I llama_kv_cache: size =   96.00 MiB (  8192 cells,  24 layers,  1/1 seqs), K (f16):   48.00 MiB, V (f16):   48.00 MiB
+0.00.415.732 I common_memory_breakdown_print: | memory breakdown [MiB]  | total    free    self   model   context   compute    unaccounted |
+0.00.415.732 I common_memory_breakdown_print: |   - MTL0 (Apple M4 Pro) | 45000 = 44090 + ( 908 =   500 +      96 +     311) +           0 |
+0.00.415.732 I common_memory_breakdown_print: |   - Host                |                   152 =   137 +       0 +      15                |

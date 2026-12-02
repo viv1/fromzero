@@ -1,0 +1,12 @@
+$ docker exec fzv-linux-networking-zero-m6-lab bash -c 'ip netns exec blue timeout 8 tcpdump -n -c 6 -i veth-blue tcp port 8080'
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on veth-blue, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+5 packets captured
+5 packets received by filter
+0 packets dropped by kernel
+15:43:03.828224 IP 10.0.0.1.57938 > 10.0.0.2.8080: Flags [S], seq 3811448123, win 64240, options [mss 1460,sackOK,TS val 3869534657 ecr 0,nop,wscale 7], length 0
+15:43:04.891193 IP 10.0.0.1.57938 > 10.0.0.2.8080: Flags [S], seq 3811448123, win 64240, options [mss 1460,sackOK,TS val 3869535720 ecr 0,nop,wscale 7], length 0
+15:43:05.915250 IP 10.0.0.1.57938 > 10.0.0.2.8080: Flags [S], seq 3811448123, win 64240, options [mss 1460,sackOK,TS val 3869536744 ecr 0,nop,wscale 7], length 0
+15:43:06.939263 IP 10.0.0.1.57938 > 10.0.0.2.8080: Flags [S], seq 3811448123, win 64240, options [mss 1460,sackOK,TS val 3869537768 ecr 0,nop,wscale 7], length 0
+15:43:07.963214 IP 10.0.0.1.57938 > 10.0.0.2.8080: Flags [S], seq 3811448123, win 64240, options [mss 1460,sackOK,TS val 3869538792 ecr 0,nop,wscale 7], length 0
+

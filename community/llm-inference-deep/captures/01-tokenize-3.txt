@@ -1,0 +1,6 @@
+$ llama/llama-tokenize -m models/qwen2.5-0.5b-instruct-fp16.gguf -p "unbelievably"
+0.00.062.067 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.00.078.460 W llama_context: n_ctx_seq (512) > n_ctx_train (0) -- possible training context overflow
+   359 -> 'un'
+ 31798 -> 'belie'
+ 88134 -> 'vably'

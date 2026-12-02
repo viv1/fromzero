@@ -1,0 +1,2 @@
+$ cp .git/lost-found/other/1e60a8aaab0441e0d37da0add56720cbf0ef1782 notes.txt && cat notes.txt
+important notes

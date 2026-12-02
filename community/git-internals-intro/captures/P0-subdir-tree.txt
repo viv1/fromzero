@@ -1,0 +1,3 @@
+$ git update-index --add --cacheinfo 100644,7c88e8a591766f27635a5bdab01832a59b04cf2e,docs/notes.md
+$ git write-tree
+618fcd781e1ab99dacdb0cc0cb55df0bcc6a1760

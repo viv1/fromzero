@@ -1,0 +1,7 @@
+. "$(dirname "$0")/l3-lib.sh"
+U="$B/plain/account?case=head&ms=10&h=Cache-Control:private"
+echo "# HEAD first, then GET, on a fresh private response"
+r -I -b session=alice "$U"; r -b session=alice "$U"
+U="$B/plain/account?case=head2&ms=10"
+echo "# HEAD first, then GET, on a plain response"
+r -I "$U"; r "$U"; r -I "$U"

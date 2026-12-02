@@ -1,0 +1,9 @@
+$ ./kafka kafka-consumer-groups --describe --group slow3
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                              HOST            CLIENT-ID
+slow3           orders          2          4591            4591            0               sm2-87cd8a10-e802-4e14-be56-6495de280ce7 /172.18.0.7     sm2
+slow3           orders          3          4667            4667            0               sm2-87cd8a10-e802-4e14-be56-6495de280ce7 /172.18.0.7     sm2
+slow3           orders          0          5014            5014            0               sm1-5444bc88-db49-4f28-9696-395849b42994 /172.18.0.6     sm1
+slow3           orders          1          4582            4582            0               sm1-5444bc88-db49-4f28-9696-395849b42994 /172.18.0.6     sm1
+slow3           orders          4          4769            5049            280             sm3-47ef29cb-82e2-4b6a-a044-03c7ba707ee5 /172.18.0.5     sm3
+slow3           orders          5          4120            4233            113             sm3-47ef29cb-82e2-4b6a-a044-03c7ba707ee5 /172.18.0.5     sm3

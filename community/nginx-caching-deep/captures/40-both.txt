@@ -1,0 +1,78 @@
+$ bash tools/measure/scripts/l3-both.sh
+$ curl -si 'http://localhost:18093/both/account?case=both&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:49 GMT
+Content-Type: application/json
+Content-Length: 97
+Connection: keep-alive
+X-Cache-Status: MISS
+
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 91, "made_at": "10:39:49"}
+
+$ curl -si 'http://localhost:18093/both/account?case=both&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:49 GMT
+Content-Type: application/json
+Content-Length: 97
+Connection: keep-alive
+X-Cache-Status: HIT
+
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 91, "made_at": "10:39:49"}
+
+$ curl -si -b session=alice 'http://localhost:18093/both/account?case=both&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:49 GMT
+Content-Type: application/json
+Content-Length: 96
+Connection: keep-alive
+X-Cache-Status: BYPASS
+
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 92, "made_at": "10:39:49"}
+
+$ curl -si -b session=alice 'http://localhost:18093/both/account?case=both&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:49 GMT
+Content-Type: application/json
+Content-Length: 96
+Connection: keep-alive
+X-Cache-Status: BYPASS
+
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 93, "made_at": "10:39:49"}
+
+$ curl -si -b session=bob 'http://localhost:18093/both/account?case=both&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:49 GMT
+Content-Type: application/json
+Content-Length: 94
+Connection: keep-alive
+X-Cache-Status: BYPASS
+
+{"user": "bob", "host": "cache-origin:9000", "lang": "", "answer": 94, "made_at": "10:39:49"}
+
+$ curl -si -H 'Authorization: Bearer alice' 'http://localhost:18093/both/account?case=both&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:49 GMT
+Content-Type: application/json
+Content-Length: 96
+Connection: keep-alive
+X-Cache-Status: BYPASS
+
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 95, "made_at": "10:39:49"}
+
+$ curl -si 'http://localhost:18093/both/account?case=both&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:49 GMT
+Content-Type: application/json
+Content-Length: 97
+Connection: keep-alive
+X-Cache-Status: HIT
+
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 91, "made_at": "10:39:49"}
+

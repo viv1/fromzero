@@ -1,0 +1,65 @@
+$ bash tools/measure/scripts/l3-userkey.sh
+$ curl -si -b session=alice 'http://localhost:18093/userkey/account?case=userkey&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:46 GMT
+Content-Type: application/json
+Content-Length: 96
+Connection: keep-alive
+X-Cache-Status: MISS
+
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 75, "made_at": "10:39:46"}
+
+$ curl -si -b session=bob 'http://localhost:18093/userkey/account?case=userkey&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:46 GMT
+Content-Type: application/json
+Content-Length: 94
+Connection: keep-alive
+X-Cache-Status: MISS
+
+{"user": "bob", "host": "cache-origin:9000", "lang": "", "answer": 76, "made_at": "10:39:46"}
+
+$ curl -si -b session=alice 'http://localhost:18093/userkey/account?case=userkey&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:46 GMT
+Content-Type: application/json
+Content-Length: 96
+Connection: keep-alive
+X-Cache-Status: HIT
+
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 75, "made_at": "10:39:46"}
+
+$ curl -si 'http://localhost:18093/userkey/account?case=userkey&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:46 GMT
+Content-Type: application/json
+Content-Length: 97
+Connection: keep-alive
+X-Cache-Status: MISS
+
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 77, "made_at": "10:39:46"}
+
+$ docker exec fzv-nginx-caching-deep-m3-nginx sh -c 'grep -la case=userkey $(find /var/cache/nginx/api -type f) | wc -l'
+3
+
+$ docker exec fzv-nginx-caching-deep-m3-nginx sh -c 'for f in $(grep -la case=userkey $(find /var/cache/nginx/api -type f)); do echo $f; strings $f | head -4; done'
+/var/cache/nginx/api/6/3f/7ac870cb912b5be25ffdbc49561233f6
+KEY: localhost/userkey/account?case=userkey&ms=10|
+HTTP/1.1 200 OK
+Content-Type: application/json
+Date: Mon, 30 Nov 2026 10:39:46 GMT
+/var/cache/nginx/api/a/78/6dc51c3f54d4e52df1538db256a7e78a
+KEY: localhost/userkey/account?case=userkey&ms=10|alice
+HTTP/1.1 200 OK
+Content-Type: application/json
+Date: Mon, 30 Nov 2026 10:39:46 GMT
+/var/cache/nginx/api/0/1c/8ea7aa4f67c8981fa5a36f7e3fa031c0
+KEY: localhost/userkey/account?case=userkey&ms=10|bob
+HTTP/1.1 200 OK
+Content-Type: application/json
+Date: Mon, 30 Nov 2026 10:39:46 GMT
+

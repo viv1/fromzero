@@ -1,0 +1,4 @@
+$ ./netcheck/netcheck red web.lab 8080   # after: ip netns exec blue iptables -I INPUT -p icmp -j DROP
+ok      name    web.lab is 10.0.2.2
+ok      route   red sends it to router (10.0.1.1)
+BROKEN  arp: router gets no answer from 10.0.2.2 (10.0.2.2 dev r-blue lladdr 96:1b:37:30:9a:b5 DELAY )

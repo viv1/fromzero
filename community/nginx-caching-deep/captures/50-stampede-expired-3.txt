@@ -1,0 +1,33 @@
+$ bash tools/measure/scripts/l4-stampede-expired.sh 3
+== /plain/
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/plain/x?case=expplain161344r3
+code=200 status=MISS time=0.506778
+# random wait 2 s
+$ rate http://127.0.0.1:18094/plain/x?case=expplain161344r3 50 0
+50 requests in 0.6 s: median 536.6 ms, slowest 586.6 ms, codes map[200:50], cache map[EXPIRED:50]
+$ docker logs fzv-nginx-caching-deep-m4-origin 2>&1 | grep -cE 'case=expplain161344r3[ &]'
+51
+== /lock/
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/lock/x?case=explock161344r3
+code=200 status=MISS time=0.505992
+# random wait 2 s
+$ rate http://127.0.0.1:18094/lock/x?case=explock161344r3 50 0
+50 requests in 0.6 s: median 545.8 ms, slowest 606.3 ms, codes map[200:50], cache map[EXPIRED:50]
+$ docker logs fzv-nginx-caching-deep-m4-origin 2>&1 | grep -cE 'case=explock161344r3[ &]'
+51
+== /upd/
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/upd/x?case=expupd161344r3
+code=200 status=MISS time=0.509243
+# random wait 0 s
+$ rate http://127.0.0.1:18094/upd/x?case=expupd161344r3 50 0
+50 requests in 0.5 s: median 18.7 ms, slowest 518.7 ms, codes map[200:50], cache map[EXPIRED:1 UPDATING:49]
+$ docker logs fzv-nginx-caching-deep-m4-origin 2>&1 | grep -cE 'case=expupd161344r3[ &]'
+2
+== /bg/
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/bg/x?case=expbg161344r3
+code=200 status=MISS time=0.503873
+# random wait 1 s
+$ rate http://127.0.0.1:18094/bg/x?case=expbg161344r3 50 0
+50 requests in 0.5 s: median 17.6 ms, slowest 510.3 ms, codes map[200:50], cache map[HIT:1 STALE:1 UPDATING:48]
+$ docker logs fzv-nginx-caching-deep-m4-origin 2>&1 | grep -cE 'case=expbg161344r3[ &]'
+2

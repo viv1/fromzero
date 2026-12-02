@@ -1,0 +1,16 @@
+$ docker exec fzv-linux-networking-zero-fix-lab bash -c 'ip -n b0 link set veth-blue down; ip netns exec r0 ping -c2 -W1 10.0.0.2 | tail -2; echo "# neigh after the unplugged ping:"; ip -n r0 neigh; ip -n b0 link set veth-blue up; echo "# plugged in, ping at once:"; ip netns exec r0 ping -c3 10.0.0.2; echo "# neigh:"; ip -n r0 neigh'
+2 packets transmitted, 0 received, 100% packet loss, time 1012ms
+
+# neigh after the unplugged ping:
+10.0.0.2 dev veth-red INCOMPLETE 
+# plugged in, ping at once:
+PING 10.0.0.2 (10.0.0.2) 56(84) bytes of data.
+64 bytes from 10.0.0.2: icmp_seq=1 ttl=64 time=17.3 ms
+64 bytes from 10.0.0.2: icmp_seq=2 ttl=64 time=0.034 ms
+64 bytes from 10.0.0.2: icmp_seq=3 ttl=64 time=0.043 ms
+
+--- 10.0.0.2 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2065ms
+rtt min/avg/max/mdev = 0.034/5.775/17.250/8.113 ms
+# neigh:
+10.0.0.2 dev veth-red lladdr de:b0:7f:fb:e8:e9 REACHABLE 

@@ -1,0 +1,4 @@
+$ ./kafka kafka-consumer-groups --describe --group watchers --state
+
+GROUP           COORDINATOR (ID)          ASSIGNMENT-STRATEGY  STATE                #MEMBERS
+watchers        kcg-2:9092  (2)           range                Stable               1

@@ -1,0 +1,36 @@
+$ ./lab check p1
+
+checking p1
+  PASS llama.cpp build 12774 in llama/
+  PASS models/qwen2.5-0.5b-instruct-fp16.gguf
+  FAIL models/qwen2.5-0.5b-instruct-q8_0.gguf is a GGUF file, 50%-56% of fp16's size
+       task 1: llama/llama-quantize ... Q8_0
+  FAIL models/qwen2.5-0.5b-instruct-q4_k_m.gguf is a GGUF file, 36%-42% of fp16's size
+       task 1: llama/llama-quantize ... Q4_K_M
+  PASS report/ is next to lab
+  FAIL report/bench.jsonl is llama-bench's -o jsonl output
+       task 2 (FileNotFoundError: [Errno 2] No such file or directory: '~/fromzero/.fz/scratch/llm-inference-deep/rewalk-p1/ws/report/bench.jsonl')
+  FAIL report/kv-2048.txt: the KV cache is 24.00 MiB
+       task 3: no 'llama_kv_cache: size' line
+  FAIL report/kv-8192.txt: the KV cache is 96.00 MiB
+       task 3: no 'llama_kv_cache: size' line
+  FAIL report/kv-32768.txt: the KV cache is 384.00 MiB
+       task 3: no 'llama_kv_cache: size' line
+  FAIL report/ppl-fp16.txt has a final perplexity
+       task 4: the 'Final estimate: PPL = ...' line
+  FAIL report/ppl-q8_0.txt has a final perplexity
+       task 4: the 'Final estimate: PPL = ...' line
+  FAIL report/ppl-q4_k_m.txt has a final perplexity
+       task 4: the 'Final estimate: PPL = ...' line
+  FAIL report/answer-fp16.txt has the answer to the sky question, and only the answer
+       task 4: llama-completion ... --no-display-prompt -f report/sky.txt 2>/dev/null > report/answer-fp16.txt
+  FAIL report/answer-q8_0.txt has the answer to the sky question, and only the answer
+       task 4: llama-completion ... --no-display-prompt -f report/sky.txt 2>/dev/null > report/answer-q8_0.txt
+  FAIL report/answer-q4_k_m.txt has the answer to the sky question, and only the answer
+       task 4: llama-completion ... --no-display-prompt -f report/sky.txt 2>/dev/null > report/answer-q4_k_m.txt
+  FAIL report/README.md names the file you picked
+       task 5: write your pick (fp16, q8_0 or q4_k_m) and why in report/README.md
+  FAIL report/report.py exists
+       task 5
+
+3/17 passed

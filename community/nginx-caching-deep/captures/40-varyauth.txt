@@ -1,0 +1,54 @@
+$ bash tools/measure/scripts/l3-varyauth.sh
+$ curl -si -H 'Authorization: Bearer alice' 'http://localhost:18093/plain/account?case=varyauth&ms=10&h=Vary:Authorization'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:45 GMT
+Content-Type: application/json
+Content-Length: 96
+Connection: keep-alive
+Vary: Authorization
+X-Cache-Status: MISS
+
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 69, "made_at": "10:39:45"}
+
+$ curl -si -H 'Authorization: Bearer bob' 'http://localhost:18093/plain/account?case=varyauth&ms=10&h=Vary:Authorization'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:45 GMT
+Content-Type: application/json
+Content-Length: 94
+Connection: keep-alive
+Vary: Authorization
+X-Cache-Status: MISS
+
+{"user": "bob", "host": "cache-origin:9000", "lang": "", "answer": 70, "made_at": "10:39:45"}
+
+$ curl -si -H 'Authorization: Bearer alice' 'http://localhost:18093/plain/account?case=varyauth&ms=10&h=Vary:Authorization'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:45 GMT
+Content-Type: application/json
+Content-Length: 96
+Connection: keep-alive
+Vary: Authorization
+X-Cache-Status: HIT
+
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 69, "made_at": "10:39:45"}
+
+$ docker exec fzv-nginx-caching-deep-m3-nginx sh -c 'grep -la case=varyauth $(find /var/cache/nginx/api -type f) | wc -l'
+2
+
+$ docker exec fzv-nginx-caching-deep-m3-nginx sh -c 'for f in $(grep -la case=varyauth $(find /var/cache/nginx/api -type f)); do echo $f; strings $f | head -5; done'
+/var/cache/nginx/api/a/b7/bd4f9f89ad853655eb957c4c7b91ab7a
+Authorization
+KEY: http://cache-origin:9000/plain/account?case=varyauth&ms=10&h=Vary:Authorization
+HTTP/1.1 200 OK
+Content-Type: application/json
+Vary: Authorization
+/var/cache/nginx/api/9/6a/07fafeb19c221f99cd2280b495f526a9
+Authorization
+KEY: http://cache-origin:9000/plain/account?case=varyauth&ms=10&h=Vary:Authorization
+HTTP/1.1 200 OK
+Content-Type: application/json
+Vary: Authorization
+

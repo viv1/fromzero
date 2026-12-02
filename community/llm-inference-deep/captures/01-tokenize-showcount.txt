@@ -1,0 +1,17 @@
+$ llama/llama-tokenize -m models/qwen2.5-0.5b-instruct-fp16.gguf -p "Schadenfreude 12345678 â˜•" --show-count --log-disable
+ 30124 -> 'Sch'
+ 21140 -> 'aden'
+ 24716 -> 'fre'
+   793 -> 'ude'
+   220 -> ' '
+    16 -> '1'
+    17 -> '2'
+    18 -> '3'
+    19 -> '4'
+    20 -> '5'
+    21 -> '6'
+    22 -> '7'
+    23 -> '8'
+ 25125 -> ' â˜'
+   243 -> '•'
+Total number of tokens: 15

@@ -1,0 +1,47 @@
+$ bash tools/measure/scripts/l3-xaccel.sh
+$ curl -si -b session=alice 'http://localhost:18093/plain/account?case=xaccel&ms=10&h=X-Accel-Expires:30'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:43 GMT
+Content-Type: application/json
+Content-Length: 96
+Connection: keep-alive
+X-Cache-Status: MISS
+
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 57, "made_at": "10:39:43"}
+
+$ curl -si -b session=bob 'http://localhost:18093/plain/account?case=xaccel&ms=10&h=X-Accel-Expires:30'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:43 GMT
+Content-Type: application/json
+Content-Length: 96
+Connection: keep-alive
+X-Cache-Status: HIT
+
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 57, "made_at": "10:39:43"}
+
+$ curl -si -b session=alice 'http://localhost:18093/plain/account?case=xaccelpriv&ms=10&h=X-Accel-Expires:30&h=Cache-Control:private'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:43 GMT
+Content-Type: application/json
+Content-Length: 96
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: MISS
+
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 58, "made_at": "10:39:43"}
+
+$ curl -si -b session=bob 'http://localhost:18093/plain/account?case=xaccelpriv&ms=10&h=X-Accel-Expires:30&h=Cache-Control:private'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:43 GMT
+Content-Type: application/json
+Content-Length: 96
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: HIT
+
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 58, "made_at": "10:39:43"}
+

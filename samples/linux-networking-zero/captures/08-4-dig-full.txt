@@ -1,0 +1,21 @@
+$ docker exec fzv-linux-networking-zero-m8-lab bash -c 'ip netns exec red dig web.lab'
+
+; <<>> DiG 9.20.24-1ubuntu0.5-Ubuntu <<>> web.lab
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 5782
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+;; QUESTION SECTION:
+;web.lab.			IN	A
+
+;; ANSWER SECTION:
+web.lab.		0	IN	A	10.0.0.2
+
+;; Query time: 0 msec
+;; SERVER: 10.0.0.3#53(10.0.0.3) (UDP)
+;; WHEN: Fri Nov 27 16:17:31 UTC 2026
+;; MSG SIZE  rcvd: 52
+

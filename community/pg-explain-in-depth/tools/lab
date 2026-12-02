@@ -1,0 +1,591 @@
+#!/usr/bin/env python3
+"""lab: the lab script for "Postgres: Reading EXPLAIN in Depth".
+
+  ./lab                 the practicals, and what each one needs
+  ./lab setup pN        get what pN needs that isn't its topic (the container, the data, given files);
+                        one line per step, and keeps what you already have
+  ./lab check pN        checks your work for pN; only reads, never changes anything
+  ./lab reset pN        a clean start at pN: removes this course's container and its volume, starts them again,
+                        and replays the solutions of the practicals before pN; your files in ~/pg-explain stay
+  ./lab update          get the newest copy of this script
+
+Every command setup and reset run, with its whole output, goes to lab.log next to this script; add -v to see them
+as they run (./lab setup p0 -v).
+
+It runs on your computer, in ~/pg-explain, and talks to your container with `docker exec`.
+Your container has another name? EXPLAIN_DB=<name> ./lab ...  (and EXPLAIN_VOLUME=<name> for a new one's volume)
+Your book opens at another address than http://localhost:8800? LAB_BOOK=http://<address> ./lab ...
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+
+G, R, Y, D, X = "\033[32m", "\033[31m", "\033[33m", "\033[2m", "\033[0m"
+DB = os.environ.get("EXPLAIN_DB", "explain-db")
+NEW_VOLUME = os.environ.get("EXPLAIN_VOLUME", "explain-data")
+IMAGE = "postgres:19.0"
+LABEL = "fromzero.course=pg-explain-in-depth"          # on what setup creates; reset removes only what has it
+WS = os.path.dirname(os.path.realpath(__file__))     # the workspace: the lab script lives in ~/pg-explain
+BOOK = os.environ.get("LAB_BOOK", "http://localhost:8800").rstrip("/") + "/pg-explain-in-depth"
+SELF_URL = BOOK + "/tools/lab"                       # where the book serves this file
+VERBOSE = "-v" in sys.argv[1:]
+LOG = os.path.join(WS, "lab.log")
+logging = False                                      # setup, reset and update log every command, probes included
+results = []
+
+
+def check(ok, msg, hint=""):
+    results.append(bool(ok))
+    print(f"  {G + 'PASS' + X if ok else R + 'FAIL' + X} {msg}")
+    if not ok and hint:
+        print(f"       {D}{hint}{X}")
+    return bool(ok)
+
+
+def sh(args, timeout=60):
+    """Run a command that only looks (docker inspect, a SELECT); during setup and reset it goes to lab.log too."""
+    try:
+        r = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
+        rc, out = r.returncode, (r.stdout + r.stderr).strip()
+    except subprocess.TimeoutExpired:
+        rc, out = 124, "timed out"
+    if logging:
+        with open(LOG, "a") as log:
+            log.write(f"$ {' '.join(args)}\n{out}\n[exit {rc}]\n")
+    return rc, out
+
+
+def sql(query, timeout=60):
+    """One value (or rows separated by newlines) from psql in the container; None on error."""
+    rc, out = sh(["docker", "exec", DB, "psql", "-U", "postgres", "-d", "shop", "-XAtq", "-c", query], timeout)
+    return out if rc == 0 else None
+
+
+def inspect():
+    """The container's docker inspect record, or None if there is no such container."""
+    rc, out = sh(["docker", "inspect", "--type", "container", DB])
+    return json.loads(out)[0] if rc == 0 else None
+
+
+def data_volume(info):
+    """The named volume the container keeps its data in (mounted at /var/lib/postgresql), or None."""
+    for m in (info or {}).get("Mounts", []):
+        if m["Destination"] == "/var/lib/postgresql" and m["Type"] == "volume":
+            return m["Name"]
+    return None
+
+
+def container():
+    """The container's docker inspect record, or None after a FAIL."""
+    if not check(shutil.which("docker"), "docker is installed", "see https://docs.docker.com/engine/install/"):
+        return None
+    info = inspect()
+    if not check(info, f"a container named {DB} exists", "./lab setup p0"):
+        return None
+    if not check(info["State"]["Running"], f"{DB} is running", f"docker start {DB}; then docker logs {DB}"):
+        return None
+    if not check(sql("SELECT 1") == "1", "Postgres in it answers, and a database named shop exists",
+                 f"docker logs {DB}  (a database named shop is made on the first start: ./lab reset p0 starts over)"):
+        return None
+    return info
+
+
+# ---- doing things: setup and reset say one line per step; every command and its output go to lab.log ----------
+def step(text):
+    """One plain line for the learner per step of setup or reset."""
+    print(f"  {text}", flush=True)
+
+
+def done(text, start=None):
+    step(f"{G}✓{X} {text}" + (f" ({round(time.monotonic() - start)} s)" if start is not None else ""))
+
+
+def log_header():
+    global logging
+    logging = True
+    with open(LOG, "a") as log:
+        log.write(f"\n==== {time.strftime('%Y-%m-%d %H:%M:%S')}  ./lab {' '.join(sys.argv[1:])}\n")
+
+
+def run(cmd, timeout=1800):
+    """Run a command in the workspace quietly: it and its whole output go to lab.log (and to the screen with -v).
+    If it fails, show the command and the last lines of its output, and stop the lab script."""
+    tail = []
+    with open(LOG, "a") as log:
+        log.write(f"$ {cmd}\n")
+        log.flush()
+        if VERBOSE:
+            print(f"  {D}${X} {cmd}", flush=True)
+        p = subprocess.Popen(cmd, shell=True, cwd=WS, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                             start_new_session=True)  # its own process group, so a timeout stops all of it
+
+        def copy():                                  # in a thread, so the timeout holds while nothing is printed
+            for line in p.stdout:
+                log.write(line)
+                tail[:] = (tail + [line.rstrip("\n")])[-8:]
+                if VERBOSE:
+                    print(line, end="", flush=True)
+        reader = threading.Thread(target=copy, daemon=True)
+        reader.start()
+        try:
+            rc = p.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, 9)
+            p.wait()
+            rc = 124
+            tail.append(f"(no answer after {timeout} s, so it was stopped)")
+        reader.join(5)
+        log.write(f"[exit {rc}]\n")
+    if rc != 0:
+        print(f"  {R}failed (exit {rc}){X}: {cmd}")
+        for line in tail:
+            print(f"    {line}")
+        print(f"  the whole run is in {LOG}; fix what it says and run the same ./lab command again")
+        sys.exit(1)
+
+
+def psql(statement):
+    """Run one SQL statement in shop, printed as the docker exec command it is."""
+    assert '"' not in statement and "$" not in statement
+    run(f'docker exec {DB} psql -U postgres -d shop -c "{statement}"')
+
+
+def fetch(path, dest):
+    """Download a file the book serves into the workspace. Never overwrites: a file you already have may hold your
+    changes, so it's kept and said so."""
+    if os.path.exists(os.path.join(WS, dest)):
+        step(f"{D}kept your {dest} (delete it first for a fresh copy){X}")
+        return
+    run(f"curl -fsS --create-dirs -o {dest} {BOOK}/{path}")
+
+
+def need_running():
+    info = inspect()
+    if not info:
+        print(f"{R}there's no container named {DB}{X}: ./lab setup p0 (or ./lab reset pN) first")
+        sys.exit(1)
+    if not info["State"]["Running"]:
+        run(f"docker start {DB}")
+        wait_ready()
+        done(f"started your container {DB}")
+    else:
+        wait_ready()
+
+
+def wait_ready():
+    # pg_isready over TCP: while the image creates the database on first start, Postgres answers only on its socket
+    run(f"until docker exec {DB} pg_isready -h 127.0.0.1 -U postgres -q; do sleep 1; done", timeout=180)
+
+
+def setup_p0(alone=True):
+    run("mkdir -p sql")
+    info = inspect()
+    if info:
+        was = "running" if info["State"]["Running"] else "started again"
+        if not info["State"]["Running"]:
+            run(f"docker start {DB}")
+        wait_ready()
+        done(f"kept your container {DB} ({was}), data in the volume {data_volume(info) or '?'}")
+    else:
+        labels = volume_labels(NEW_VOLUME)
+        if labels is None:                               # docker run -v would make it without the label
+            run(f"docker volume create --label {LABEL} {NEW_VOLUME}")
+        elif not ours(labels):
+            print(f"{R}the volume {NEW_VOLUME} exists without the label {LABEL}{X}: setup won't build a new lab on "
+                  f"data it didn't create.\nRemove it if it's this course's old one: first the container that uses it "
+                  f"(docker ps -a --filter volume={NEW_VOLUME} names it; then docker rm -f <that name>), then "
+                  f"docker volume rm {NEW_VOLUME}; "
+                  f"or choose another name: EXPLAIN_VOLUME={NEW_VOLUME}-2 ./lab setup p0")
+            sys.exit(1)
+        step(f"starting Postgres 19.0 (a few seconds; longer the first time, while Docker downloads {IMAGE})…")
+        start = time.monotonic()
+        run(f"docker run -d --name {DB} --label {LABEL} -e POSTGRES_PASSWORD=explain -e POSTGRES_DB=shop "
+            f'-v {NEW_VOLUME}:/var/lib/postgresql -v "{os.path.join(WS, "sql")}:/sql" {IMAGE}')
+        wait_ready()
+        done(f"Postgres 19.0 in a container named {DB}, data in the volume {NEW_VOLUME}", start)
+    fetch("labs/lab-00-your-postgres/shop.sql", "sql/shop.sql")
+    if sql("SELECT to_regclass('orders') IS NOT NULL AND to_regclass('customers') IS NOT NULL") == "t":
+        done(f"kept your shop data (shop.sql drops and reloads both tables: ./lab reset p0 starts over)")
+    else:
+        step("loading shop data from sql/shop.sql (about a minute)…")
+        start = time.monotonic()
+        run(f"docker exec {DB} psql -U postgres -d shop -f /sql/shop.sql")
+        c, o = (int(x) for x in sql("SELECT (SELECT count(*) FROM customers) || ' ' || (SELECT count(*) FROM orders)").split())
+        done(f"shop data loaded: {c:,} customers, {o:,} orders", start)
+    if alone:
+        ready("p0")
+
+
+def ready(p):
+    print(f"\n{G}ready for {p}{X}. psql in the container:  docker exec -it {DB} psql -U postgres -d shop\n"
+          f"{D}({'all of it is also' if VERBOSE else 'every command is'} in lab.log"
+          f"{'' if VERBOSE else f'; ./lab setup {p} -v shows them as they run'}){X}")
+
+
+def setup_p2(alone=True):
+    need_running()
+    fetch("labs/lab-02-when-the-planner-guesses-wrong/cities.sql", "sql/cities.sql")
+    if sql("SELECT count(*) FROM information_schema.columns WHERE table_name = 'customers' AND column_name = 'city'") == "1":
+        done("kept your customers' cities (the city column is there)")
+    else:
+        step("giving every customer a city with sql/cities.sql (a few seconds)…")
+        start = time.monotonic()
+        run(f"docker exec {DB} psql -U postgres -d shop -f /sql/cities.sql")
+        b = int(sql("SELECT count(*) FROM customers WHERE country = 'DE' AND city = 'Berlin'"))
+        done(f"every customer has a city: {b:,} in Berlin", start)
+    if alone:
+        ready("p2")
+
+
+def setup_p3(alone=True):
+    have = [f for f in APP_FILES if os.path.exists(os.path.join(APP, f))]
+    for f in APP_FILES:
+        if f not in have:
+            run(f"curl -fsS --create-dirs -o sql/app/{f} {BOOK}/labs/lab-03-capstone-slow-query-hunt/app/{f}")
+    done("the app's 3 query files in sql/app/" + (f" (kept your {', '.join(have)})" if have else ""))
+    if alone:
+        ready("p3")
+
+
+SETUP = {"p0": setup_p0, "p2": setup_p2, "p3": setup_p3}    # p1 needs nothing set up
+
+# What a learner who finished pN has: the SQL of pN's solutions on its page, in order. reset replays them (each in
+# its own psql, as the page's psql session would run them). Copied from the pages, never a shortcut.
+# SETUP marks where the page has you run ./lab setup pN, when that's inside the practical (P2: task 2) rather than at
+# its start. P2's SET work_mem = '64MB' lasts one session, so there's nothing to replay; its Break it shows that.
+SETUP_MARK = "SETUP"
+SOLUTIONS = {
+    "p0": ["CREATE INDEX orders_customer_id_idx ON orders (customer_id);"],
+    "p1": ["CREATE INDEX orders_status_idx ON orders (status);",
+           "DROP INDEX orders_status_idx;",
+           "CREATE INDEX orders_status_created_at_idx ON orders (status, created_at);"],
+    "p2": ["UPDATE orders SET status = 'shipped' WHERE status = 'pending' AND created_at < '2026-12-20';",
+           "VACUUM ANALYZE orders;",
+           SETUP_MARK,
+           "CREATE STATISTICS customers_country_city_stats (dependencies) ON country, city FROM customers;",
+           "ANALYZE customers;"],
+}
+FIRST_RESETTABLE = 0     # ./lab setup builds the lab, so every practical can be reset
+
+
+def volume_labels(name):
+    """The labels of a volume ({} for none), or None if there is no such volume."""
+    rc, out = sh(["docker", "volume", "inspect", name])
+    return (json.loads(out)[0].get("Labels") or {}) if rc == 0 else None
+
+
+def ours(labels):
+    k, v = LABEL.split("=")
+    return (labels or {}).get(k) == v
+
+
+def refuse_unlabelled(info, volume, p):
+    """Stop before removing anything setup didn't create: a container or volume without this course's label may be
+    the learner's own (or one made by hand, as Practical 0 used to)."""
+    box = info and not ours(info["Config"].get("Labels"))
+    vol = volume and volume_labels(volume) is not None and not ours(volume_labels(volume))
+    if not (box or vol):
+        return
+    found = " and ".join(x for x in (box and f"the container {DB}", vol and f"the volume {volume}") if x)
+    print(f"{R}found {found} without the label {LABEL}{X}.\n"
+          f"./lab setup didn't create {'them' if box and vol else 'it'}, so reset won't remove "
+          f"{'them' if box and vol else 'it'}. Nothing was removed.\n"
+          "If it's this course's lab, made by hand (as Practical 0 used to) or by an older ./lab:\n"
+          "  - remove it yourself:  " + "; ".join(x for x in (box and f"docker rm -f {DB}", vol and f"docker volume rm {volume}") if x)
+          + f", then ./lab reset {p} again\n"
+          "  - or keep it: " + (f"docker rename {DB} {DB}-old, then " if box else "")
+          + (f"EXPLAIN_VOLUME={NEW_VOLUME}-2 ./lab setup p0 (a volume can't be renamed, so the new lab needs another)"
+             if vol and volume == NEW_VOLUME else "./lab setup p0"))
+    sys.exit(1)
+
+
+def teardown(volume, p):
+    """Remove this course's container and its data volume, and nothing else: only what carries the course's label."""
+    info = inspect()
+    refuse_unlabelled(info, volume, p)
+    gone = []
+    if info:
+        run(f"docker rm -f {DB}")
+        gone.append(f"the container {DB}")
+    if volume and volume_labels(volume) is not None:
+        run(f"docker volume rm {volume}")
+        gone.append(f"the volume {volume}")
+    if gone:
+        done("removed " + " and ".join(gone))
+
+
+def reset(p):
+    global NEW_VOLUME
+    log_header()
+    n = int(p[1:])
+    info = inspect()
+    volume = data_volume(info) if info else NEW_VOLUME
+    if info and not volume:
+        print(f"{R}{DB} keeps its data somewhere other than a named volume at /var/lib/postgresql{X}: "
+              f"remove it yourself if it's this course's, then ./lab reset {p}")
+        sys.exit(1)
+    refuse_unlabelled(info, volume, p)
+    gone = [f"the container {DB}" if info else None,
+            f"the volume {volume} (all the data in it)" if sh(["docker", "volume", "inspect", volume])[0] == 0 else None]
+    gone = [g for g in gone if g]
+    print((f"This removes {' and '.join(gone)}, then creates them again" if gone else
+           f"This creates the container {DB} and the volume {volume}")
+          + {0: "", 1: " and replays the solution of p0"}.get(n, f" and replays the solutions of p0 to p{n - 1}") + ".\n"
+          f"Your files in {WS} stay as they are.")
+    if "--yes" not in sys.argv and input("Go on? [y/N] ").strip().lower() != "y":
+        sys.exit(1)
+    NEW_VOLUME = volume          # setup p0 creates the container again on the same volume name
+    start = time.monotonic()
+    teardown(volume, p)
+    for k in [f"p{i}" for i in range(FIRST_RESETTABLE, n)]:
+        steps = SOLUTIONS.get(k, [])
+        if k in SETUP and SETUP_MARK not in steps:
+            SETUP[k](alone=False)
+        spent, count = 0.0, 0                        # the statements' own time: a setup in between says its own
+        for stmt in steps:
+            if stmt == SETUP_MARK:
+                SETUP[k](alone=False)
+            else:
+                t = time.monotonic()
+                psql(stmt)
+                spent += time.monotonic() - t
+                count += 1
+        if count:
+            done(f"{k}'s solution{'s' if count > 1 else ''} again: {count} statement{'s' if count > 1 else ''} from its page",
+                 time.monotonic() - spent)
+    later = SETUP_MARK in SOLUTIONS.get(p, [])      # pN's own setup runs inside it, where its page says
+    if p in SETUP and not later:
+        SETUP[p](alone=False)
+    s = round(time.monotonic() - start)
+    print(f"\n{G}reset to the start of {p}{X} in {s // 60} min {s % 60} s. "
+          f"psql in the container:  docker exec -it {DB} psql -U postgres -d shop")
+    if later:
+        print(f"{p}'s page has you run ./lab setup {p} later, in the task that needs it.")
+    print(f"{D}({'all of it is also' if VERBOSE else 'every command is'} in lab.log"
+          f"{'' if VERBOSE else f'; ./lab reset {p} -v shows them as they run'}){X}")
+
+
+def update():
+    me = os.path.realpath(__file__)
+    log_header()
+    run(f"curl -fsSo {me}.new {SELF_URL}")
+    os.replace(me + ".new", me)
+    os.chmod(me, 0o755)
+    print(f"{G}updated{X}")
+
+
+# ---------------------------------------------------------------------------- checks, one function per practical
+def p0():
+    info = container()
+    if not info:
+        return
+    image = info["Config"]["Image"]
+    v = sql("SHOW server_version") or ""
+    check(v.startswith("19."), f"Postgres 19 (server {v}, image {image})", f"use the image {IMAGE}: ./lab reset p0")
+    mounts = {m["Destination"]: m for m in info.get("Mounts", [])}
+    m = mounts.get("/var/lib/postgresql")
+    check(m and m["Type"] == "volume", "the data lives in a named volume at /var/lib/postgresql",
+          "so the data survives docker rm: ./lab reset p0 starts the container again with one")
+    s = mounts.get("/sql")
+    check(s and os.path.realpath(s.get("Source", "")) == os.path.join(WS, "sql"),
+          "~/pg-explain/sql is mounted at /sql", "run ./lab from ~/pg-explain; ./lab reset p0 mounts it")
+    counts = sql("SELECT (SELECT count(*) FROM customers) || ' ' || (SELECT count(*) FROM orders)")
+    check(counts == "200000 2000000", f"shop data loaded: customers and orders ({counts or 'tables missing'})",
+          "./lab setup p0")
+    n = sql("SELECT count(*) FROM orders WHERE customer_id = 4242")
+    check(n == "7", f"customer 4242 still has 7 orders ({n})",
+          "did a DELETE run outside BEGIN ... ROLLBACK? ./lab reset p1 gives you the end of Practical 0 again")
+    idx = sql("SELECT indexdef FROM pg_indexes WHERE tablename = 'orders' AND indexdef LIKE '%(customer_id)'")
+    check(idx, "an index on orders (customer_id)", "CREATE INDEX orders_customer_id_idx ON orders (customer_id);")
+    plan = sql("EXPLAIN SELECT * FROM orders WHERE customer_id = 4242") or ""
+    check("Index" in plan and "Seq Scan" not in plan, "the lesson 1 query uses that index",
+          "EXPLAIN SELECT * FROM orders WHERE customer_id = 4242;  (still a Seq Scan? run ANALYZE orders;)")
+
+
+P1_QUERY = ("SELECT id, customer_id, created_at, total_cents FROM orders "
+            "WHERE status = 'pending' ORDER BY created_at DESC LIMIT 20")
+
+
+def p1():
+    if not container():
+        return
+    defs = (sql("SELECT indexdef FROM pg_indexes WHERE tablename = 'orders'") or "").splitlines()
+    check(any(d.endswith(("(status, created_at)", "(status, created_at DESC)")) for d in defs),
+          "an index on orders (status, created_at)",
+          "CREATE INDEX orders_status_created_at_idx ON orders (status, created_at);")
+    check(not any(d.endswith("(status)") for d in defs), "no index on (status) alone left behind",
+          "the (status, created_at) index does its job and more: DROP INDEX orders_status_idx;")
+    check(any(d.endswith("(customer_id)") for d in defs), "the customer_id index from Practical 0 is still there",
+          "CREATE INDEX orders_customer_id_idx ON orders (customer_id);")
+    plan = sql("EXPLAIN " + P1_QUERY) or ""
+    check("Index Scan" in plan and "Bitmap" not in plan and "Sort" not in plan,
+          "the 20 newest pending orders come straight from the index, newest first, with no Sort",
+          "EXPLAIN " + P1_QUERY + ";")
+    got = sql("SELECT string_agg(id::text, ',') FROM (" + P1_QUERY + ") q")
+    want = sql("SELECT string_agg(id::text, ',') FROM (SELECT id FROM orders WHERE status = 'pending' "
+               "ORDER BY created_at DESC, id DESC LIMIT 20) q")
+    check(got and got == want, "and they are the right 20 rows", "is the data as shop.sql made it? ./lab reset p1")
+
+
+P2_PENDING = ("SELECT o.id, o.created_at, c.email FROM orders o JOIN customers c ON c.id = o.customer_id "
+              "WHERE o.status = 'pending'")
+P2_BERLIN = "SELECT * FROM customers WHERE country = 'DE' AND city = 'Berlin'"
+
+
+def plan_rows(query):
+    """The planner's row estimate for a query's top node, or None."""
+    out = sql("EXPLAIN (FORMAT JSON) " + query)
+    return json.loads(out)[0]["Plan"]["Plan Rows"] if out else None
+
+
+def p2():
+    if not container():
+        return
+    n = sql("SELECT count(*) FROM orders WHERE status = 'pending'")
+    check(n == "211", f"the backlog is shipped: 211 pending orders left ({n})",
+          "UPDATE orders SET status = 'shipped' WHERE status = 'pending' AND created_at < '2026-12-20';  (task 1)")
+    mod = sql("SELECT n_mod_since_analyze FROM pg_stat_user_tables WHERE relname = 'orders'")
+    check(mod is not None and int(mod) < 10000, f"orders has fresh statistics ({mod} rows changed since the last ANALYZE)",
+          "VACUUM ANALYZE orders;")
+    dead = sql("SELECT n_dead_tup FROM pg_stat_user_tables WHERE relname = 'orders'")
+    check(dead is not None and int(dead) < 10000, f"no old row versions left in orders ({dead} dead)",
+          "VACUUM ANALYZE orders;  (ANALYZE alone refreshes the statistics, VACUUM removes the old versions)")
+    plan = sql("EXPLAIN " + P2_PENDING) or ""
+    check("Nested Loop" in plan and "Bitmap" not in plan,
+          "the pending orders with their emails: a Nested Loop over the index, not a Bitmap scan and a Hash Join",
+          "EXPLAIN " + P2_PENDING + ";  (no Nested Loop over an Index Scan yet? VACUUM ANALYZE orders;)")
+    b = sql("SELECT count(*) FROM customers WHERE country = 'DE' AND city = 'Berlin'")
+    check(b == "8333", f"customers have cities: 8,333 in Berlin ({b or 'no city column'})", "./lab setup p2")
+    kinds = sql("SELECT string_agg(s.stxkind::text, ' ') FROM pg_statistic_ext s WHERE s.stxrelid = 'customers'::regclass "
+                "AND (SELECT array_agg(a.attname::text ORDER BY a.attname) FROM pg_attribute a "
+                "WHERE a.attrelid = s.stxrelid AND a.attnum = ANY (s.stxkeys)) = '{city,country}'") or ""
+    check("f" in kinds, "extended statistics of kind dependencies on customers (country, city)",
+          "CREATE STATISTICS customers_country_city_stats (dependencies) ON country, city FROM customers;")
+    built = sql("SELECT count(*) FROM pg_stats_ext WHERE tablename = 'customers' AND dependencies IS NOT NULL")
+    check(built and built != "0", "and ANALYZE has filled them", "ANALYZE customers;")
+    r = plan_rows(P2_BERLIN) if b == "8333" else None
+    check(r is not None and 4000 <= r <= 16000, f"the planner now expects about 8,333 Berlin customers ({r})",
+          "EXPLAIN " + P2_BERLIN + ";")
+    w = sql("SHOW work_mem")
+    check(w == "4MB", f"work_mem is still 4MB for everyone else ({w})",
+          "set it only where it's needed: SET work_mem = '64MB'; in the report's session (task 3), "
+          "and ALTER SYSTEM RESET work_mem; SELECT pg_reload_conf(); if you changed it server-wide")
+
+
+APP = os.path.join(WS, "sql", "app")
+APP_FILES = ["login.sql", "my-orders.sql", "daily-report.sql"]
+APP_VALUES = {"cid": "4242", "d": "23"}            # the values the checker runs the app's queries with
+DAYS = ["23", "31", "30"]   # 31 and 30: 30 and 31 October, either side of an order placed exactly at midnight (31 October 00:00)
+DAILY_ORIGINAL = ("SELECT status, count(*), sum(total_cents) FROM orders "
+                  "WHERE created_at::date = date '2026-11-30' - :d GROUP BY status")
+
+
+def fill(q, values):
+    """Replace pgbench variables (:d, not ::date) with values."""
+    for var, val in values.items():
+        q = re.sub(r"(?<![:\w]):" + var + r"\b", val, q)
+    return q
+
+
+def app_query(name, values=APP_VALUES):
+    """The SQL of one of your app files, comments and \\set lines left out, variables filled in; None if missing."""
+    try:
+        with open(os.path.join(APP, name)) as f:
+            text = f.read()
+    except OSError:
+        return None
+    lines = [l.split("--")[0] for l in text.splitlines() if not l.lstrip().startswith("\\")]
+    q = " ".join(l.strip() for l in lines if l.strip()).strip().rstrip(";").strip()
+    return fill(q, values)
+
+
+def p3():
+    if not container():
+        return
+    pre = sql("SHOW shared_preload_libraries") or ""
+    check("pg_stat_statements" in pre, "pg_stat_statements is loaded when the server starts",
+          f"ALTER SYSTEM SET shared_preload_libraries = 'pg_stat_statements';  then: docker restart {DB}")
+    ext = sql("SELECT count(*) FROM pg_extension WHERE extname = 'pg_stat_statements'")
+    check(ext == "1", "and the extension exists in shop", "CREATE EXTENSION pg_stat_statements;")
+    lm = sql("SHOW log_min_duration_statement")
+    check(lm == "250ms", f"statements over 250 ms go to the log (log_min_duration_statement = {lm})",
+          "ALTER SYSTEM SET log_min_duration_statement = '250ms';  SELECT pg_reload_conf();")
+    missing = [f for f in APP_FILES if not os.path.exists(os.path.join(APP, f))]
+    check(not missing, f"the app's files are in ~/pg-explain/sql/app ({', '.join(missing) or 'all 3'}"
+          f"{' missing' if missing else ''})", "./lab setup p3  (it keeps the files you already have)")
+    calls = sql("SELECT coalesce(sum(calls), 0) FROM pg_stat_statements WHERE query LIKE '%lower(email)%'") if ext == "1" else None
+    check(calls and int(calls) >= 100, f"pg_stat_statements has seen the app run ({calls or 0} logins)",
+          "run the app with pgbench (task 2), after any pg_stat_statements_reset()")
+    login = app_query("login.sql")
+    plan = sql("EXPLAIN " + login) if login else None
+    check(plan and "Seq Scan on customers" not in plan, "login.sql finds the customer through an index, not a Seq Scan",
+          ("EXPLAIN " + login + ";") if login else "login.sql is missing")
+    got = sql("SELECT string_agg(id::text, ',') FROM (" + login + ") q") if login else None
+    check(got == "4242" and "lower(email)" in (login or ""), f"and still finds the right customer by lower(email) ({got})",
+          "login.sql must not change: the app still looks customers up by lower(email)")
+    daily = app_query("daily-report.sql")
+    rows = lambda q: sql("SELECT string_agg(status || ' ' || count || ' ' || sum, ',' ORDER BY status) FROM (" + q + ") q")
+    same = daily is not None and all(
+        (lambda m: m is not None and m == rows(fill(DAILY_ORIGINAL, {"d": d})))(rows(app_query("daily-report.sql", {"d": d})))
+        for d in DAYS)
+    check(same, "daily-report.sql gives the same answer as the original query (for 7 November, 30 and 31 October)",
+          "replace :d with 23, 31 and 30, and compare your query's rows with the original's (status, count, sum); "
+          "an order placed exactly at midnight belongs to the day it starts")
+    plan = sql("EXPLAIN " + daily) if daily else None
+    check(plan and "Seq Scan on orders" not in plan, "and no longer reads the whole orders table",
+          ("EXPLAIN " + daily + ";") if daily else "daily-report.sql is missing")
+    try:
+        with open(os.path.join(WS, "report.md")) as f:
+            report = f.read()
+    except OSError:
+        report = ""
+    named = [f for f in ("login.sql", "daily-report.sql") if f in report]
+    check(len(named) == 2 and re.search(r"\d\s*ms\b", report), "report.md has a section for login.sql and for daily-report.sql, with numbers in ms",
+          "~/pg-explain/report.md: for login.sql and daily-report.sql, the before and after numbers (task 4)")
+
+
+CHECKS = {"p0": p0, "p1": p1, "p2": p2, "p3": p3}
+
+
+def listing():
+    print(__doc__)
+    for k in sorted(CHECKS, key=lambda k: int(k[1:])):
+        does = (["setup"] if k in SETUP else []) + ["check"] + (["reset"] if int(k[1:]) >= FIRST_RESETTABLE else [])
+        print(f"  {k:4} {' · '.join(does)}")
+
+
+def main():
+    verb, p = ([a for a in sys.argv[1:] if a not in ("-v", "--yes")] + ["", ""])[:2]
+    if verb == "update":
+        return update()
+    if verb not in ("setup", "check", "reset") or not re.fullmatch(r"p\d+", p):
+        listing()
+        sys.exit(2)
+    if p not in CHECKS:            # a copy from before this practical was written
+        print(f"this copy of lab doesn't know {p} yet: ./lab update")
+        sys.exit(2)
+    if verb == "setup":
+        if p not in SETUP:
+            print(f"{p} needs nothing set up: its tasks start from where you are")
+            return
+        if not shutil.which("docker") or not shutil.which("curl"):
+            print(f"{R}./lab setup needs docker and curl{X}")
+            sys.exit(1)
+        log_header()
+        return SETUP[p]()
+    if verb == "reset":
+        return reset(p)
+    print(f"\nchecking {p}")
+    CHECKS[p]()
+    passed = sum(results)
+    print(f"\n{G if passed == len(results) else Y}{passed}/{len(results)} passed{X}")
+    sys.exit(0 if passed == len(results) else 1)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,14 @@
+$ NAME=b3 ./run sink/OrderSink.java sink-before-3 b3 sink/before3-1.txt commit=before session.timeout.ms=10000
+04:59:08.312 b3 processed 0 (total 0)
+04:59:09.049 b3 processed 0 (total 0)
+04:59:10.055 b3 processed 0 (total 0)
+04:59:11.060 b3 processed 0 (total 0)
+04:59:11.528 b3 assigned [0, 1, 2, 3, 4, 5]  bookmarks {0=none, 1=none, 2=none, 3=none, 4=none, 5=none}
+04:59:14.174 b3 processed 500 (total 500)
+04:59:16.813 b3 processed 500 (total 1000)
+04:59:19.401 b3 processed 500 (total 1500)
+04:59:21.970 b3 processed 500 (total 2000)
+04:59:24.539 b3 processed 500 (total 2500)
+04:59:27.110 b3 processed 500 (total 3000)
+04:59:29.673 b3 processed 500 (total 3500)
+04:59:32.236 b3 processed 500 (total 4000)

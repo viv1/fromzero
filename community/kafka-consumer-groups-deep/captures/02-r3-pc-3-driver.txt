@@ -1,0 +1,10 @@
+$ python3 drive.py plain r3-pc-3 02-r3-pc-3 none 0 3.2 20
+05:31:12.297 driver start w1
+05:31:18.019 driver start w2
+05:31:23.537 driver w1 and w2 have partitions
+05:31:31.545 driver random wait b = 2.096 s
+05:31:33.643 driver w3 start requested
+05:31:33.643 driver start w3
+05:31:33.644 driver T3 05:31:33.644
+05:31:53.661 driver stop all
+05:31:54.060 driver done; all-members-had-partitions-before-w3 = True

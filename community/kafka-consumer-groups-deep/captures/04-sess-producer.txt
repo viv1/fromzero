@@ -1,0 +1,13 @@
+$ ./kafka kafka-producer-perf-test --topic orders --num-records 6000 --throughput 100 --record-size 100 --producer-props partitioner.class=org.apache.kafka.clients.producer.RoundRobinPartitioner
+Option --producer-props has been deprecated and will be removed in a future version. Use --command-property instead.
+501 records sent, 100.1 records/sec (0.01 MB/sec), 38.7 ms avg latency, 988.0 ms max latency.
+500 records sent, 100.0 records/sec (0.01 MB/sec), 8.9 ms avg latency, 31.0 ms max latency.
+501 records sent, 100.0 records/sec (0.01 MB/sec), 8.2 ms avg latency, 13.0 ms max latency.
+500 records sent, 100.0 records/sec (0.01 MB/sec), 8.4 ms avg latency, 16.0 ms max latency.
+500 records sent, 99.9 records/sec (0.01 MB/sec), 8.8 ms avg latency, 21.0 ms max latency.
+501 records sent, 100.2 records/sec (0.01 MB/sec), 9.5 ms avg latency, 21.0 ms max latency.
+501 records sent, 100.1 records/sec (0.01 MB/sec), 8.8 ms avg latency, 45.0 ms max latency.
+500 records sent, 99.9 records/sec (0.01 MB/sec), 7.7 ms avg latency, 14.0 ms max latency.
+501 records sent, 100.1 records/sec (0.01 MB/sec), 8.4 ms avg latency, 20.0 ms max latency.
+500 records sent, 99.9 records/sec (0.01 MB/sec), 8.3 ms avg latency, 47.0 ms max latency.
+501 records sent, 100.0 records/sec (0.01 MB/sec), 7.7 ms avg latency, 15.0 ms max latency.

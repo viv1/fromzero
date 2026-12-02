@@ -1,0 +1,29 @@
+$ docker exec fzv-linux-networking-zero-m8-lab bash -c 'ip -n red neigh flush all; ip netns exec red timeout 8 tcpdump -n -c 25 -i veth-red & sleep 1; ip netns exec red curl -sS http://web.lab:8080/; wait'
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on veth-red, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+hello
+16:18:06.929323 ARP, Request who-has 10.0.0.3 tell 10.0.0.1, length 28
+16:18:06.929353 ARP, Reply 10.0.0.3 is-at 82:3d:76:53:5e:58, length 28
+16:18:06.929355 IP 10.0.0.1.42557 > 10.0.0.3.53: 58341+ A? web.lab. (25)
+16:18:06.929381 IP 10.0.0.1.42557 > 10.0.0.3.53: 30187+ AAAA? web.lab. (25)
+16:18:06.929474 IP 10.0.0.3.53 > 10.0.0.1.42557: 58341* 1/0/0 A 10.0.0.2 (41)
+16:18:06.929498 IP 10.0.0.3.53 > 10.0.0.1.42557: 30187 Refused 0/0/0 (25)
+16:18:06.929615 ARP, Request who-has 10.0.0.2 tell 10.0.0.1, length 28
+16:18:06.929636 ARP, Reply 10.0.0.2 is-at 4a:ef:fa:45:62:f5, length 28
+16:18:06.929638 IP 10.0.0.1.40736 > 10.0.0.2.8080: Flags [S], seq 773246461, win 64240, options [mss 1460,sackOK,TS val 3871637758 ecr 0,nop,wscale 7], length 0
+16:18:06.929657 IP 10.0.0.2.8080 > 10.0.0.1.40736: Flags [S.], seq 4074728363, ack 773246462, win 65160, options [mss 1460,sackOK,TS val 2209480464 ecr 3871637758,nop,wscale 7], length 0
+16:18:06.929668 IP 10.0.0.1.40736 > 10.0.0.2.8080: Flags [.], ack 1, win 502, options [nop,nop,TS val 3871637758 ecr 2209480464], length 0
+16:18:06.929720 IP 10.0.0.1.40736 > 10.0.0.2.8080: Flags [P.], seq 1:77, ack 1, win 502, options [nop,nop,TS val 3871637758 ecr 2209480464], length 76: HTTP: GET / HTTP/1.1
+16:18:06.929727 IP 10.0.0.2.8080 > 10.0.0.1.40736: Flags [.], ack 77, win 509, options [nop,nop,TS val 2209480464 ecr 3871637758], length 0
+16:18:06.929739 IP 10.0.0.2.8080 > 10.0.0.1.40736: Flags [P.], seq 1:45, ack 77, win 509, options [nop,nop,TS val 2209480464 ecr 3871637758], length 44: HTTP: HTTP/1.0 200 OK
+16:18:06.929754 IP 10.0.0.1.40736 > 10.0.0.2.8080: Flags [.], ack 45, win 502, options [nop,nop,TS val 3871637758 ecr 2209480464], length 0
+16:18:06.929773 IP 10.0.0.2.8080 > 10.0.0.1.40736: Flags [F.], seq 45, ack 77, win 509, options [nop,nop,TS val 2209480464 ecr 3871637758], length 0
+16:18:06.929789 IP 10.0.0.1.40736 > 10.0.0.2.8080: Flags [F.], seq 77, ack 46, win 502, options [nop,nop,TS val 3871637758 ecr 2209480464], length 0
+16:18:06.929804 IP 10.0.0.2.8080 > 10.0.0.1.40736: Flags [.], ack 78, win 509, options [nop,nop,TS val 2209480464 ecr 3871637758], length 0
+16:18:12.155098 ARP, Request who-has 10.0.0.1 tell 10.0.0.2, length 28
+16:18:12.155112 ARP, Reply 10.0.0.1 is-at 32:1d:79:9b:2b:83, length 28
+16:18:12.667066 IP6 fe80::301d:79ff:fe9b:2b83 > ff02::2: ICMP6, router solicitation, length 16
+
+21 packets captured
+21 packets received by filter
+0 packets dropped by kernel

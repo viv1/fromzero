@@ -1,0 +1,666 @@
+#!/usr/bin/env python3
+"""lab: the lab script for "Kafka: Consumer Groups in Depth".
+
+  ./lab                 the practicals, and what each one needs
+  ./lab setup pN        get what pN needs that isn't its topic (the 3-broker cluster, the client jars, the run and
+                        kafka scripts); one line per step, and keeps what you already have
+  ./lab check pN        checks your work for pN; never changes your files
+  ./lab reset pN        a clean start at pN: removes this course's containers, network and volumes, starts them
+                        again; your files in ~/kafka-groups stay as they are
+  ./lab teardown        when you're done: removes this course's containers, network and volumes (asks first);
+                        your files in ~/kafka-groups stay
+  ./lab update          get the newest copy of this script
+
+Every command setup and reset run, with its whole output, goes to lab.log next to this script; add -v to see them
+as they run (./lab setup p0 -v).
+
+It runs on your computer, in ~/kafka-groups, and talks to the brokers with `docker exec`. Nothing is published on a
+port of this computer: your programs run in containers on the course's own Docker network.
+Your book opens at another address than http://localhost:8800? LAB_BOOK=http://<address> ./lab ...
+"""
+import base64
+import glob
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import sys
+import threading
+import time
+import urllib.request
+import uuid
+
+G, R, Y, D, X = ("\033[32m", "\033[31m", "\033[33m", "\033[2m", "\033[0m") if sys.stdout.isatty() else ("",) * 5
+P = os.environ.get("KCG_PREFIX", "kcg")              # names: kcg-1..3, kcg-net, kcg-1-data..., kcg-run-<name>
+BROKERS = [f"{P}-{i}" for i in (1, 2, 3)]
+NET = f"{P}-net"
+KAFKA_IMAGE = "apache/kafka:4.4.0"
+JDK_IMAGE = "eclipse-temurin:25.0.5.1_2-jdk"
+LABEL = "fromzero.course=kafka-consumer-groups-deep"  # on everything setup creates; reset removes only what has it
+BOOTSTRAP = "kcg-1:9092,kcg-2:9092,kcg-3:9092"
+MAVEN = "https://repo1.maven.org/maven2"
+JARS = {   # file: (path on Maven Central, SHA-256): the client and its logging API, plus a logger that prints to stderr
+    "kafka-clients-4.4.0.jar": ("org/apache/kafka/kafka-clients/4.4.0",
+                                "1ab07317eb6633241392449d329dbdc5d9251e6ffc4926860f42dd966e88bdf9"),
+    "slf4j-api-1.7.36.jar": ("org/slf4j/slf4j-api/1.7.36",
+                             "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0"),
+    "slf4j-simple-1.7.36.jar": ("org/slf4j/slf4j-simple/1.7.36",
+                                "2f39bed943d624dfa8f4102d0571283a10870b6aa36f197a8a506f147010c10f"),
+}
+WS = os.path.dirname(os.path.realpath(__file__))     # the workspace: the lab script lives in ~/kafka-groups
+BOOK = os.environ.get("LAB_BOOK", "http://localhost:8800").rstrip("/") + "/kafka-consumer-groups-deep"
+SELF_URL = BOOK + "/tools/lab"                       # where the book serves this file
+VERBOSE = "-v" in sys.argv[1:]
+LOG = os.path.join(WS, "lab.log")
+logging = False                                      # setup, reset and update log every command, probes included
+results = []
+
+RUN_SCRIPT = f"""#!/bin/sh
+# ./run File.java [args]: runs your Java program in a JDK container on the course network ({NET}), with this
+# folder mounted at /work and the jars in lib/ on the classpath. NAME=w1 ./run ... names the container {P}-run-w1.
+# The Kafka client's own log lines are hidden below WARN; LOG=info ./run ... shows them.
+cd "$(dirname "$0")" || exit 1
+exec docker run --rm -i $([ -t 0 ] && echo -t) --name "{P}-run-${{NAME:-$$}}" --label {LABEL} --network {NET} \\
+  --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/work -w /work {JDK_IMAGE} \\
+  java -Dorg.slf4j.simpleLogger.defaultLogLevel="${{LOG:-warn}}" -cp 'lib/*' "$@"
+"""
+
+KAFKA_SCRIPT = f"""#!/bin/sh
+# ./kafka <tool> [args]: runs one of Kafka's command-line tools (kafka-topics, kafka-consumer-groups, ...) inside
+# the broker {BROKERS[0]}, pointed at the cluster: ./kafka kafka-topics --list
+tool=$1; shift
+t=; [ -t 0 ] && [ -t 1 ] && t=-t     # in a terminal, so that Ctrl-C reaches the tool
+exec docker exec -i $t {BROKERS[0]} /opt/kafka/bin/"$tool".sh --bootstrap-server {BOOTSTRAP} "$@"
+"""
+
+
+def check(ok, msg, hint=""):
+    results.append(bool(ok))
+    print(f"  {G + 'PASS' + X if ok else R + 'FAIL' + X} {msg}")
+    if not ok and hint:
+        print(f"       {D}{hint}{X}")
+    return bool(ok)
+
+
+def sh(args, timeout=60):
+    """Run a command that only looks (docker inspect, a Kafka tool); during setup and reset it goes to lab.log too."""
+    try:
+        r = subprocess.run(args, capture_output=True, text=True, timeout=timeout, cwd=WS)
+        rc, out = r.returncode, (r.stdout + r.stderr).strip()
+    except subprocess.TimeoutExpired:
+        rc, out = 124, f"no answer after {timeout} s"
+    except FileNotFoundError:
+        rc, out = 127, f"{args[0]}: not found"
+    if logging:
+        with open(LOG, "a") as log:
+            log.write(f"$ {' '.join(args)}\n{out}\n[exit {rc}]\n")
+    return rc, out
+
+
+def tool(name, *args, timeout=60):
+    """One Kafka command-line tool inside the first broker: (exit code, output)."""
+    return sh(["docker", "exec", BROKERS[0], f"/opt/kafka/bin/{name}.sh", "--bootstrap-server", BOOTSTRAP, *args],
+              timeout)
+
+
+def step(text):
+    """One plain line for the learner per step of setup or reset."""
+    print(f"  {text}", flush=True)
+
+
+def done(text, start=None):
+    step(f"{G}✓{X} {text}" + (f" ({round(time.monotonic() - start)} s)" if start is not None else ""))
+
+
+def log_header():
+    global logging
+    logging = True
+    with open(LOG, "a") as log:
+        log.write(f"\n==== {time.strftime('%Y-%m-%d %H:%M:%S')}  ./lab {' '.join(sys.argv[1:])}\n")
+
+
+def run(cmd, timeout=600):
+    """Run a command in the workspace quietly: it and its whole output go to lab.log (and to the screen with -v).
+    If it fails, show the command and the last lines of its output, and stop the lab script."""
+    tail = []
+    with open(LOG, "a") as log:
+        log.write(f"$ {cmd}\n")
+        log.flush()
+        if VERBOSE:
+            print(f"  {D}${X} {cmd}", flush=True)
+        p = subprocess.Popen(cmd, shell=True, cwd=WS, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                             start_new_session=True)  # its own process group, so a timeout stops all of it
+
+        def copy():                                  # in a thread, so the timeout holds while nothing is printed
+            for line in p.stdout:
+                log.write(line)
+                tail[:] = (tail + [line.rstrip("\n")])[-8:]
+                if VERBOSE:
+                    print(line, end="", flush=True)
+        reader = threading.Thread(target=copy, daemon=True)
+        reader.start()
+        try:
+            rc = p.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, 9)
+            p.wait()
+            rc = 124
+            tail.append(f"(no answer after {timeout} s, so it was stopped)")
+        reader.join(5)
+        log.write(f"[exit {rc}]\n")
+    if rc != 0:
+        print(f"  {R}failed (exit {rc}){X}: {cmd}")
+        for line in tail:
+            print(f"    {line}")
+        print(f"  the whole run is in {LOG}; fix what it says and run the same ./lab command again")
+        sys.exit(1)
+
+
+# ---------------------------------------------------------------------------- what setup creates, and its labels
+def inspect(kind, name):
+    """docker inspect of a container, volume or network, or None if there's none of that name."""
+    rc, out = sh(["docker", kind, "inspect", name])
+    return json.loads(out)[0] if rc == 0 else None
+
+
+def labels(kind, record):
+    if not record:
+        return {}
+    return (record.get("Config", {}).get("Labels") if kind == "container" else record.get("Labels")) or {}
+
+
+def ours(kind, record):
+    k, v = LABEL.split("=")
+    return labels(kind, record).get(k) == v
+
+
+def unlabelled():
+    """What exists under this course's names without its label: setup won't build on it, reset won't remove it."""
+    found = []
+    for kind, name in [("network", NET)] + [("volume", f"{b}-data") for b in BROKERS] + \
+                      [("container", b) for b in BROKERS]:
+        rec = inspect(kind, name)
+        if rec and not ours(kind, rec):
+            found.append((kind, name))
+    return found
+
+
+def refuse(found, verb):
+    p = next((a for a in sys.argv[1:] if re.fullmatch(r"p\d+", a)), "p0")    # the practical this was run for
+    names = ", ".join(f"the {k} {n}" for k, n in found)
+    rm = "; ".join(f"docker {k} rm {'-f ' if k == 'container' else ''}{n}" for k, n in found)
+    print(f"{R}found {names} without the label {LABEL}{X}.\n"
+          f"./lab setup didn't create them, so {verb} won't {'use' if verb == 'setup' else 'remove'} them. "
+          f"Nothing was changed.\n"
+          f"If they're this course's, made by hand: remove them yourself ({rm}), then ./lab {verb} {p} again.\n"
+          f"If they're something else of yours: leave them, and run the lab under other names: "
+          f"KCG_PREFIX=kcg2 ./lab {verb} {p}")
+    sys.exit(1)
+
+
+def quorum_ok():
+    rc, out = sh(["docker", "exec", BROKERS[0], "/opt/kafka/bin/kafka-metadata-quorum.sh", "--bootstrap-server",
+                  BOOTSTRAP, "describe", "--status"], 30)
+    return rc == 0 and out.count('"id"') == 3 and re.search(r"LeaderId:\s+\d", out)
+
+
+def start_cluster():
+    if not shutil.which("docker"):
+        print(f"{R}docker isn't installed{X}: see https://docs.docker.com/engine/install/, then ./lab setup p0 again")
+        sys.exit(1)
+    found = unlabelled()
+    if found:
+        refuse(found, "setup")
+    records = [inspect("container", b) for b in BROKERS]
+    if all(records):
+        stopped = [b for b, r in zip(BROKERS, records) if not r["State"]["Running"]]
+        for b in stopped:
+            run(f"docker start {b}")
+        wait_ready()
+        done(f"kept your 3 brokers {', '.join(BROKERS)}" + (f" (started {', '.join(stopped)} again)" if stopped
+                                                            else " (running)"))
+        return
+    if any(records):
+        have = ", ".join(b for b, r in zip(BROKERS, records) if r)
+        print(f"{R}only some of the brokers exist ({have}){X}: ./lab reset p0 removes them and starts all three again")
+        sys.exit(1)
+    if not inspect("network", NET):
+        run(f"docker network create --label {LABEL} {NET}")
+    for b in BROKERS:
+        if not inspect("volume", f"{b}-data"):
+            run(f"docker volume create --label {LABEL} {b}-data")
+    step(f"starting 3 Kafka 4.4.0 brokers (about 30 s; longer the first time, while Docker downloads {KAFKA_IMAGE})…")
+    start = time.monotonic()
+    cluster_id = base64.urlsafe_b64encode(uuid.uuid4().bytes).decode()[:22]
+    voters = ",".join(f"{i}@kcg-{i}:9093" for i in (1, 2, 3))
+    for i, b in enumerate(BROKERS, 1):
+        env = {
+            "KAFKA_NODE_ID": i, "KAFKA_PROCESS_ROLES": "broker,controller", "CLUSTER_ID": cluster_id,
+            "KAFKA_LISTENERS": "PLAINTEXT://:9092,CONTROLLER://:9093",
+            "KAFKA_ADVERTISED_LISTENERS": f"PLAINTEXT://kcg-{i}:9092",
+            "KAFKA_LISTENER_SECURITY_PROTOCOL_MAP": "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT",
+            "KAFKA_CONTROLLER_LISTENER_NAMES": "CONTROLLER", "KAFKA_INTER_BROKER_LISTENER_NAME": "PLAINTEXT",
+            "KAFKA_CONTROLLER_QUORUM_VOTERS": voters, "KAFKA_LOG_DIRS": "/var/lib/kafka/data",
+            "KAFKA_LOG_SEGMENT_BYTES": 4194304, "KAFKA_LOG_RETENTION_BYTES": 8388608,   # at most ~12 MB a partition
+            "KAFKA_HEAP_OPTS": "-Xmx512m -Xms512m",
+        }
+        envs = " ".join(f"-e {k}='{v}'" for k, v in env.items())
+        run(f"docker run -d --name {b} --hostname kcg-{i} --label {LABEL} --network {NET} --network-alias kcg-{i} "
+            f"-v {b}-data:/var/lib/kafka/data {envs} {KAFKA_IMAGE}")
+    wait_ready()
+    done(f"3 brokers (Kafka 4.4.0, KRaft) in containers {', '.join(BROKERS)}, on the network {NET}", start)
+
+
+def wait_ready(seconds=120):
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        if quorum_ok() and tool("kafka-topics", "--list", timeout=30)[0] == 0:
+            return
+        time.sleep(2)
+    print(f"{R}the brokers didn't come up within {seconds} s{X}: docker logs {BROKERS[0]} says why")
+    sys.exit(1)
+
+
+def sha256(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def get_jars():
+    os.makedirs(os.path.join(WS, "lib"), exist_ok=True)
+    got = []
+    for name, (path, want) in JARS.items():
+        dest = os.path.join(WS, "lib", name)
+        if os.path.exists(dest) and sha256(dest) == want:
+            continue
+        url = f"{MAVEN}/{path}/{name}"
+        with open(LOG, "a") as log:
+            log.write(f"$ download {url} -> lib/{name}\n")
+        for attempt in (1, 2, 3):              # a download cut short (a proxy, a flaky network) is tried again
+            try:
+                with urllib.request.urlopen(url, timeout=120) as r, open(dest + ".part", "wb") as f:
+                    expected = int(r.headers.get("Content-Length") or 0)
+                    shutil.copyfileobj(r, f)
+            except OSError as e:
+                if attempt == 3:
+                    print(f"{R}couldn't download {url}{X}: {e}")
+                    sys.exit(1)
+                time.sleep(2 * attempt)
+                continue
+            size = os.path.getsize(dest + ".part")
+            if (not expected or size == expected) and sha256(dest + ".part") == want:
+                break
+            with open(LOG, "a") as log:
+                log.write(f"  attempt {attempt}: {size:,} of {f'{expected:,}' if expected else '?'} bytes, SHA-256 wrong\n")
+            if attempt < 3:
+                time.sleep(2 * attempt)
+                continue
+            os.remove(dest + ".part")
+            print(f"{R}lib/{name} from Maven Central doesn't have the expected SHA-256{X}, so it wasn't kept.\n"
+                  f"  received {size:,} bytes; expected SHA-256 {want}\n"
+                  f"  Three tries failed. This is most often a network that cuts downloads short or changes them (a\n"
+                  f"  proxy): run the same ./lab command again later. If it fails every time, tell the course's author.")
+            sys.exit(1)
+        os.replace(dest + ".part", dest)
+        got.append(name)
+    done("lib/: kafka-clients 4.4.0 and its logger, SHA-256 checked" + ("" if got else " (kept the ones you had)"))
+
+
+def write_script(name, text):
+    path = os.path.join(WS, name)
+    if os.path.exists(path) and open(path).read() == text:
+        return
+    with open(path, "w") as f:
+        f.write(text)
+    os.chmod(path, 0o755)
+
+
+def setup_p0(alone=True):
+    start_cluster()
+    get_jars()
+    if not sh(["docker", "image", "inspect", JDK_IMAGE])[0] == 0:
+        step(f"downloading the JDK image {JDK_IMAGE} (once; about a minute)…")
+        start = time.monotonic()
+        run(f"docker pull -q {JDK_IMAGE}")
+        done("JDK 25 image ready", start)
+    write_script("run", RUN_SCRIPT)
+    write_script("kafka", KAFKA_SCRIPT)
+    done("./run (your Java programs, in a JDK 25 container) and ./kafka (Kafka's tools, in a broker)")
+    if alone:
+        ready("p0")
+
+
+def ready(p, hint="./kafka kafka-topics --list"):
+    print(f"\n{G}ready for {p}{X}. Try:  {hint}\n"
+          f"{D}({'all of it is also' if VERBOSE else 'every command is'} in lab.log"
+          f"{'' if VERBOSE else f'; ./lab setup {p} -v shows them as they run'}){X}")
+
+
+ORDERS_TOPIC = "shop-orders"
+ORDERS = 12000            # P1's orders: the numbers 1 to 12000, one record each, spread over 6 partitions
+
+
+def end_offsets(topic):
+    """{partition: end offset} of a topic, or None if it doesn't exist."""
+    rc, out = tool("kafka-get-offsets", "--topic", topic, timeout=60)
+    found = {}
+    for line in out.splitlines() if rc == 0 else []:
+        m = re.fullmatch(rf"{re.escape(topic)}:(\d+):(\d+)", line.strip())
+        if m:
+            found[int(m.group(1))] = int(m.group(2))
+    return found or None
+
+
+def setup_p1(alone=True):
+    setup_p0(alone=False)
+    have = end_offsets(ORDERS_TOPIC)
+    if have is None:
+        run(f"docker exec {BROKERS[0]} /opt/kafka/bin/kafka-topics.sh --bootstrap-server {BOOTSTRAP} "
+            f"--create --topic {ORDERS_TOPIC} --partitions 6 --replication-factor 3")
+        step(f"loading {ORDERS:,} numbered orders (about 10 s)…")
+        start = time.monotonic()
+        run(f"seq 1 {ORDERS} | docker exec -i {BROKERS[0]} /opt/kafka/bin/kafka-console-producer.sh "
+            f"--bootstrap-server {BOOTSTRAP} --topic {ORDERS_TOPIC} --command-property "
+            f"partitioner.class=org.apache.kafka.clients.producer.RoundRobinPartitioner")
+        have = end_offsets(ORDERS_TOPIC) or {}
+        if sum(have.values()) != ORDERS:
+            print(f"{R}{ORDERS_TOPIC} has {sum(have.values())} orders, not {ORDERS:,}{X}: ./lab reset p1 starts again")
+            sys.exit(1)
+        done(f"topic {ORDERS_TOPIC}: 6 partitions, orders 1 to {ORDERS:,} "
+             f"({', '.join(str(have[p]) for p in sorted(have))} per partition)", start)
+    elif len(have) == 6 and sum(have.values()) == ORDERS:
+        done(f"kept your topic {ORDERS_TOPIC}: 6 partitions, orders 1 to {ORDERS:,}")
+    else:
+        print(f"{R}{ORDERS_TOPIC} exists with {len(have)} partitions and {sum(have.values())} records{X}, "
+              f"not 6 and {ORDERS:,}: ./lab reset p1 starts it again")
+        sys.exit(1)
+    if alone:
+        ready("p1", f"./kafka kafka-get-offsets --topic {ORDERS_TOPIC}")
+
+
+SETUP = {"p0": setup_p0, "p1": setup_p1}
+SOLUTIONS = {}            # P0's work is your own Watcher.java and the groups you ran: reset never touches your files
+FIRST_RESETTABLE = 0      # the cluster is plumbing in this course, so every practical can be reset
+
+
+def teardown():
+    """Remove this course's containers (brokers, and any ./run container still going), its volumes and network:
+    only what carries the label."""
+    rc, out = sh(["docker", "ps", "-aq", "--filter", f"label={LABEL}", "--filter", f"name=^{P}-"])
+    ids = out.split() if rc == 0 else []
+    if ids:
+        run(f"docker rm -f -v {' '.join(ids)}")           # -v: their unnamed volumes too (the image declares three)
+    for b in BROKERS:
+        if inspect("volume", f"{b}-data"):
+            run(f"docker volume rm {b}-data")
+    if inspect("network", NET):
+        run(f"docker network rm {NET}")
+
+
+def reset(p):
+    log_header()
+    found = unlabelled()
+    if found:
+        refuse(found, "reset")
+    print(f"This removes this course's brokers ({', '.join(BROKERS)}), their volumes (every topic and group in them) "
+          f"and the network {NET}, then starts them again.\nYour files in {WS} stay as they are.")
+    if "--yes" not in sys.argv:
+        try:
+            answer = input("Go on? [y/N] ")
+        except EOFError:                             # no terminal to answer from: same as "no"
+            answer = ""
+        if answer.strip().lower() != "y":
+            print("Nothing was changed (./lab reset " + p + " --yes skips the question).")
+            sys.exit(1)
+    start = time.monotonic()
+    teardown()
+    done("removed the old cluster")
+    n = int(p[1:])
+    for k in [f"p{i}" for i in range(FIRST_RESETTABLE, n + 1)]:
+        if k in SETUP and (k == p or SOLUTIONS.get(k)):   # setup p1 starts with setup p0: run it once
+            SETUP[k](alone=False)
+        for cmd in SOLUTIONS.get(k, []) if k != p else []:
+            run(cmd)
+    print(f"\n{G}reset to the start of {p}{X} in {round(time.monotonic() - start)} s")
+
+
+def cmd_teardown():
+    """./lab teardown: the end of the course. The same removal reset starts with, and nothing started again."""
+    log_header()
+    found = unlabelled()
+    if found:
+        refuse(found, "teardown")
+    print(f"This removes this course's brokers ({', '.join(BROKERS)}) with their volumes (every topic and group in "
+          f"them) and the network {NET}.\nYour files in {WS} stay as they are; ./lab setup p0 builds the cluster again.")
+    if "--yes" not in sys.argv:
+        try:
+            answer = input("Go on? [y/N] ")
+        except EOFError:
+            answer = ""
+        if answer.strip().lower() != "y":
+            print("Nothing was changed (./lab teardown --yes skips the question).")
+            sys.exit(1)
+    teardown()
+    done("removed the cluster: brokers, volumes and network")
+
+
+def update():
+    me = os.path.realpath(__file__)
+    log_header()
+    run(f"curl -fsSo {me}.new {SELF_URL}")
+    os.replace(me + ".new", me)
+    os.chmod(me, 0o755)
+    print(f"{G}updated{X}")
+
+
+# ---------------------------------------------------------------------------- checks, one function per practical
+def cluster():
+    if not check(shutil.which("docker"), "docker is installed", "see https://docs.docker.com/engine/install/"):
+        return False
+    ok = True
+    for b in BROKERS:
+        rec = inspect("container", b)
+        if not check(rec and rec["State"]["Running"], f"broker {b} is running",
+                     f"docker start {b}  (or ./lab setup p0)" if rec else "./lab setup p0"):
+            ok = False
+            continue
+        check(rec["Config"]["Image"] == KAFKA_IMAGE, f"{b} runs {KAFKA_IMAGE}", "./lab reset p0")
+    return ok and check(quorum_ok(), "the 3 controllers agree on a leader (KRaft quorum)",
+                        f"docker logs {BROKERS[0]} | tail")
+
+
+def groups():
+    """{group: (type, protocol)} from kafka-consumer-groups --list --type."""
+    rc, out = tool("kafka-consumer-groups", "--list", "--type")
+    found = {}
+    for line in out.splitlines()[1:] if rc == 0 else []:
+        parts = line.split()
+        if len(parts) >= 2:
+            found[parts[0]] = parts[1].lower()
+    return found
+
+
+def compiles(java):
+    rc, out = sh(["docker", "run", "--rm", "--name", f"{P}-run-compile-{os.getpid()}", "--label", LABEL,
+                  "--network", "none", "--user", f"{os.getuid()}:{os.getgid()}",
+                  "-e", "HOME=/tmp", "-v", f"{WS}:/work:ro", "-w", "/work", JDK_IMAGE,
+                  "javac", "-cp", "lib/*", "-d", "/tmp/out", java], 180)
+    return rc == 0, out
+
+
+def p0():
+    if not cluster():
+        return
+    rc, out = tool("kafka-topics", "--describe", "--topic", "orders")
+    if check(rc == 0, "a topic named orders exists", "task 1: ./kafka kafka-topics --create --topic orders ..."):
+        m = re.search(r"PartitionCount:\s*(\d+)\s+ReplicationFactor:\s*(\d+)", out)
+        check(m and m.group(1) == "6", f"orders has 6 partitions ({m.group(1) if m else '?'})",
+              "a topic's partitions can only grow: ./lab reset p0, then create it again with --partitions 6")
+        check(m and m.group(2) == "3", f"... each on all 3 brokers ({m.group(2) if m else '?'} replicas)",
+              "./lab reset p0, then create it again with --replication-factor 3")
+    for name in JARS:
+        if not check(os.path.exists(os.path.join(WS, "lib", name)), f"lib/{name} is there", "./lab setup p0"):
+            return
+    src = os.path.join(WS, "Watcher.java")
+    if not check(os.path.exists(src), "~/kafka-groups/Watcher.java exists", "task 2"):
+        return
+    ok, out = compiles("Watcher.java")
+    if not check(ok, "Watcher.java compiles", (out.splitlines() or [""])[0]):
+        return
+    # behaviour: a member of a group of its own gets all 6 partitions and says so
+    name = f"{P}-run-labcheck"
+    rc, out = sh(["docker", "run", "--rm", "--name", name, "--label", LABEL, "--network", NET, "--user",
+                  f"{os.getuid()}:{os.getgid()}", "-e", "HOME=/tmp", "-v", f"{WS}:/work:ro", "-w", "/work",
+                  JDK_IMAGE, "timeout", "25", "java", "-Dorg.slf4j.simpleLogger.defaultLogLevel=warn", "-cp",
+                  "lib/*", "Watcher.java", f"lab-check-{int(time.time())}", "checker"], 60)
+    sh(["docker", "rm", "-f", name])
+    check(re.search(r"assigned \[0, 1, 2, 3, 4, 5\]", out) or re.search(r"now \[0, 1, 2, 3, 4, 5\]", out),
+          "Watcher, alone in a new group, prints that it was assigned partitions [0, 1, 2, 3, 4, 5]",
+          "it should print a line with 'assigned [...]' from onPartitionsAssigned (task 2); its output ended: "
+          + " | ".join(out.splitlines()[-3:]))
+    check(re.search(r"read \d+ from", out), "... and a 'read N from [...]' line every second",
+          "task 2: count the records each poll returns and print once a second")
+    found = groups()
+    for g, want, task in (("watchers", "classic", "task 2"), ("watchers-coop", "classic", "task 3"),
+                          ("watchers-new", "consumer", "task 4"), ("watchers-static", "classic", "task 4")):
+        t = found.get(g)
+        # an empty group no longer shows its assignor or instance ids, so this checks that you ran the group
+        check(t == want, f"you ran the group {g}, a {want} group ({t or 'missing'})",
+              f"{task}" + (": run it with group.protocol=consumer" if want == "consumer" and t else ""))
+
+
+def tally(paths):
+    """(lines, distinct orders, repeats, missing) over the files' lines '<order> <partition> <offset>'."""
+    lines, seen = 0, set()
+    for path in paths:
+        with open(path) as f:
+            for line in f:
+                first = line.split(" ", 1)[0].strip()
+                if first.isdigit():
+                    lines += 1
+                    seen.add(int(first))
+    return lines, len(seen), lines - len(seen), ORDERS - len(seen & set(range(1, ORDERS + 1)))
+
+
+def sink(args, name, out_dir, detach=False, seconds=60):
+    """Run your OrderSink.java in a container with its output in out_dir (a scratch folder the caller removes)."""
+    cmd = ["docker", "run", "--rm", "--name", name, "--label", LABEL, "--network", NET, "--user",
+           f"{os.getuid()}:{os.getgid()}", "-e", "HOME=/tmp", "-v", f"{WS}:/work:ro", "-v", f"{out_dir}:/check",
+           "-w", "/work", JDK_IMAGE] + ([] if detach else ["timeout", str(seconds)]) + \
+          ["java", "-Dorg.slf4j.simpleLogger.defaultLogLevel=warn", "-cp", "lib/*", "sink/OrderSink.java", *args]
+    return sh(cmd[:2] + ["-d"] + cmd[2:] if detach else cmd, seconds + 30)
+
+
+def p1():
+    if not cluster():
+        return
+    have = end_offsets(ORDERS_TOPIC)
+    if not check(have and len(have) == 6 and sum(have.values()) == ORDERS,
+                 f"topic {ORDERS_TOPIC}: 6 partitions, {ORDERS:,} orders",
+                 "./lab setup p1 (or ./lab reset p1 if it says the topic is different)"):
+        return
+    src = os.path.join(WS, "sink", "OrderSink.java")
+    if not check(os.path.exists(src), "~/kafka-groups/sink/OrderSink.java exists", "task 1"):
+        return
+    ok, out = compiles("sink/OrderSink.java")
+    if not check(ok, "OrderSink.java compiles", (out.splitlines() or [""])[0]):
+        return
+    found = groups()
+    for g, task in (("sink-auto", "task 2"), ("sink-after", "task 2"), ("sink-slow", "task 3"),
+                    ("sink-before", "task 4")):
+        check(g in found, f"you ran the group {g}", task)
+    # your own runs: what each kill cost
+    for prefix, task, must_be_whole in (("after", "task 2", True), ("auto", "task 2", True),
+                                        ("slow", "task 3", True), ("before", "task 4", False)):
+        paths = sorted(glob.glob(os.path.join(WS, "sink", f"{prefix}-*.txt")))
+        if not check(paths, f"sink/{prefix}-*.txt: your {prefix} runs", task):
+            continue
+        if prefix != "slow":                         # a kill, then a restart into a second file
+            killed = len(paths) >= 2 and tally(paths[:1])[1] < ORDERS
+            check(killed, f"sink/{prefix}-1.txt was cut short by a kill, and a restart wrote {prefix}-2.txt",
+                  f"{task}: docker kill the member partway, then start it again into sink/{prefix}-2.txt")
+        lines, distinct, repeats, missing = tally(paths)
+        what = f"{lines:,} lines, {distinct:,} distinct orders: {repeats:,} repeated, {missing:,} missing"
+        if must_be_whole:
+            check(missing == 0, f"sink/{prefix}-*.txt: every order processed ({what})",
+                  "let the restarted member run until it reads 0 a second; if orders are still missing, they were "
+                  "committed before they were processed")
+        else:
+            print(f"  {D}info{X} sink/{prefix}-*.txt: {what}")
+    # behaviour: your program, commit=after, killed hard mid-batch and started again, loses nothing
+    tmp = tempfile.mkdtemp(dir=WS, prefix=".lab-check-p1-")   # in the workspace: the one folder ./run mounts
+    try:
+        os.chmod(tmp, 0o777)
+        group, name = f"lab-check-{int(time.time())}", f"{P}-run-labcheck"
+        args = [group, "checker", f"/check/out-{{}}.txt", "commit=after", "ms.per.order=2", "session.timeout.ms=10000"]
+        print(f"  {D}running your OrderSink: killed 2 s after its first order, then started again…{X}",
+              flush=True)
+        sh(["docker", "rm", "-f", name])
+        sink([a.format(1) for a in args], name, tmp, detach=True)
+        first_file = os.path.join(tmp, "out-1.txt")
+        end = time.monotonic() + 90                  # the JVM, compiling, joining: wait for the first order
+        while time.monotonic() < end and not (os.path.exists(first_file) and os.path.getsize(first_file) > 0):
+            time.sleep(0.5)
+        time.sleep(2)
+        sh(["docker", "kill", name])
+        sh(["docker", "rm", "-f", name])
+        sink([a.format(2) for a in args], name, tmp, detach=True)
+        end = time.monotonic() + 120                 # until every order is in, or 2 minutes
+        while time.monotonic() < end and tally(glob.glob(os.path.join(tmp, "out-*.txt")))[3] > 0:
+            time.sleep(2)
+        time.sleep(2)
+        sh(["docker", "stop", name], 40)             # Ctrl-C's signal: it commits and leaves the group
+        sh(["docker", "rm", "-f", name])
+        paths = sorted(glob.glob(os.path.join(tmp, "out-*.txt")))
+        first = paths and tally(paths[:1])[0]
+        check(first and first < ORDERS, f"the first run was killed partway ({first or 0:,} orders processed)",
+              "it processed nothing in 90 s: does it read shop-orders from the start (auto.offset.reset=earliest)?"
+              if not first else "it finished before the kill: is ms.per.order slowing each order down?")
+        lines, distinct, repeats, missing = tally(paths)
+        check(paths and missing == 0, f"commit=after, killed and restarted: no order missing ({lines:,} lines, "
+              f"{repeats:,} repeated, {missing:,} missing)",
+              "commit only after the batch is processed, and start a new group from the earliest offset")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+CHECKS = {"p0": p0, "p1": p1}
+
+
+def listing():
+    print(__doc__)
+    for k in sorted(CHECKS, key=lambda k: int(k[1:])):
+        does = ["check"] + (["setup"] if k in SETUP else []) + (["reset"] if int(k[1:]) >= FIRST_RESETTABLE else [])
+        print(f"  {k:4} {' · '.join(does)}")
+
+
+def main():
+    verb, p = (sys.argv[1:3] + ["", ""])[:2]
+    if verb == "update":
+        return update()
+    if verb == "teardown":
+        return cmd_teardown()
+    if verb not in ("setup", "check", "reset") or not re.fullmatch(r"p\d+", p):
+        listing()
+        sys.exit(2)
+    if p not in CHECKS:            # a copy from before this practical was written
+        print(f"this copy of lab doesn't know {p} yet: ./lab update")
+        sys.exit(2)
+    if verb == "setup":
+        log_header()
+        (SETUP.get(p) or (lambda: print(f"{p} needs nothing set up: its tasks start from where you are")))()
+        return
+    if verb == "reset":
+        return reset(p)
+    print(f"\nchecking {p}")
+    CHECKS[p]()
+    passed = sum(results)
+    print(f"\n{G if passed == len(results) else Y}{passed}/{len(results)} passed{X}")
+    sys.exit(0 if passed == len(results) else 1)
+
+
+if __name__ == "__main__":
+    main()

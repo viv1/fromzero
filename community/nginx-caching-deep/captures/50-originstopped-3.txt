@@ -1,0 +1,54 @@
+$ bash tools/measure/scripts/l4-originstopped.sh 3
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/err/x?case=stoperr161604r3
+code=200 status=MISS time=0.504821
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/erronly/x?case=stoperronly161604r3
+code=200 status=MISS time=0.505529
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/plain/x?case=stopplain161604r3
+code=200 status=MISS time=0.504892
+# random wait 2 s
+$ docker stop -t 1 fzv-nginx-caching-deep-m4-origin
+== /err/ expired copy, origin stopped
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/err/x?case=stoperr161604r3
+code=200 status=STALE time=2.004888
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/err/x?case=stoperr161604r3
+code=200 status=STALE time=2.005714
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/err/x?case=stoperr161604r3
+code=200 status=STALE time=2.002003
+== /erronly/ expired copy, origin stopped
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/erronly/x?case=stoperronly161604r3
+code=504 status=EXPIRED time=2.003650
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/erronly/x?case=stoperronly161604r3
+code=504 status=EXPIRED time=2.002352
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/erronly/x?case=stoperronly161604r3
+code=504 status=EXPIRED time=2.003944
+== /plain/ expired copy, origin stopped
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/plain/x?case=stopplain161604r3
+code=504 status=EXPIRED time=2.003140
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/plain/x?case=stopplain161604r3
+code=504 status=EXPIRED time=2.003255
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/plain/x?case=stopplain161604r3
+code=504 status=EXPIRED time=2.003305
+== /err/ never cached, origin stopped
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/err/x?case=stopnever161604r3
+code=504 status=MISS time=2.003720
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/err/x?case=stopnever161604r3
+code=504 status=MISS time=2.003911
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/err/x?case=stopnever161604r3
+code=504 status=MISS time=2.004409
+$ docker start fzv-nginx-caching-deep-m4-origin
+== origin back
+== /err/
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/err/x?case=stoperr161604r3
+code=200 status=EXPIRED time=0.505901
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/err/x?case=stoperr161604r3
+code=200 status=HIT time=0.001827
+== /erronly/
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/erronly/x?case=stoperronly161604r3
+code=200 status=EXPIRED time=0.504478
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/erronly/x?case=stoperronly161604r3
+code=200 status=HIT time=0.002884
+== /plain/
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/plain/x?case=stopplain161604r3
+code=200 status=EXPIRED time=0.504785
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/plain/x?case=stopplain161604r3
+code=200 status=HIT time=0.002083

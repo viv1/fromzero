@@ -1,0 +1,4 @@
+$ ./kafka kafka-consumer-groups --describe --group slow-eager --state
+
+GROUP           COORDINATOR (ID)          ASSIGNMENT-STRATEGY  STATE                #MEMBERS
+slow-eager      kcg-1:9092  (1)           range                Stable               2

@@ -1,0 +1,6 @@
+$ sh tools/measure/scripts/e3.sh b 63
+$ curl -s -o /dev/null http://localhost:18088/products/63
+origin log lines before: 91
+$ ~/fromzero/.fz/scratch/nginx-caching-deep/measure-1/load/load http://localhost:18088/products/63 1000 20
+1000 requests, 20 at a time: 0.31 s, 3239 requests/s, median 5.1 ms, slowest 22.7 ms, codes map[200:1000], cache map[HIT:1000]
+origin log lines after: 91

@@ -1,0 +1,4 @@
+$ llama/llama-completion --help 2>&1 | grep -A2 -E '^-fit,'
+-fit,  --fit [on|off]                   whether to adjust unset arguments to fit in device memory ('on' or
+                                        'off', default: 'on')
+                                        (env: LLAMA_ARG_FIT)

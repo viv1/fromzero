@@ -1,0 +1,53 @@
+$ bash tools/measure/scripts/e10.sh
+$ curl -s http://localhost:18088/a?x=1
+{"path": "/a?x=1", "answer": 87, "made_at": "09:53:49"}
+$ printf '%s' 'httpcache-origin:9000/a?x=1' | md5sum
+7e2efb9294d4baad4c02673e7b5f8b7b  -
+$ printf '%s' 'http://cache-origin:9000/a?x=1' | md5sum
+8b63375d38d407710621f0d4052d345a  -
+$ docker exec fzv-nginx-caching-deep-nginx sh -c 'find /var/cache/nginx/api -type f'
+/var/cache/nginx/api/a/45/8b63375d38d407710621f0d4052d345a
+$ docker exec fzv-nginx-caching-deep-nginx sh -c 'f=$(find /var/cache/nginx/api -type f); head -c 900 $f | strings'
+KEY: http://cache-origin:9000/a?x=1
+HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 56
+Connection: close
+{"path": "/a?x=1", "answer": 87, "made_at": "09:53:49"}
+--- argument order, case, Host header
+$ curl -s -D - -o /dev/null 'http://localhost:18088/a?x=1&y=2' | grep X-Cache
+X-Cache-Status: MISS
+$ curl -s -D - -o /dev/null 'http://localhost:18088/a?y=2&x=1' | grep X-Cache
+X-Cache-Status: MISS
+$ curl -s -D - -o /dev/null 'http://localhost:18088/a?x=1&y=2' | grep X-Cache
+X-Cache-Status: HIT
+$ curl -s -D - -o /dev/null 'http://localhost:18088/A?x=1' | grep X-Cache
+X-Cache-Status: MISS
+$ curl -s -D - -o /dev/null -H 'Host: other' 'http://localhost:18088/a?x=1' | grep X-Cache
+X-Cache-Status: HIT
+--- HEAD then GET of a fresh URL; origin log lines
+$ curl -s -I 'http://localhost:18088/a?x=head'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 09:53:52 GMT
+Content-Type: application/json
+Content-Length: 59
+Connection: keep-alive
+X-Cache-Status: MISS
+
+$ curl -s -D - -o /dev/null 'http://localhost:18088/a?x=head' | grep X-Cache
+X-Cache-Status: HIT
+$ docker logs fzv-nginx-caching-deep-origin 2>&1 | tail -n +91
+2026/11/30 09:53:52 answer 91: GET /a?x=head inm=""
+--- POST then POST then GET
+$ curl -s -D - -o /dev/null -X POST 'http://localhost:18088/a?x=post' | grep X-Cache
+$ curl -s -D - -o /dev/null -X POST 'http://localhost:18088/a?x=post' | grep X-Cache
+$ curl -s -D - -o /dev/null 'http://localhost:18088/a?x=post' | grep X-Cache
+X-Cache-Status: MISS
+$ docker logs fzv-nginx-caching-deep-origin 2>&1 | tail -n +92
+2026/11/30 09:53:52 answer 92: POST /a?x=post inm=""
+2026/11/30 09:53:53 answer 93: POST /a?x=post inm=""
+2026/11/30 09:53:53 answer 94: GET /a?x=post inm=""
+--- files on disk
+$ docker exec fzv-nginx-caching-deep-nginx sh -c 'find /var/cache/nginx/api -type f | wc -l'
+6

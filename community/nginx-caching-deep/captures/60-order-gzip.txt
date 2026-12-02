@@ -1,0 +1,25 @@
+$ bash tools/measure/scripts/l4-order-l5-gzip.sh
+== /anyfirst/
+$ curl -si 'http://localhost:18100/anyfirst/x?ms=10' | grep X-Cache
+X-Cache-Status: MISS
+$ curl -si 'http://localhost:18100/anyfirst/x?ms=10' | grep X-Cache
+X-Cache-Status: HIT
+== /anylast/
+$ curl -si 'http://localhost:18100/anylast/x?ms=10' | grep X-Cache
+X-Cache-Status: MISS
+$ curl -si 'http://localhost:18100/anylast/x?ms=10' | grep X-Cache
+X-Cache-Status: EXPIRED
+== /gz/: gzip on, the API sends no Vary
+$ curl -si -H 'Accept-Encoding: gzip' 'http://localhost:18100/gz/x?ms=10&size=2000' | grep -a -i -E '^(X-Cache|Content-Encoding)'
+X-Cache-Status: MISS
+Content-Encoding: gzip
+$ curl -si -H 'Accept-Encoding: gzip, deflate, br' 'http://localhost:18100/gz/x?ms=10&size=2000' | grep -a -i -E '^(X-Cache|Content-Encoding)'
+X-Cache-Status: HIT
+Content-Encoding: gzip
+$ curl -si -H 'Accept-Encoding: gzip, deflate' 'http://localhost:18100/gz/x?ms=10&size=2000' | grep -a -i -E '^(X-Cache|Content-Encoding)'
+X-Cache-Status: HIT
+Content-Encoding: gzip
+$ curl -si -H 'Accept-Encoding: ' 'http://localhost:18100/gz/x?ms=10&size=2000' | grep -a -i -E '^(X-Cache|Content-Encoding)'
+X-Cache-Status: HIT
+$ docker exec fzv-nginx-caching-deep-own3-n sh -c 'grep -la /gz/ $(find /var/cache/nginx/api -type f) | wc -l'
+1

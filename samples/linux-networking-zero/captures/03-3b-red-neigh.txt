@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m3b-lab bash -c 'ip -n red neigh'
+10.0.1.2 dev veth-red lladdr 42:47:cf:44:60:fa REACHABLE 

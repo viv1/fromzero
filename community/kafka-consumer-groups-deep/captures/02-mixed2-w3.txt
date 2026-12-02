@@ -1,0 +1,3 @@
+$ NAME=w3 ./run Watcher.java mixed2 w3 partition.assignment.strategy=org.apache.kafka.clients.consumer.RoundRobinAssignor
+[main] ERROR org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=w3, groupId=mixed2] JoinGroup failed due to fatal error: The group member's supported protocols are incompatible with those of existing members or first group member tried to join with empty protocol type or empty protocol list.
+06:37:52.577 w3 stopped: org.apache.kafka.common.errors.InconsistentGroupProtocolException: The group member's supported protocols are incompatible with those of existing members or first group member tried to join with empty protocol type or empty protocol list.

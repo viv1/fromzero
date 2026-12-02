@@ -1,0 +1,333 @@
+$ docker exec -i fzv-pg-explain-in-depth-p2 psql -U postgres -d shop <<'SQL'
+UPDATE orders SET status = 'shipped' WHERE status = 'pending' AND created_at < '2026-12-20';
+EXPLAIN ANALYZE SELECT o.id, o.created_at, c.email FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending';
+EXPLAIN ANALYZE SELECT o.id, o.created_at, c.email FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending';
+SELECT n_mod_since_analyze, last_autoanalyze FROM pg_stat_user_tables WHERE relname = 'orders';
+VACUUM ANALYZE orders;
+EXPLAIN ANALYZE SELECT o.id, o.created_at, c.email FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending';
+EXPLAIN ANALYZE SELECT o.id, o.created_at, c.email FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending';
+\i /sql/cities.sql
+\timing off
+EXPLAIN ANALYZE SELECT count(*), sum(o.total_cents) FROM customers c JOIN orders o ON o.customer_id = c.id WHERE c.country = 'DE' AND c.city = 'Berlin';
+EXPLAIN ANALYZE SELECT count(*), sum(o.total_cents) FROM customers c JOIN orders o ON o.customer_id = c.id WHERE c.country = 'DE' AND c.city = 'Berlin';
+CREATE STATISTICS customers_country_city_stats (dependencies) ON country, city FROM customers;
+EXPLAIN ANALYZE SELECT count(*), sum(o.total_cents) FROM customers c JOIN orders o ON o.customer_id = c.id WHERE c.country = 'DE' AND c.city = 'Berlin';
+ANALYZE customers;
+EXPLAIN ANALYZE SELECT count(*), sum(o.total_cents) FROM customers c JOIN orders o ON o.customer_id = c.id WHERE c.country = 'DE' AND c.city = 'Berlin';
+EXPLAIN ANALYZE SELECT count(*), sum(o.total_cents) FROM customers c JOIN orders o ON o.customer_id = c.id WHERE c.country = 'DE' AND c.city = 'Berlin';
+EXPLAIN ANALYZE SELECT customer_id, sum(total_cents) AS spent FROM orders GROUP BY customer_id ORDER BY spent DESC LIMIT 10;
+EXPLAIN ANALYZE SELECT customer_id, sum(total_cents) AS spent FROM orders GROUP BY customer_id ORDER BY spent DESC LIMIT 10;
+SET work_mem = '64MB';
+EXPLAIN ANALYZE SELECT customer_id, sum(total_cents) AS spent FROM orders GROUP BY customer_id ORDER BY spent DESC LIMIT 10;
+EXPLAIN ANALYZE SELECT customer_id, sum(total_cents) AS spent FROM orders GROUP BY customer_id ORDER BY spent DESC LIMIT 10;
+SQL
+UPDATE 59395
+                                                                           QUERY PLAN                                                                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Hash Join  (cost=20335.82..28047.16 rows=60134 width=38) (actual time=649.606..811.327 rows=211.00 loops=1)
+   Hash Cond: (c.id = o.customer_id)
+   Buffers: shared hit=251 read=18030 dirtied=16129 written=17192
+   ->  Seq Scan on customers c  (cost=0.00..3860.00 rows=200000 width=30) (actual time=0.223..85.535 rows=200000.00 loops=1)
+         Buffers: shared read=1860 written=1749
+   ->  Hash  (cost=19584.14..19584.14 rows=60134 width=24) (actual time=647.035..647.040 rows=211.00 loops=1)
+         Buckets: 65536  Batches: 1  Memory Usage: 524kB
+         Buffers: shared hit=251 read=16170 dirtied=16129 written=15443
+         ->  Bitmap Heap Scan on orders o  (cost=1670.47..19584.14 rows=60134 width=24) (actual time=646.707..646.906 rows=211.00 loops=1)
+               Recheck Cond: (status = 'pending'::text)
+               Heap Blocks: exact=16187
+               Buffers: shared hit=251 read=16170 dirtied=16129 written=15443
+               ->  Bitmap Index Scan on orders_status_created_at_idx  (cost=0.00..1655.43 rows=60134 width=0) (actual time=14.652..14.652 rows=59606.00 loops=1)
+                     Index Cond: (status = 'pending'::text)
+                     Index Searches: 1
+                     Buffers: shared hit=232
+ Planning:
+   Buffers: shared hit=97 read=6 dirtied=1 written=6
+ Planning Time: 1.581 ms
+ Execution Time: 812.445 ms
+(20 rows)
+
+                                                                           QUERY PLAN                                                                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Hash Join  (cost=20335.82..28047.16 rows=60134 width=38) (actual time=490.564..601.797 rows=211.00 loops=1)
+   Hash Cond: (c.id = o.customer_id)
+   Buffers: shared hit=24 read=18255 written=14202
+   ->  Seq Scan on customers c  (cost=0.00..3860.00 rows=200000 width=30) (actual time=0.039..46.701 rows=200000.00 loops=1)
+         Buffers: shared hit=2 read=1858 written=3
+   ->  Hash  (cost=19584.14..19584.14 rows=60134 width=24) (actual time=487.683..487.688 rows=211.00 loops=1)
+         Buckets: 65536  Batches: 1  Memory Usage: 524kB
+         Buffers: shared hit=22 read=16397 written=14199
+         ->  Bitmap Heap Scan on orders o  (cost=1670.47..19584.14 rows=60134 width=24) (actual time=487.361..487.537 rows=211.00 loops=1)
+               Recheck Cond: (status = 'pending'::text)
+               Heap Blocks: exact=16187
+               Buffers: shared hit=22 read=16397 written=14199
+               ->  Bitmap Index Scan on orders_status_created_at_idx  (cost=0.00..1655.43 rows=60134 width=0) (actual time=30.465..30.466 rows=59606.00 loops=1)
+                     Index Cond: (status = 'pending'::text)
+                     Index Searches: 1
+                     Buffers: shared hit=1 read=231 written=230
+ Planning:
+   Buffers: shared hit=11 read=7 written=7
+ Planning Time: 1.954 ms
+ Execution Time: 602.690 ms
+(20 rows)
+
+ n_mod_since_analyze | last_autoanalyze 
+---------------------+------------------
+               59395 | 
+(1 row)
+
+VACUUM
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=0.85..4755.85 rows=533 width=38) (actual time=0.481..42.764 rows=211.00 loops=1)
+   Buffers: shared hit=647 read=261
+   ->  Index Scan using orders_status_created_at_idx on orders o  (cost=0.43..1214.66 rows=533 width=24) (actual time=0.087..1.754 rows=211.00 loops=1)
+         Index Cond: (status = 'pending'::text)
+         Index Searches: 1
+         Buffers: shared hit=4 read=60
+   ->  Index Scan using customers_pkey on customers c  (cost=0.42..6.64 rows=1 width=30) (actual time=0.191..0.191 rows=1.00 loops=211)
+         Index Cond: (id = o.customer_id)
+         Index Searches: 211
+         Buffers: shared hit=643 read=201
+ Planning:
+   Buffers: shared hit=30 read=11
+ Planning Time: 1.069 ms
+ Execution Time: 42.873 ms
+(14 rows)
+
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=0.85..4755.85 rows=533 width=38) (actual time=0.113..2.186 rows=211.00 loops=1)
+   Buffers: shared hit=908
+   ->  Index Scan using orders_status_created_at_idx on orders o  (cost=0.43..1214.66 rows=533 width=24) (actual time=0.088..0.311 rows=211.00 loops=1)
+         Index Cond: (status = 'pending'::text)
+         Index Searches: 1
+         Buffers: shared hit=64
+   ->  Index Scan using customers_pkey on customers c  (cost=0.42..6.64 rows=1 width=30) (actual time=0.007..0.007 rows=1.00 loops=211)
+         Index Cond: (id = o.customer_id)
+         Index Searches: 211
+         Buffers: shared hit=844
+ Planning:
+   Buffers: shared hit=16
+ Planning Time: 0.625 ms
+ Execution Time: 2.272 ms
+(14 rows)
+
+Timing is on.
+ALTER TABLE
+Time: 3.060 ms
+UPDATE 200000
+Time: 5149.444 ms (00:05.149)
+VACUUM
+Time: 1006.536 ms (00:01.007)
+Timing is off.
+                                                                            QUERY PLAN                                                                             
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=22463.47..22463.48 rows=1 width=16) (actual time=590.091..603.682 rows=1.00 loops=1)
+   Buffers: shared hit=83677 read=28619 written=14314
+   ->  Gather  (cost=22463.25..22463.46 rows=2 width=16) (actual time=590.052..603.658 rows=3.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=83677 read=28619 written=14314
+         ->  Partial Aggregate  (cost=21463.25..21463.26 rows=1 width=16) (actual time=535.742..535.746 rows=1.00 loops=3)
+               Buffers: shared hit=83677 read=28619 written=14314
+               ->  Nested Loop  (cost=0.43..21441.27 rows=4396 width=4) (actual time=0.930..525.081 rows=27784.67 loops=3)
+                     Buffers: shared hit=83677 read=28619 written=14314
+                     ->  Parallel Seq Scan on customers c  (cost=0.00..5224.00 rows=440 width=8) (actual time=0.730..39.364 rows=2777.67 loops=3)
+                           Filter: ((country = 'DE'::text) AND (city = 'Berlin'::text))
+                           Rows Removed by Filter: 63889
+                           Buffers: shared hit=3469 read=505 written=216
+                     ->  Index Scan using orders_customer_id_idx on orders o  (cost=0.43..36.75 rows=11 width=12) (actual time=0.036..0.168 rows=10.00 loops=8333)
+                           Index Cond: (customer_id = c.id)
+                           Index Searches: 8333
+                           Buffers: shared hit=80208 read=28114 written=14098
+ Planning:
+   Buffers: shared hit=41 read=2
+ Planning Time: 1.245 ms
+ Execution Time: 603.785 ms
+(22 rows)
+
+                                                                            QUERY PLAN                                                                             
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=22463.47..22463.48 rows=1 width=16) (actual time=401.524..401.741 rows=1.00 loops=1)
+   Buffers: shared hit=89141 read=23155 written=64
+   ->  Gather  (cost=22463.25..22463.46 rows=2 width=16) (actual time=401.497..401.723 rows=3.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=89141 read=23155 written=64
+         ->  Partial Aggregate  (cost=21463.25..21463.26 rows=1 width=16) (actual time=363.447..363.450 rows=1.00 loops=3)
+               Buffers: shared hit=89141 read=23155 written=64
+               ->  Nested Loop  (cost=0.43..21441.27 rows=4396 width=4) (actual time=15.864..354.002 rows=27784.67 loops=3)
+                     Buffers: shared hit=89141 read=23155 written=64
+                     ->  Parallel Seq Scan on customers c  (cost=0.00..5224.00 rows=440 width=8) (actual time=15.562..53.405 rows=2777.67 loops=3)
+                           Filter: ((country = 'DE'::text) AND (city = 'Berlin'::text))
+                           Rows Removed by Filter: 63889
+                           Buffers: shared read=3974 written=63
+                     ->  Index Scan using orders_customer_id_idx on orders o  (cost=0.43..36.75 rows=11 width=12) (actual time=0.025..0.102 rows=10.00 loops=8333)
+                           Index Cond: (customer_id = c.id)
+                           Index Searches: 8333
+                           Buffers: shared hit=89141 read=19181 written=1
+ Planning:
+   Buffers: shared hit=7 read=9
+ Planning Time: 0.816 ms
+ Execution Time: 401.833 ms
+(22 rows)
+
+CREATE STATISTICS
+                                                                            QUERY PLAN                                                                             
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=22463.47..22463.48 rows=1 width=16) (actual time=376.802..391.771 rows=1.00 loops=1)
+   Buffers: shared hit=89536 read=22760 written=9
+   ->  Gather  (cost=22463.25..22463.46 rows=2 width=16) (actual time=371.548..391.729 rows=3.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=89536 read=22760 written=9
+         ->  Partial Aggregate  (cost=21463.25..21463.26 rows=1 width=16) (actual time=354.903..354.907 rows=1.00 loops=3)
+               Buffers: shared hit=89536 read=22760 written=9
+               ->  Nested Loop  (cost=0.43..21441.27 rows=4396 width=4) (actual time=15.856..346.040 rows=27784.67 loops=3)
+                     Buffers: shared hit=89536 read=22760 written=9
+                     ->  Parallel Seq Scan on customers c  (cost=0.00..5224.00 rows=440 width=8) (actual time=15.609..51.796 rows=2777.67 loops=3)
+                           Filter: ((country = 'DE'::text) AND (city = 'Berlin'::text))
+                           Rows Removed by Filter: 63889
+                           Buffers: shared read=3974 written=3
+                     ->  Index Scan using orders_customer_id_idx on orders o  (cost=0.43..36.75 rows=11 width=12) (actual time=0.024..0.099 rows=10.00 loops=8333)
+                           Index Cond: (customer_id = c.id)
+                           Index Searches: 8333
+                           Buffers: shared hit=89536 read=18786 written=6
+ Planning:
+   Buffers: shared hit=20 read=11
+ Planning Time: 1.083 ms
+ Execution Time: 391.879 ms
+(22 rows)
+
+ANALYZE
+                                                                        QUERY PLAN                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=34118.90..34118.91 rows=1 width=16) (actual time=503.454..517.737 rows=1.00 loops=1)
+   Buffers: shared hit=11477 read=9659
+   ->  Gather  (cost=34118.68..34118.89 rows=2 width=16) (actual time=501.485..517.710 rows=3.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=11477 read=9659
+         ->  Partial Aggregate  (cost=33118.68..33118.69 rows=1 width=16) (actual time=480.203..480.210 rows=1.00 loops=3)
+               Buffers: shared hit=11477 read=9659
+               ->  Parallel Hash Join  (cost=5266.36..32949.24 rows=33888 width=4) (actual time=47.779..472.547 rows=27784.67 loops=3)
+                     Hash Cond: (o.customer_id = c.id)
+                     Buffers: shared hit=11477 read=9659
+                     ->  Parallel Seq Scan on orders o  (cost=0.00..25495.33 rows=833333 width=12) (actual time=0.167..165.146 rows=666666.67 loops=3)
+                           Buffers: shared hit=10765 read=6397
+                     ->  Parallel Hash  (cost=5224.00..5224.00 rows=3389 width=8) (actual time=47.317..47.318 rows=2777.67 loops=3)
+                           Buckets: 8192  Batches: 1  Memory Usage: 416kB
+                           Buffers: shared hit=712 read=3262
+                           ->  Parallel Seq Scan on customers c  (cost=0.00..5224.00 rows=3389 width=8) (actual time=10.790..44.488 rows=2777.67 loops=3)
+                                 Filter: ((country = 'DE'::text) AND (city = 'Berlin'::text))
+                                 Rows Removed by Filter: 63889
+                                 Buffers: shared hit=712 read=3262
+ Planning:
+   Buffers: shared hit=20 read=9
+ Planning Time: 0.976 ms
+ Execution Time: 517.844 ms
+(24 rows)
+
+                                                                       QUERY PLAN                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=34118.90..34118.91 rows=1 width=16) (actual time=461.077..476.997 rows=1.00 loops=1)
+   Buffers: shared hit=15021 read=6115
+   ->  Gather  (cost=34118.68..34118.89 rows=2 width=16) (actual time=460.798..476.977 rows=3.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=15021 read=6115
+         ->  Partial Aggregate  (cost=33118.68..33118.69 rows=1 width=16) (actual time=450.587..450.592 rows=1.00 loops=3)
+               Buffers: shared hit=15021 read=6115
+               ->  Parallel Hash Join  (cost=5266.36..32949.24 rows=33888 width=4) (actual time=23.553..443.468 rows=27784.67 loops=3)
+                     Hash Cond: (o.customer_id = c.id)
+                     Buffers: shared hit=15021 read=6115
+                     ->  Parallel Seq Scan on orders o  (cost=0.00..25495.33 rows=833333 width=12) (actual time=0.146..157.196 rows=666666.67 loops=3)
+                           Buffers: shared hit=11047 read=6115
+                     ->  Parallel Hash  (cost=5224.00..5224.00 rows=3389 width=8) (actual time=23.117..23.119 rows=2777.67 loops=3)
+                           Buckets: 8192  Batches: 1  Memory Usage: 448kB
+                           Buffers: shared hit=3974
+                           ->  Parallel Seq Scan on customers c  (cost=0.00..5224.00 rows=3389 width=8) (actual time=0.962..21.190 rows=2777.67 loops=3)
+                                 Filter: ((country = 'DE'::text) AND (city = 'Berlin'::text))
+                                 Rows Removed by Filter: 63889
+                                 Buffers: shared hit=3974
+ Planning:
+   Buffers: shared hit=16
+ Planning Time: 0.663 ms
+ Execution Time: 477.105 ms
+(24 rows)
+
+                                                                               QUERY PLAN                                                                                
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=123370.20..123370.23 rows=10 width=16) (actual time=7430.243..7430.251 rows=10.00 loops=1)
+   Buffers: shared hit=1892339 read=109368 written=102
+   ->  Sort  (cost=123370.20..123817.25 rows=178819 width=16) (actual time=7430.240..7430.244 rows=10.00 loops=1)
+         Sort Key: (sum(total_cents)) DESC
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=1892339 read=109368 written=102
+         ->  GroupAggregate  (cost=0.43..119505.99 rows=178819 width=16) (actual time=0.190..7285.036 rows=199990.00 loops=1)
+               Group Key: customer_id
+               Buffers: shared hit=1892339 read=109368 written=102
+               ->  Index Scan using orders_customer_id_idx on orders  (cost=0.43..107717.80 rows=2000000 width=12) (actual time=0.031..6404.369 rows=2000000.00 loops=1)
+                     Index Searches: 1
+                     Buffers: shared hit=1892339 read=109368 written=102
+ Planning:
+   Buffers: shared hit=4
+ Planning Time: 0.280 ms
+ Execution Time: 7430.315 ms
+(16 rows)
+
+                                                                               QUERY PLAN                                                                                
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=123370.20..123370.23 rows=10 width=16) (actual time=7207.987..7207.995 rows=10.00 loops=1)
+   Buffers: shared hit=1899819 read=101888
+   ->  Sort  (cost=123370.20..123817.25 rows=178819 width=16) (actual time=7207.984..7207.988 rows=10.00 loops=1)
+         Sort Key: (sum(total_cents)) DESC
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=1899819 read=101888
+         ->  GroupAggregate  (cost=0.43..119505.99 rows=178819 width=16) (actual time=0.175..7066.305 rows=199990.00 loops=1)
+               Group Key: customer_id
+               Buffers: shared hit=1899819 read=101888
+               ->  Index Scan using orders_customer_id_idx on orders  (cost=0.43..107717.80 rows=2000000 width=12) (actual time=0.131..6201.012 rows=2000000.00 loops=1)
+                     Index Searches: 1
+                     Buffers: shared hit=1899819 read=101888
+ Planning Time: 0.338 ms
+ Execution Time: 7208.069 ms
+(14 rows)
+
+SET
+                                                               QUERY PLAN                                                               
+----------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=52814.40..52814.43 rows=10 width=16) (actual time=2257.482..2257.489 rows=10.00 loops=1)
+   Buffers: shared hit=16254 read=908
+   ->  Sort  (cost=52814.40..53261.45 rows=178819 width=16) (actual time=2257.478..2257.482 rows=10.00 loops=1)
+         Sort Key: (sum(total_cents)) DESC
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=16254 read=908
+         ->  HashAggregate  (cost=47162.00..48950.19 rows=178819 width=16) (actual time=2078.263..2190.196 rows=199990.00 loops=1)
+               Group Key: customer_id
+               Batches: 1  Memory Usage: 12313kB
+               Buffers: shared hit=16254 read=908
+               ->  Seq Scan on orders  (cost=0.00..37162.00 rows=2000000 width=12) (actual time=0.047..390.470 rows=2000000.00 loops=1)
+                     Buffers: shared hit=16254 read=908
+ Planning Time: 0.298 ms
+ Execution Time: 2264.167 ms
+(14 rows)
+
+                                                               QUERY PLAN                                                               
+----------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=52814.40..52814.43 rows=10 width=16) (actual time=2355.062..2355.070 rows=10.00 loops=1)
+   Buffers: shared hit=16273 read=889
+   ->  Sort  (cost=52814.40..53261.45 rows=178819 width=16) (actual time=2355.058..2355.063 rows=10.00 loops=1)
+         Sort Key: (sum(total_cents)) DESC
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=16273 read=889
+         ->  HashAggregate  (cost=47162.00..48950.19 rows=178819 width=16) (actual time=2169.001..2287.515 rows=199990.00 loops=1)
+               Group Key: customer_id
+               Batches: 1  Memory Usage: 12313kB
+               Buffers: shared hit=16273 read=889
+               ->  Seq Scan on orders  (cost=0.00..37162.00 rows=2000000 width=12) (actual time=0.039..431.267 rows=2000000.00 loops=1)
+                     Buffers: shared hit=16273 read=889
+ Planning Time: 0.242 ms
+ Execution Time: 2359.256 ms
+(14 rows)
+

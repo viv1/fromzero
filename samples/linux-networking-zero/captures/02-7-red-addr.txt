@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m2-lab bash -c 'ip -n red -br addr'
+lo               UNKNOWN        127.0.0.1/8 ::1/128 

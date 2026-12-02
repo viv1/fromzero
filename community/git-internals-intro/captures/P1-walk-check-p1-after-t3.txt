@@ -1,0 +1,20 @@
+$ ./lab check p1
+
+checking p1
+  [32mPASS[0m git version 2.39.3 (Apple Git-146) (2.28 or newer)
+  [32mPASS[0m ~/fromzero/.fz/scratch/git-internals-intro/reset-test/rescue is a git repository
+  [32mPASS[0m HEAD is on branch main (refs/heads/main)
+  [31mFAIL[0m main: one, two, three, then Recover notes
+       [2mgit log shows: three, two, one; task 5 commits Recover notes[0m
+  [32mPASS[0m a.txt on main holds one, two, three
+  [32mPASS[0m branch feature: f1 and f2, on top of three
+  [31mFAIL[0m git stash list has the dropped stash back, as rescued stash
+       [2mtask 4: find it with git fsck --unreachable, then git stash store -m 'rescued stash' <id>[0m
+  [31mFAIL[0m the stash holds the a.txt edit and the new b.txt
+       [2mstore the WIP on main commit, not the index on main one (task 4)[0m
+  [31mFAIL[0m notes.txt (important notes) is committed on main
+       [2mtask 5: git fsck --lost-found, then copy the blob from .git/lost-found/other/[0m
+  [31mFAIL[0m ~/fromzero/.fz/scratch/git-internals-intro/reset-test/doomed-id holds the doomed commit's id
+       [2mtask 6: git rev-parse HEAD > ../doomed-id, right after committing doomed[0m
+
+[33m5/10 passed[0m

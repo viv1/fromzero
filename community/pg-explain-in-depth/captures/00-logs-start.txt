@@ -1,0 +1,9 @@
+$ docker logs fzv-pg-explain-in-depth-db 2>&1 | grep -E 'ready to accept|init process|shutting down|shut down'
+2026-11-24 10:47:45.051 UTC [58] LOG:  database system was shut down at 2026-11-24 10:47:44 UTC
+2026-11-24 10:47:45.060 UTC [53] LOG:  database system is ready to accept connections
+waiting for server to shut down....2026-11-24 10:47:45.627 UTC [53] LOG:  received fast shutdown request
+2026-11-24 10:47:45.665 UTC [56] LOG:  shutting down
+2026-11-24 10:47:46.216 UTC [53] LOG:  database system is shut down
+PostgreSQL init process complete; ready for start up.
+2026-11-24 10:47:46.478 UTC [73] LOG:  database system was shut down at 2026-11-24 10:47:46 UTC
+2026-11-24 10:47:46.513 UTC [1] LOG:  database system is ready to accept connections

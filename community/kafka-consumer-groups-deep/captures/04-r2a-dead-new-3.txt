@@ -1,0 +1,21 @@
+$ RW=6 ./dead.sh se-new-3 60 group.protocol=consumer
+all read, last lines before kill:
+03:52:12.030 w1 read 34 from [0, 1]
+03:52:12.009 w2 read 32 from [4, 5]
+03:52:12.000 w3 read 33 from [2, 3]
+03:52:12.278
+fzv-kafka-consumer-groups-deep-m6-run-se-new-3-w2
+--- assigned/revoked lines of all members:
+2:03:51:57.104 w1 assigned [0, 1, 2, 3, 4, 5]  now [0, 1, 2, 3, 4, 5]
+1:03:51:57.616 w2 assigned []  now []
+1:03:51:57.829 w3 assigned []  now []
+8:03:52:02.129 w1 revoked  [2, 3, 4, 5]  now [0, 1]
+9:03:52:02.139 w1 assigned []  now [0, 1]
+7:03:52:02.831 w2 assigned [4, 5]  now [4, 5]
+7:03:52:02.916 w3 assigned [2, 3]  now [2, 3]
+58:03:52:52.968 w3 assigned [4]  now [2, 3, 4]
+65:03:52:57.191 w1 assigned [5]  now [0, 1, 5]
+82:03:53:12.503 w1 revoked  [0, 1, 5]  now []
+80:03:53:12.517 w3 revoked  [2, 3, 4]  now []
+--- w2's partitions before kill:
+03:52:12.009 w2 read 32 from [4, 5]

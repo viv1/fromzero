@@ -1,0 +1,56 @@
+$ bash tools/measure/scripts/l3-zero.sh
+$ curl -si -b session=0 'http://localhost:18093/both/account?case=zero&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:49 GMT
+Content-Type: application/json
+Content-Length: 92
+Connection: keep-alive
+X-Cache-Status: MISS
+
+{"user": "0", "host": "cache-origin:9000", "lang": "", "answer": 96, "made_at": "10:39:49"}
+
+$ curl -si -b session=0 'http://localhost:18093/both/account?case=zero&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:49 GMT
+Content-Type: application/json
+Content-Length: 92
+Connection: keep-alive
+X-Cache-Status: HIT
+
+{"user": "0", "host": "cache-origin:9000", "lang": "", "answer": 96, "made_at": "10:39:49"}
+
+$ curl -si -b session= 'http://localhost:18093/both/account?case=zero&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:49 GMT
+Content-Type: application/json
+Content-Length: 92
+Connection: keep-alive
+X-Cache-Status: HIT
+
+{"user": "0", "host": "cache-origin:9000", "lang": "", "answer": 96, "made_at": "10:39:49"}
+
+$ curl -si -b session= 'http://localhost:18093/both/account?case=zero&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:49 GMT
+Content-Type: application/json
+Content-Length: 92
+Connection: keep-alive
+X-Cache-Status: HIT
+
+{"user": "0", "host": "cache-origin:9000", "lang": "", "answer": 96, "made_at": "10:39:49"}
+
+$ curl -si 'http://localhost:18093/both/account?case=zero&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:50 GMT
+Content-Type: application/json
+Content-Length: 92
+Connection: keep-alive
+X-Cache-Status: HIT
+
+{"user": "0", "host": "cache-origin:9000", "lang": "", "answer": 96, "made_at": "10:39:49"}
+

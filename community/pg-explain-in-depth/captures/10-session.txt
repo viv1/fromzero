@@ -1,0 +1,225 @@
+$ docker exec -i fzv-pg-explain-in-depth-p1 psql -U postgres -d shop <<'SQL'
+EXPLAIN ANALYZE SELECT id, customer_id, created_at, total_cents FROM orders WHERE status = 'pending' ORDER BY created_at DESC LIMIT 20;
+EXPLAIN ANALYZE SELECT id, customer_id, created_at, total_cents FROM orders WHERE status = 'pending' ORDER BY created_at DESC LIMIT 20;
+\timing on
+CREATE INDEX orders_status_idx ON orders (status);
+\timing off
+EXPLAIN ANALYZE SELECT id, customer_id, created_at, total_cents FROM orders WHERE status = 'pending' ORDER BY created_at DESC LIMIT 20;
+EXPLAIN ANALYZE SELECT id, customer_id, created_at, total_cents FROM orders WHERE status = 'pending' ORDER BY created_at DESC LIMIT 20;
+DROP INDEX orders_status_idx;
+\timing on
+CREATE INDEX orders_status_created_at_idx ON orders (status, created_at);
+\timing off
+EXPLAIN ANALYZE SELECT id, customer_id, created_at, total_cents FROM orders WHERE status = 'pending' ORDER BY created_at DESC LIMIT 20;
+EXPLAIN ANALYZE SELECT id, customer_id, created_at, total_cents FROM orders WHERE status = 'pending' ORDER BY created_at DESC LIMIT 20;
+EXPLAIN ANALYZE SELECT id, customer_id, created_at, total_cents FROM orders WHERE lower(status) = 'pending' ORDER BY created_at DESC LIMIT 20;
+EXPLAIN ANALYZE SELECT id, customer_id, created_at, total_cents FROM orders WHERE lower(status) = 'pending' ORDER BY created_at DESC LIMIT 20;
+SELECT id, customer_id, created_at, total_cents FROM orders WHERE status = 'pending' ORDER BY created_at DESC LIMIT 20;
+SQL
+                                                                 QUERY PLAN                                                                  
+---------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=28771.10..28773.43 rows=20 width=28) (actual time=213.473..229.778 rows=20.00 loops=1)
+   Buffers: shared hit=10667 read=6076
+   ->  Gather Merge  (cost=28771.10..35991.90 rows=61999 width=28) (actual time=213.470..229.768 rows=20.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=10667 read=6076
+         ->  Sort  (cost=27771.07..27835.66 rows=25833 width=28) (actual time=205.097..205.101 rows=18.00 loops=3)
+               Sort Key: created_at DESC
+               Sort Method: top-N heapsort  Memory: 27kB
+               Buffers: shared hit=10667 read=6076
+               Worker 0:  Sort Method: top-N heapsort  Memory: 27kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 27kB
+               ->  Parallel Seq Scan on orders  (cost=0.00..27083.67 rows=25833 width=28) (actual time=0.281..191.725 rows=19868.67 loops=3)
+                     Filter: (status = 'pending'::text)
+                     Rows Removed by Filter: 646798
+                     Buffers: shared hit=10591 read=6076
+ Planning:
+   Buffers: shared hit=109
+ Planning Time: 1.162 ms
+ Execution Time: 229.912 ms
+(20 rows)
+
+                                                                 QUERY PLAN                                                                  
+---------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=28771.10..28773.43 rows=20 width=28) (actual time=192.488..204.160 rows=20.00 loops=1)
+   Buffers: shared hit=10949 read=5794
+   ->  Gather Merge  (cost=28771.10..35991.90 rows=61999 width=28) (actual time=192.483..204.149 rows=20.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=10949 read=5794
+         ->  Sort  (cost=27771.07..27835.66 rows=25833 width=28) (actual time=182.495..182.499 rows=15.33 loops=3)
+               Sort Key: created_at DESC
+               Sort Method: top-N heapsort  Memory: 27kB
+               Buffers: shared hit=10949 read=5794
+               Worker 0:  Sort Method: top-N heapsort  Memory: 27kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 27kB
+               ->  Parallel Seq Scan on orders  (cost=0.00..27083.67 rows=25833 width=28) (actual time=0.486..170.149 rows=19868.67 loops=3)
+                     Filter: (status = 'pending'::text)
+                     Rows Removed by Filter: 646798
+                     Buffers: shared hit=10873 read=5794
+ Planning Time: 0.316 ms
+ Execution Time: 204.239 ms
+(18 rows)
+
+Timing is on.
+CREATE INDEX
+Time: 3559.468 ms (00:03.559)
+Timing is off.
+                                                                        QUERY PLAN                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=19374.27..19376.60 rows=20 width=28) (actual time=259.973..274.197 rows=20.00 loops=1)
+   Buffers: shared hit=3194 read=13103
+   ->  Gather Merge  (cost=19374.27..26595.08 rows=61999 width=28) (actual time=259.969..274.187 rows=20.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=3194 read=13103
+         ->  Sort  (cost=18374.25..18438.83 rows=25833 width=28) (actual time=248.095..248.099 rows=13.67 loops=3)
+               Sort Key: created_at DESC
+               Sort Method: top-N heapsort  Memory: 27kB
+               Buffers: shared hit=3194 read=13103
+               Worker 0:  Sort Method: top-N heapsort  Memory: 27kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 27kB
+               ->  Parallel Bitmap Heap Scan on orders  (cost=696.93..17686.84 rows=25833 width=28) (actual time=16.569..226.487 rows=19868.67 loops=3)
+                     Recheck Cond: (status = 'pending'::text)
+                     Heap Blocks: exact=6812
+                     Buffers: shared hit=3178 read=13103
+                     Worker 0:  Heap Blocks: exact=4781
+                     Worker 1:  Heap Blocks: exact=4594
+                     ->  Bitmap Index Scan on orders_status_idx  (cost=0.00..681.43 rows=62000 width=0) (actual time=20.010..20.011 rows=59606.00 loops=1)
+                           Index Cond: (status = 'pending'::text)
+                           Index Searches: 1
+                           Buffers: shared read=54
+ Planning:
+   Buffers: shared hit=24 read=1
+ Planning Time: 0.578 ms
+ Execution Time: 274.265 ms
+(26 rows)
+
+                                                                        QUERY PLAN                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=19374.27..19376.60 rows=20 width=28) (actual time=97.869..113.726 rows=20.00 loops=1)
+   Buffers: shared hit=14078 read=2219
+   ->  Gather Merge  (cost=19374.27..26595.08 rows=61999 width=28) (actual time=97.866..113.716 rows=20.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=14078 read=2219
+         ->  Sort  (cost=18374.25..18438.83 rows=25833 width=28) (actual time=86.958..86.962 rows=17.00 loops=3)
+               Sort Key: created_at DESC
+               Sort Method: top-N heapsort  Memory: 27kB
+               Buffers: shared hit=14078 read=2219
+               Worker 0:  Sort Method: top-N heapsort  Memory: 27kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 27kB
+               ->  Parallel Bitmap Heap Scan on orders  (cost=696.93..17686.84 rows=25833 width=28) (actual time=15.074..74.135 rows=19868.67 loops=3)
+                     Recheck Cond: (status = 'pending'::text)
+                     Heap Blocks: exact=7156
+                     Buffers: shared hit=14062 read=2219
+                     Worker 0:  Heap Blocks: exact=4543
+                     Worker 1:  Heap Blocks: exact=4488
+                     ->  Bitmap Index Scan on orders_status_idx  (cost=0.00..681.43 rows=62000 width=0) (actual time=17.709..17.709 rows=59606.00 loops=1)
+                           Index Cond: (status = 'pending'::text)
+                           Index Searches: 1
+                           Buffers: shared read=54
+ Planning Time: 0.274 ms
+ Execution Time: 113.804 ms
+(24 rows)
+
+DROP INDEX
+Timing is on.
+CREATE INDEX
+Time: 5718.377 ms (00:05.718)
+Timing is off.
+                                                                           QUERY PLAN                                                                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.43..14.73 rows=20 width=28) (actual time=0.095..0.125 rows=20.00 loops=1)
+   Buffers: shared hit=7 read=3
+   ->  Index Scan Backward using orders_status_created_at_idx on orders  (cost=0.43..44335.24 rows=62000 width=28) (actual time=0.092..0.117 rows=20.00 loops=1)
+         Index Cond: (status = 'pending'::text)
+         Index Searches: 1
+         Buffers: shared hit=7 read=3
+ Planning:
+   Buffers: shared hit=20 read=1
+ Planning Time: 0.460 ms
+ Execution Time: 0.161 ms
+(10 rows)
+
+                                                                           QUERY PLAN                                                                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.43..14.73 rows=20 width=28) (actual time=0.062..0.092 rows=20.00 loops=1)
+   Buffers: shared hit=10
+   ->  Index Scan Backward using orders_status_created_at_idx on orders  (cost=0.43..44335.24 rows=62000 width=28) (actual time=0.060..0.084 rows=20.00 loops=1)
+         Index Cond: (status = 'pending'::text)
+         Index Searches: 1
+         Buffers: shared hit=10
+ Planning Time: 0.236 ms
+ Execution Time: 0.133 ms
+(8 rows)
+
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=30417.56..30419.89 rows=20 width=28) (actual time=824.129..844.076 rows=20.00 loops=1)
+   Buffers: shared hit=16035 read=708
+   ->  Gather Merge  (cost=30417.56..31582.23 rows=10000 width=28) (actual time=824.127..844.067 rows=20.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=16035 read=708
+         ->  Sort  (cost=29417.54..29427.95 rows=4167 width=28) (actual time=816.985..816.988 rows=17.00 loops=3)
+               Sort Key: created_at DESC
+               Sort Method: top-N heapsort  Memory: 27kB
+               Buffers: shared hit=16035 read=708
+               Worker 0:  Sort Method: top-N heapsort  Memory: 27kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 27kB
+               ->  Parallel Seq Scan on orders  (cost=0.00..29167.00 rows=4167 width=28) (actual time=0.221..802.954 rows=19868.67 loops=3)
+                     Filter: (lower(status) = 'pending'::text)
+                     Rows Removed by Filter: 646798
+                     Buffers: shared hit=15959 read=708
+ Planning Time: 0.204 ms
+ Execution Time: 844.149 ms
+(18 rows)
+
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=30417.56..30419.89 rows=20 width=28) (actual time=801.503..815.433 rows=20.00 loops=1)
+   Buffers: shared hit=16055 read=688
+   ->  Gather Merge  (cost=30417.56..31582.23 rows=10000 width=28) (actual time=801.500..815.423 rows=20.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=16055 read=688
+         ->  Sort  (cost=29417.54..29427.95 rows=4167 width=28) (actual time=793.164..793.170 rows=16.00 loops=3)
+               Sort Key: created_at DESC
+               Sort Method: top-N heapsort  Memory: 27kB
+               Buffers: shared hit=16055 read=688
+               Worker 0:  Sort Method: top-N heapsort  Memory: 27kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 27kB
+               ->  Parallel Seq Scan on orders  (cost=0.00..29167.00 rows=4167 width=28) (actual time=0.190..778.771 rows=19868.67 loops=3)
+                     Filter: (lower(status) = 'pending'::text)
+                     Rows Removed by Filter: 646798
+                     Buffers: shared hit=15979 read=688
+ Planning Time: 0.249 ms
+ Execution Time: 815.506 ms
+(18 rows)
+
+   id    | customer_id |       created_at       | total_cents 
+---------+-------------+------------------------+-------------
+ 1999965 |       14365 | 2026-12-23 22:39:15+00 |       15667
+ 1999956 |      180267 | 2026-12-23 22:32:12+00 |       11927
+ 1999903 |      121584 | 2026-12-23 21:50:41+00 |       11194
+ 1999881 |      109932 | 2026-12-23 21:33:27+00 |        4554
+ 1999871 |      185386 | 2026-12-23 21:25:37+00 |       11241
+ 1999825 |      126319 | 2026-12-23 20:49:35+00 |        5178
+ 1999822 |      122973 | 2026-12-23 20:47:14+00 |       17910
+ 1999811 |      143845 | 2026-12-23 20:38:37+00 |       16442
+ 1999767 |       90978 | 2026-12-23 20:04:09+00 |        6415
+ 1999665 |      131095 | 2026-12-23 18:44:15+00 |       11860
+ 1999647 |       77048 | 2026-12-23 18:30:09+00 |       12033
+ 1999589 |       32755 | 2026-12-23 17:44:43+00 |       13031
+ 1999561 |      116008 | 2026-12-23 17:22:47+00 |       14098
+ 1999506 |      149171 | 2026-12-23 16:39:42+00 |        1452
+ 1999490 |      198769 | 2026-12-23 16:27:10+00 |        6499
+ 1999479 |       74105 | 2026-12-23 16:18:33+00 |        2632
+ 1999456 |      161262 | 2026-12-23 16:00:32+00 |        4100
+ 1999386 |       16511 | 2026-12-23 15:05:42+00 |        2441
+ 1999329 |        4530 | 2026-12-23 14:21:03+00 |        4803
+ 1999314 |      145667 | 2026-12-23 14:09:18+00 |       17906
+(20 rows)
+

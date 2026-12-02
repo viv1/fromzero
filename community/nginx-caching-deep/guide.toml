@@ -1,0 +1,9 @@
+author = "Vivek Sahu"
+github = "viv1"
+language = "Go"
+licence = "CC-BY-4.0"
+tested = ["nginx 1.30.8", "Go 1.27.4", "Docker 29.4.0"]
+machine = "Debian 13 (trixie), Raspberry Pi 4 Model B (4x Cortex-A72, 4 GB); Docker Engine 29.4.0"
+date = "2026-11-30"
+shape = "deep dive"
+starting_point = "new to it"

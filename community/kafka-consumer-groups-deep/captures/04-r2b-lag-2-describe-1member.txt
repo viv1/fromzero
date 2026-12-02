@@ -1,0 +1,40 @@
+$ for k in 1 2 3 4 5; do date +%T.%3N; ./kafka kafka-consumer-groups --describe --group lag-2; sleep 12; done
+04:07:43.975
+
+Warning: Consumer group 'lag-2' is rebalancing.
+04:07:58.782
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                             HOST            CLIENT-ID
+lag-2           orders          0          15505           15810           305             c1-fe56c7d5-d4e2-4588-ab06-60ed359f01e6 /172.21.0.5     c1
+lag-2           orders          1          15505           15809           304             c1-fe56c7d5-d4e2-4588-ab06-60ed359f01e6 /172.21.0.5     c1
+lag-2           orders          2          15505           15809           304             c1-fe56c7d5-d4e2-4588-ab06-60ed359f01e6 /172.21.0.5     c1
+lag-2           orders          3          15503           15808           305             c1-fe56c7d5-d4e2-4588-ab06-60ed359f01e6 /172.21.0.5     c1
+lag-2           orders          4          15503           15808           305             c1-fe56c7d5-d4e2-4588-ab06-60ed359f01e6 /172.21.0.5     c1
+lag-2           orders          5          15503           15807           304             c1-fe56c7d5-d4e2-4588-ab06-60ed359f01e6 /172.21.0.5     c1
+04:08:14.872
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                             HOST            CLIENT-ID
+lag-2           orders          0          15734           16306           572             c1-fe56c7d5-d4e2-4588-ab06-60ed359f01e6 /172.21.0.5     c1
+lag-2           orders          1          15734           16306           572             c1-fe56c7d5-d4e2-4588-ab06-60ed359f01e6 /172.21.0.5     c1
+lag-2           orders          2          15817           16306           489             c1-fe56c7d5-d4e2-4588-ab06-60ed359f01e6 /172.21.0.5     c1
+lag-2           orders          3          15732           16305           573             c1-fe56c7d5-d4e2-4588-ab06-60ed359f01e6 /172.21.0.5     c1
+lag-2           orders          4          15732           16305           573             c1-fe56c7d5-d4e2-4588-ab06-60ed359f01e6 /172.21.0.5     c1
+lag-2           orders          5          15732           16304           572             c1-fe56c7d5-d4e2-4588-ab06-60ed359f01e6 /172.21.0.5     c1
+04:08:29.741
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                             HOST            CLIENT-ID
+lag-2           orders          0          16060           16795           735             c1-fe56c7d5-d4e2-4588-ab06-60ed359f01e6 /172.21.0.5     c1
+lag-2           orders          1          16060           16795           735             c1-fe56c7d5-d4e2-4588-ab06-60ed359f01e6 /172.21.0.5     c1
+lag-2           orders          2          15890           16795           905             c1-fe56c7d5-d4e2-4588-ab06-60ed359f01e6 /172.21.0.5     c1
+lag-2           orders          3          16023           16794           771             c1-fe56c7d5-d4e2-4588-ab06-60ed359f01e6 /172.21.0.5     c1
+lag-2           orders          4          15889           16793           904             c1-fe56c7d5-d4e2-4588-ab06-60ed359f01e6 /172.21.0.5     c1
+lag-2           orders          5          16059           16793           734             c1-fe56c7d5-d4e2-4588-ab06-60ed359f01e6 /172.21.0.5     c1
+04:08:44.404
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                             HOST            CLIENT-ID
+lag-2           orders          0          16161           17284           1123            c1-fe56c7d5-d4e2-4588-ab06-60ed359f01e6 /172.21.0.5     c1
+lag-2           orders          1          16401           17284           883             c1-fe56c7d5-d4e2-4588-ab06-60ed359f01e6 /172.21.0.5     c1
+lag-2           orders          2          16231           17284           1053            c1-fe56c7d5-d4e2-4588-ab06-60ed359f01e6 /172.21.0.5     c1
+lag-2           orders          3          16059           17283           1224            c1-fe56c7d5-d4e2-4588-ab06-60ed359f01e6 /172.21.0.5     c1
+lag-2           orders          4          16229           17283           1054            c1-fe56c7d5-d4e2-4588-ab06-60ed359f01e6 /172.21.0.5     c1
+lag-2           orders          5          16400           17283           883             c1-fe56c7d5-d4e2-4588-ab06-60ed359f01e6 /172.21.0.5     c1

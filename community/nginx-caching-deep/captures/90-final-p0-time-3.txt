@@ -1,0 +1,4 @@
+$ curl -s -o /dev/null -w '%{time_total}\n' http://localhost:18590/products/4
+0.504622
+$ curl -s -o /dev/null -w '%{time_total}\n' http://localhost:18590/products/4
+0.001951

@@ -1,0 +1,36 @@
+$ llama/llama-completion -m models/qwen2.5-0.5b-instruct-fp16.gguf -p Hi -n 1 -no-cnv -c 4194304 -v 2>&1 | grep -E "common_fit|common_params_fit_impl: (projected|cannot|context|  - MTL0)|offloaded|kv_cache: size|load time|eval time|memory_breakdown_print: \|   -"    # -fit on (the default); exit code 0
+0.00.035.861 I cmn  common_fit_a: fitting params to device memory ...
+0.00.035.861 I cmn  common_fit_a: (for bugs during this step try to reproduce them with -fit off, or provide --verbose logs if the bug only occurs with -fit on)
+0.00.089.258 I load_tensors: offloaded 25/25 layers to GPU
+0.00.106.290 I llama_kv_cache: size = 49152.00 MiB (4194304 cells,  24 layers,  1/1 seqs), K (f16): 24576.00 MiB, V (f16): 24576.00 MiB
+0.00.109.718 I common_memory_breakdown_print: |   - MTL0 (Apple M4 Pro) | 45000 = 44999 + (56254 =   942 +   49152 +    6160) +      -56254 |
+0.00.109.719 I common_memory_breakdown_print: |   - Host                |                   8465 =   259 +       0 +    8206                |
+0.00.114.658 I common_params_fit_impl: projected to use 56254 MiB of device memory vs. 44999 MiB of free device memory
+0.00.114.661 I common_params_fit_impl: cannot meet free memory target of 1024 MiB, need to reduce device memory by 12279 MiB
+0.00.114.661 I common_params_fit_impl: context size set by user to 4194304 -> no change
+0.00.165.632 I load_tensors: offloaded 0/25 layers to GPU
+0.00.181.316 I llama_kv_cache: size = 49152.00 MiB (4194304 cells,  24 layers,  1/1 seqs), K (f16): 24576.00 MiB, V (f16): 24576.00 MiB
+0.00.183.520 I common_memory_breakdown_print: |   - MTL0 (Apple M4 Pro) | 45000 = 44999 + (    0 =     0 +       0 +       0) +           0 |
+0.00.183.520 I common_memory_breakdown_print: |   - Host                |                  58620 =  1202 +   49152 +    8266                |
+0.00.236.360 I load_tensors: offloaded 25/25 layers to GPU
+0.00.245.079 I llama_kv_cache: size = 49152.00 MiB (4194304 cells,  24 layers,  1/1 seqs), K (f16): 24576.00 MiB, V (f16): 24576.00 MiB
+0.00.248.394 I common_memory_breakdown_print: |   - MTL0 (Apple M4 Pro) | 45000 = 44999 + (56254 =   942 +   49152 +    6160) +      -56254 |
+0.00.248.395 I common_memory_breakdown_print: |   - Host                |                   8465 =   259 +       0 +    8206                |
+0.00.301.265 I load_tensors: offloaded 19/25 layers to GPU
+0.00.311.224 I llama_kv_cache: size = 49152.00 MiB (4194304 cells,  24 layers,  1/1 seqs), K (f16): 24576.00 MiB, V (f16): 24576.00 MiB
+0.00.314.109 I common_memory_breakdown_print: |   - MTL0 (Apple M4 Pro) | 45000 = 44999 + (43794 =   771 +   36864 +    6158) +      -43794 |
+0.00.314.109 I common_memory_breakdown_print: |   - Host                |                  20984 =   430 +   12288 +    8266                |
+0.00.367.760 I load_tensors: offloaded 20/25 layers to GPU
+0.00.374.898 I llama_kv_cache: size = 49152.00 MiB (4194304 cells,  24 layers,  1/1 seqs), K (f16): 24576.00 MiB, V (f16): 24576.00 MiB
+0.00.377.758 I common_memory_breakdown_print: |   - MTL0 (Apple M4 Pro) | 45000 = 44999 + (45870 =   800 +   38912 +    6158) +      -45870 |
+0.00.377.759 I common_memory_breakdown_print: |   - Host                |                  18908 =   401 +   10240 +    8266                |
+0.00.381.375 I common_params_fit_impl:   - MTL0 (Apple M4 Pro): 19 layers,  43794 MiB used,   1205 MiB free
+0.00.381.375 I common_fit_params: successfully fit params to free device memory
+0.00.381.376 I common_fit_params: fitting params to free memory took 0.35 seconds
+0.00.457.967 I load_tensors: offloaded 19/25 layers to GPU
+0.03.101.009 I llama_kv_cache: size = 49152.00 MiB (4194304 cells,  24 layers,  1/1 seqs), K (f16): 24576.00 MiB, V (f16): 24576.00 MiB
+0.06.727.920 I common_perf_print:        load time =    6155.39 ms
+0.06.727.921 I common_perf_print: prompt eval time =       0.00 ms /     1 tokens (    0.00 ms per token,      inf tokens per second)
+0.06.727.927 I common_perf_print:        eval time =     144.31 ms /     1 runs   (  144.31 ms per token,     6.93 tokens per second)
+0.06.728.336 I common_memory_breakdown_print: |   - MTL0 (Apple M4 Pro) | 45000 = 1205 + (43794 =   771 +   36864 +    6158) +           0 |
+0.06.728.336 I common_memory_breakdown_print: |   - Host                |                 16851 =   430 +   12288 +    4133                |

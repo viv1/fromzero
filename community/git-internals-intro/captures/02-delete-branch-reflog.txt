@@ -1,0 +1,8 @@
+$ git branch doomed
+$ ls .git/logs/refs/heads
+doomed
+main
+$ git branch -D doomed
+Deleted branch doomed (was 785c398).
+$ ls .git/logs/refs/heads
+main

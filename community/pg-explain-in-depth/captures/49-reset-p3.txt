@@ -1,0 +1,39 @@
+$ ./lab reset p3 --yes
+This removes the container fzv-pg-explain-in-depth-q3 and the volume fzv-pg-explain-in-depth-q3-data (all the data in it), then creates them again and replays the solutions of p0 to p2.
+Your files in /tmp/fzv-pg-explain-in-depth/q3 stay as they are.
+  ✓ removed the container fzv-pg-explain-in-depth-q3 and the volume fzv-pg-explain-in-depth-q3-data
+  starting Postgres 19.0 (a few seconds; longer the first time, while Docker downloads postgres:19.0)…
+  ✓ Postgres 19.0 in a container named fzv-pg-explain-in-depth-q3, data in the volume fzv-pg-explain-in-depth-q3-data (5 s)
+  kept your sql/shop.sql (delete it first for a fresh copy)
+  loading shop data from sql/shop.sql (about a minute)…
+  ✓ shop data loaded: 200,000 customers, 2,000,000 orders (65 s)
+  ✓ p0's solution again: 1 statement from its page (3 s)
+  ✓ p1's solutions again: 3 statements from its page (12 s)
+  kept your sql/cities.sql (delete it first for a fresh copy)
+  giving every customer a city with sql/cities.sql (a few seconds)…
+  ✓ every customer has a city: 8,333 in Berlin (7 s)
+  ✓ p2's solutions again: 4 statements from its page (8 s)
+  ✓ the app's 3 query files in sql/app/ (kept your login.sql, my-orders.sql, daily-report.sql)
+
+reset to the start of p3 in 1 min 42 s. psql in the container:  docker exec -it fzv-pg-explain-in-depth-q3 psql -U postgres -d shop
+(every command is in lab.log; ./lab reset p3 -v shows them as they run)
+[exit 0]
+$ ./lab check p2
+
+checking p2
+  PASS docker is installed
+  PASS a container named fzv-pg-explain-in-depth-q3 exists
+  PASS fzv-pg-explain-in-depth-q3 is running
+  PASS Postgres in it answers, and a database named shop exists
+  PASS the backlog is shipped: 211 pending orders left (211)
+  PASS orders has fresh statistics (0 rows changed since the last ANALYZE)
+  PASS no old row versions left in orders (0 dead)
+  PASS the pending orders with their emails: a Nested Loop over the index, not a Bitmap scan and a Hash Join
+  PASS customers have cities: 8,333 in Berlin (8333)
+  PASS extended statistics of kind dependencies on customers (country, city)
+  PASS and ANALYZE has filled them
+  PASS the planner now expects about 8,333 Berlin customers (7953)
+  PASS work_mem is still 4MB for everyone else (4MB)
+
+13/13 passed
+[exit 0]

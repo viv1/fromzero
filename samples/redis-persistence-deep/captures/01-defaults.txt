@@ -1,0 +1,11 @@
+$ docker exec fzv-redis-persistence-deep-l1 redis-cli CONFIG GET save appendonly appendfsync dir dbfilename
+save
+3600 1 300 100 60 10000
+dir
+/data
+appendonly
+no
+appendfsync
+everysec
+dbfilename
+dump.rdb

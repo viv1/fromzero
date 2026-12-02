@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stale or down</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+Stage.run({
+  title: "A copy that has gone stale",
+  w: 960, h: 500,
+  steps: [
+    { caption: "A popular page has a copy. Requests are HITs; the API rests.",
+      add: [{ id: "u", kind: "actor", x: 30, y: 180, w: 150, h: 70, label: "50 people", tone: "svc" },
+            { id: "ng", kind: "plane", x: 330, y: 170, w: 170, h: 84, label: "nginx", sub: "the cache", tone: "cm" },
+            { id: "api", kind: "plane", x: 750, y: 170, w: 180, h: 84, label: "origin", sub: "resting", tone: "deploy" },
+            { id: "copy", kind: "disk", x: 345, y: 310, w: 140, h: 80, label: "copy: fresh", tone: "ok" }],
+      flows: [{ from: "u", to: "ng", n: 3 }] },
+    { caption: "The copy <b>expires</b> while 50 people ask at once. All 50 go to the API, each for half a second of work.",
+      update: [{ id: "copy", label: "copy: stale", tone: "warn" }, { id: "api", sub: "50 answers", tone: "bad" }],
+      flows: [{ from: "u", to: "ng", n: 3 }, { from: "ng", to: "api", n: 3 }] },
+    { caption: "With <code>proxy_cache_lock on</code> it is <b>still 50</b>: the lock is for a page with no copy at all (50 became 1 there).",
+      add: [{ id: "lock", kind: "obj", x: 560, y: 60, w: 340, h: 62, label: "proxy_cache_lock", tone: "warn", lines: ["no copy: 1   expired copy: 50"] }] },
+    { caption: "<code>proxy_cache_use_stale updating</code>: one request refreshes, 49 get the stale copy at once.",
+      update: [{ id: "api", sub: "1 answer", tone: "deploy" },
+               { id: "lock", label: "use_stale updating", tone: "ok", lines: ["1 EXPIRED, 49 UPDATING"] }],
+      flows: [{ from: "ng", to: "api", n: 1 }, { from: "copy", to: "u", n: 3 }] },
+    { caption: "The first one still waits. <code>background_update on</code>: nginx refreshes on its own, and that person gets the stale copy too.",
+      update: [{ id: "lock", label: "+ background_update", tone: "ok", lines: ["1 STALE, 48 UPDATING, 1 HIT"] }],
+      flows: [{ from: "ng", to: "api", n: 1 }, { from: "copy", to: "u", n: 3 }] },
+    { caption: "Now the API <b>stops</b>. nginx waits for a connection. The default limit is 60 seconds, so set <code>proxy_connect_timeout</code>.",
+      update: [{ id: "api", label: "origin", sub: "stopped", tone: "bad" },
+               { id: "lock", label: "proxy_connect_timeout 2s", tone: "warn", lines: ["504 after 2 s"] }],
+      flows: [{ from: "ng", to: "api", n: 1 }] },
+    { caption: "<code>use_stale error timeout</code>: the stale copy goes out instead. With the background update, at once.",
+      update: [{ id: "lock", label: "use_stale error timeout", tone: "ok", lines: ["200 STALE"] }, { id: "copy", label: "copy: stale", tone: "ok" }],
+      flows: [{ from: "copy", to: "u", n: 3 }] },
+    { caption: "A 500 from the API isn't an error to nginx: add <code>http_500</code>. And a page <b>never kept</b> has no stale copy.",
+      add: [{ id: "lim", kind: "obj", x: 560, y: 310, w: 340, h: 78, label: "stale can't help", tone: "bad", lines: ["never kept: 502 or 504", "removed by inactive: 502"] }] },
+    { caption: "An old answer beats a slow one or none: one refresh at a time, and the stale copy for everyone else.",
+      focus: ["copy", "ng", "lock"] },
+  ],
+});
+</script></body></html>

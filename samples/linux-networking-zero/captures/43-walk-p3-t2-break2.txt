@@ -1,0 +1,6 @@
+$ ./on 'echo "nameserver 10.0.1.9" > /etc/netns/red/resolv.conf; time netcheck/netcheck red web.lab 8080'
+BROKEN  dns: web.lab doesn't resolve on red (communications error to 10.0.1.9#53: timed out)
+
+real	0m14.325s
+user	0m0.010s
+sys	0m0.015s

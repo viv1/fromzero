@@ -1,0 +1,23 @@
+$ ./static.sh se-static-2
+all read, last lines before kill:
+03:47:13.004 w1 read 33 from [0, 1]
+03:47:13.015 w2 read 33 from [2, 3]
+03:47:13.038 w3 read 34 from [4, 5]
+03:47:13.448
+fzv-kafka-consumer-groups-deep-m6-run-se-static-2-w2
+03:47:25.658
+
+GROUP           CONSUMER-ID                             GROUP-INSTANCE-ID HOST            CLIENT-ID       #PARTITIONS     
+se-static-2     w1-49438695-efc9-45d3-acac-62f835548c29 w1                /172.20.0.5     w1              2               
+se-static-2     w3-06e121d3-4185-420e-9f30-12e4257952d6 w3                /172.20.0.7     w3              2               
+se-static-2     w2-b93ab5e3-4ed6-4d25-b739-33a8050ab0d3 w2                /172.20.0.6     w2              2               
+--- assigned/revoked lines of all members:
+8:03:47:07.618 w1 assigned [0, 1]  now [0, 1]
+6:03:47:07.622 w2 assigned [2, 3]  now [2, 3]
+5:03:47:07.627 w3 assigned [4, 5]  now [4, 5]
+45:03:47:43.608 w1 revoked  [0, 1]  now []
+42:03:47:43.630 w3 revoked  [4, 5]  now []
+46:03:47:43.645 w1 assigned [0, 1, 2]  now [0, 1, 2]
+43:03:47:43.647 w3 assigned [3, 4, 5]  now [3, 4, 5]
+61:03:47:56.546 w1 revoked  [0, 1, 2]  now []
+58:03:47:56.570 w3 revoked  [3, 4, 5]  now []

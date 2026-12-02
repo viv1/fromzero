@@ -1,0 +1,25 @@
+$ ./lab check p3
+
+checking p3
+  PASS docker is installed
+  PASS a container named fzv-pg-explain-in-depth-w3 exists
+  PASS fzv-pg-explain-in-depth-w3 is running
+  PASS Postgres in it answers, and a database named shop exists
+  FAIL pg_stat_statements is loaded when the server starts
+       ALTER SYSTEM SET shared_preload_libraries = 'pg_stat_statements';  then: docker restart fzv-pg-explain-in-depth-w3
+  FAIL and the extension exists in shop
+       CREATE EXTENSION pg_stat_statements;
+  FAIL statements over 250 ms go to the log (log_min_duration_statement = -1)
+       ALTER SYSTEM SET log_min_duration_statement = '250ms';  SELECT pg_reload_conf();
+  PASS the app's files are in ~/pg-explain/sql/app (all 3)
+  FAIL pg_stat_statements has seen the app run (0 logins)
+       run the app with pgbench (task 2), after any pg_stat_statements_reset()
+  FAIL login.sql finds the customer through an index, not a Seq Scan
+       EXPLAIN SELECT id, country FROM customers WHERE lower(email) = lower('User' || 4242 || '@Example.com');
+  PASS and still finds the right customer by lower(email) (4242)
+  PASS daily-report.sql gives the same answer as the original query (for 7 November, 30 and 31 October)
+  FAIL and no longer reads the whole orders table
+       EXPLAIN SELECT status, count(*), sum(total_cents) FROM orders WHERE created_at::date = date '2026-11-30' - 23 GROUP BY status;
+  PASS report.md has a section for login.sql and for daily-report.sql, with numbers in ms
+
+8/14 passed

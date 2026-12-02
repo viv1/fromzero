@@ -1,0 +1,19 @@
+== snapshots only (save 10 1, appendonly no); 1000 keys
+1000
+$ docker exec demo redis-cli CONFIG SET appendonly yes
+OK
+$ docker exec demo redis-cli INFO persistence | grep -E "^aof_(enabled|rewrite_in_progress|last_bgrewrite_status)"
+aof_enabled:1
+aof_rewrite_in_progress:0
+aof_last_bgrewrite_status:ok
+1:M 26 Nov 2026 10:53:17.391 * Creating AOF incr file temp-appendonly.aof.incr on background rewrite
+1:M 26 Nov 2026 10:53:17.391 * Background append only file rewriting started by pid 53
+53:C 26 Nov 2026 10:53:17.394 * Successfully created the temporary AOF base file temp-rewriteaof-bg-53.aof
+53:C 26 Nov 2026 10:53:17.394 * Fork CoW for AOF rewrite: current 0 MB, peak 0 MB, average 0 MB
+1:M 26 Nov 2026 10:53:17.422 * Background AOF rewrite terminated with success
+1:M 26 Nov 2026 10:53:17.422 * Successfully renamed the temporary AOF base file temp-rewriteaof-bg-53.aof into appendonly.aof.1.base.rdb
+1:M 26 Nov 2026 10:53:17.422 * Successfully renamed the temporary AOF incr file temp-appendonly.aof.incr into appendonly.aof.1.incr.aof
+1:M 26 Nov 2026 10:53:17.423 * Background AOF rewrite finished successfully
+== stop, then start the same volume with appendonly yes in the config
+$ docker exec demo redis-cli DBSIZE
+1000

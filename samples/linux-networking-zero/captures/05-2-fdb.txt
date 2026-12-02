@@ -1,0 +1,24 @@
+$ docker exec fzv-linux-networking-zero-m5-lab bash -c 'bridge -n switch fdb show br br0'
+33:33:00:00:00:01 dev br0 self permanent
+01:00:5e:00:00:6a dev br0 self permanent
+33:33:00:00:00:6a dev br0 self permanent
+01:00:5e:00:00:01 dev br0 self permanent
+33:33:ff:43:18:d9 dev br0 self permanent
+9e:5f:c1:50:6d:6b dev sw-red master br0 
+5a:b7:c4:4b:c3:68 dev sw-red vlan 1 master br0 permanent
+5a:b7:c4:4b:c3:68 dev sw-red master br0 permanent
+33:33:00:00:00:01 dev sw-red self permanent
+01:00:5e:00:00:01 dev sw-red self permanent
+33:33:ff:4b:c3:68 dev sw-red self permanent
+7e:ef:d2:7a:28:8d dev sw-blue master br0 
+de:04:85:2a:bc:a6 dev sw-blue vlan 1 master br0 permanent
+de:04:85:2a:bc:a6 dev sw-blue master br0 permanent
+33:33:00:00:00:01 dev sw-blue self permanent
+01:00:5e:00:00:01 dev sw-blue self permanent
+33:33:ff:2a:bc:a6 dev sw-blue self permanent
+6e:fd:8f:a0:41:5f dev sw-green master br0 
+52:3c:54:50:a5:27 dev sw-green vlan 1 master br0 permanent
+52:3c:54:50:a5:27 dev sw-green master br0 permanent
+33:33:00:00:00:01 dev sw-green self permanent
+01:00:5e:00:00:01 dev sw-green self permanent
+33:33:ff:50:a5:27 dev sw-green self permanent

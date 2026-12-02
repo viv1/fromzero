@@ -1,0 +1,3 @@
+$ docker exec fzv-linux-networking-zero-m3-lab bash -c 'ip -n red route get 10.0.1.2'
+10.0.1.2 dev veth-red src 10.0.0.1 uid 0 
+    cache 

@@ -1,0 +1,8 @@
+$ ./on ip netns exec blue timeout 6 tcpdump -n -c 2 -i veth-blue tcp port 8080 & sleep 1; ip netns exec red nc -z -w2 10.0.0.2 8080; wait
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on veth-blue, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+15:54:56.834704 IP 10.0.0.1.47836 > 10.0.0.2.8080: Flags [S], seq 1768259473, win 64240, options [mss 1460,sackOK,TS val 3870247663 ecr 0,nop,wscale 7], length 0
+15:54:56.834717 IP 10.0.0.2.8080 > 10.0.0.1.47836: Flags [R.], seq 0, ack 1768259474, win 0, length 0
+2 packets captured
+2 packets received by filter
+0 packets dropped by kernel

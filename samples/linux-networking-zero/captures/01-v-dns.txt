@@ -1,0 +1,5 @@
+$ docker exec fzv-linux-networking-zero-m1-lab bash -c 'curl -sSv http://web:8080/'
+* Could not resolve host: web
+* Store negative name resolve for web:8080
+* shutting down connection #0
+curl: (6) Could not resolve host: web

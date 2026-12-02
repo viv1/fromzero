@@ -1,0 +1,12 @@
+$ git log --oneline --all --graph
+* 53453ef Recover notes
+| * 8b68bea f2
+| * 2f4ae19 f1
+|/  
+| * a017ee4 WIP on main: a2e7ddb three
+|/| 
+| * ceae614 index on main: a2e7ddb three
+|/  
+* a2e7ddb three
+* 9a55164 two
+* 24b4168 one

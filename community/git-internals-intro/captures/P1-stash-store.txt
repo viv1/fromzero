@@ -1,0 +1,2 @@
+$ git stash store -m 'rescued stash' a017ee4dd5858879a25d79f0228c05b37bf9c614 && git stash list
+stash@{0}: rescued stash

@@ -1,0 +1,3 @@
+$ git ls-tree stash@{0}
+100644 blob 43637f7f8e8018072073ffe784e097afe35b0a61	a.txt
+100644 blob 935a81d39fd68adb3b7ba3fc60c9663f326435e3	b.txt

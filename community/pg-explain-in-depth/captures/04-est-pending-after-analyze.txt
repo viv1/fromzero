@@ -1,0 +1,9 @@
+$ docker exec fzv-pg-explain-in-depth-l4b psql -U postgres -d shop -c "EXPLAIN SELECT * FROM orders WHERE status = 'pending'"
+                                            QUERY PLAN                                            
+--------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on orders  (cost=1549.66..18928.32 rows=56933 width=37)
+   Recheck Cond: (status = 'pending'::text)
+   ->  Bitmap Index Scan on orders_status_created_at_idx  (cost=0.00..1535.42 rows=56933 width=0)
+         Index Cond: (status = 'pending'::text)
+(4 rows)
+

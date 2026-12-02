@@ -1,0 +1,11 @@
+$ python3 drive.py eager r3-se-10 02-r3-se-10 slow 5.2 5.2 15
+05:19:28.719 driver start s2
+05:19:38.951 driver s2 reads; random wait a = 5.064 s
+05:19:44.020 driver start w1
+05:19:49.138 driver w1 has partitions
+05:19:57.141 driver random wait b = 2.057 s
+05:19:59.200 driver w3 start requested
+05:19:59.201 driver start w3
+05:19:59.201 driver T3 05:19:59.201
+05:20:14.216 driver stop all
+05:20:14.702 driver done; all-members-had-partitions-before-w3 = True

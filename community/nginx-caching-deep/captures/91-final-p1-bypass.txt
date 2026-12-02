@@ -1,0 +1,6 @@
+$ curl -si -b session=alice http://localhost:18590/products/50 | grep X-Cache
+X-Cache-Status: BYPASS
+$ curl -si http://localhost:18590/products/50 | grep X-Cache
+X-Cache-Status: MISS
+$ curl -si http://localhost:18590/products/50 | grep X-Cache
+X-Cache-Status: HIT

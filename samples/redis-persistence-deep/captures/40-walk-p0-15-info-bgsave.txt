@@ -1,0 +1,4 @@
+$ docker exec fzv-redis-persistence-deep-walk0-redis redis-cli INFO persistence | grep -E 'bgsave_status|failures'
+rdb_last_bgsave_status:err
+rdb_saves_consecutive_failures:1
+aof_rewrites_consecutive_failures:0

@@ -1,0 +1,5 @@
+$ ./lab reset p0
+This moves your byhand into a new folder before-reset-<date>/ (nothing is deleted).
+Your other files in ~/fromzero/.fz/scratch/git-internals-intro/walk-p0/git-internals-intro stay as they are.
+Go on? [y/N] 
+[exit 1]

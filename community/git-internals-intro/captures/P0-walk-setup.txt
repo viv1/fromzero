@@ -1,0 +1,6 @@
+$ ./lab setup p0
+  [32m✓[0m git version 2.39.3 (Apple Git-146) (2.28 or newer)
+  [32m✓[0m workspace ~/fromzero/.fz/scratch/git-internals-intro/walk-p0/git-internals-intro
+
+[32mready for p0[0m. Next: make the repository byhand (task 2), then ./lab check p0
+[2m(every command is in lab.log; ./lab setup p0 -v shows them as they run)[0m

@@ -1,0 +1,8 @@
+$ docker exec fzv-redis-persistence-deep-l2 redis-cli DEBUG POPULATE 1000000 key 100
+OK
+$ docker exec fzv-redis-persistence-deep-l2 redis-cli INFO memory | grep -E '^used_memory_human'
+used_memory_human:152.17M
+$ docker exec fzv-redis-persistence-deep-l2 redis-cli INFO persistence | grep -E 'rdb_changes_since_last_save|rdb_bgsave_in_progress|rdb_last_save_time'
+rdb_changes_since_last_save:0
+rdb_bgsave_in_progress:0
+rdb_last_save_time:1795677289

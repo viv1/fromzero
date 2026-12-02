@@ -1,0 +1,2 @@
+$ git stash list
+stash@{0}: WIP on main: a2e7ddb three

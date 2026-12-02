@@ -1,0 +1,11 @@
+$ ./kafka kafka-consumer-groups --describe --group c-one
+
+Consumer group 'c-one' has no active members.
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+c-one           orders          0          100             100             0               -               -               -
+c-one           orders          1          100             100             0               -               -               -
+c-one           orders          2          100             100             0               -               -               -
+c-one           orders          3          100             100             0               -               -               -
+c-one           orders          4          100             100             0               -               -               -
+c-one           orders          5          100             100             0               -               -               -

@@ -1,0 +1,23 @@
+$ llama/llama-completion -m models/qwen2.5-0.5b-instruct-fp16.gguf -p Hi -n 1 -no-cnv -v 2>&1 | grep -E 'print_info: (file type|file size|n_ctx_train|n_embd |n_layer |model params|n_vocab|BOS|EOS|EOT|PAD)'
+0.00.044.852 I print_info: file type   = F16
+0.00.044.852 I print_info: file size   = 1.17 GiB (16.00 BPW) 
+0.00.077.937 I print_info: n_ctx_train           = 8192
+0.00.077.940 I print_info: n_embd                = 896
+0.00.077.940 I print_info: n_layer               = 24
+0.00.077.959 I print_info: model params          = 630.17 M
+0.00.077.960 I print_info: n_vocab               = 151936
+0.00.077.960 I print_info: BOS token             = 151643 '<|endoftext|>'
+0.00.077.960 I print_info: EOS token             = 151645 '<|im_end|>'
+0.00.077.961 I print_info: EOT token             = 151645 '<|im_end|>'
+0.00.077.961 I print_info: PAD token             = 151643 '<|endoftext|>'
+0.00.106.339 I print_info: file type   = F16
+0.00.106.339 I print_info: file size   = 1.17 GiB (16.00 BPW) 
+0.00.139.023 I print_info: n_ctx_train           = 8192
+0.00.139.024 I print_info: n_embd                = 896
+0.00.139.024 I print_info: n_layer               = 24
+0.00.139.042 I print_info: model params          = 630.17 M
+0.00.139.043 I print_info: n_vocab               = 151936
+0.00.139.043 I print_info: BOS token             = 151643 '<|endoftext|>'
+0.00.139.044 I print_info: EOS token             = 151645 '<|im_end|>'
+0.00.139.044 I print_info: EOT token             = 151645 '<|im_end|>'
+0.00.139.044 I print_info: PAD token             = 151643 '<|endoftext|>'

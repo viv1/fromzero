@@ -1,0 +1,3 @@
+$ docker kill kcg-run-s2   (run as: docker kill fzv-kafka-consumer-groups-deep-walk0-run-s2)
+fzv-kafka-consumer-groups-deep-walk0-run-s2
+06:52:52.133

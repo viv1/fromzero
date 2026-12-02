@@ -1,0 +1,6 @@
+$ ./kafka kafka-consumer-groups --describe --group audit --state
+
+Consumer group 'audit' has no active members.
+
+GROUP           COORDINATOR (ID)          ASSIGNMENT-STRATEGY  STATE                #MEMBERS
+audit           kcg-1:9092  (1)           -                    Empty                0

@@ -1,0 +1,14 @@
+$ ./on ip netns exec blue timeout 6 tcpdump -n -c 8 -i veth-blue tcp port 8080 & sleep 1; echo hello | ip netns exec red nc -N -w2 10.0.0.2 8080; wait
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on veth-blue, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+8 packets captured
+8 packets received by filter
+0 packets dropped by kernel
+15:54:49.987815 IP 10.0.0.1.39420 > 10.0.0.2.8080: Flags [S], seq 1364836257, win 64240, options [mss 1460,sackOK,TS val 3870240816 ecr 0,nop,wscale 7], length 0
+15:54:49.987833 IP 10.0.0.2.8080 > 10.0.0.1.39420: Flags [S.], seq 842020098, ack 1364836258, win 65160, options [mss 1460,sackOK,TS val 2208083522 ecr 3870240816,nop,wscale 7], length 0
+15:54:49.987851 IP 10.0.0.1.39420 > 10.0.0.2.8080: Flags [.], ack 1, win 502, options [nop,nop,TS val 3870240816 ecr 2208083522], length 0
+15:54:49.987897 IP 10.0.0.1.39420 > 10.0.0.2.8080: Flags [P.], seq 1:7, ack 1, win 502, options [nop,nop,TS val 3870240816 ecr 2208083522], length 6: HTTP
+15:54:49.987901 IP 10.0.0.2.8080 > 10.0.0.1.39420: Flags [.], ack 7, win 510, options [nop,nop,TS val 2208083522 ecr 3870240816], length 0
+15:54:49.987909 IP 10.0.0.1.39420 > 10.0.0.2.8080: Flags [F.], seq 7, ack 1, win 502, options [nop,nop,TS val 3870240816 ecr 2208083522], length 0
+15:54:49.987925 IP 10.0.0.2.8080 > 10.0.0.1.39420: Flags [F.], seq 1, ack 8, win 510, options [nop,nop,TS val 2208083522 ecr 3870240816], length 0
+15:54:49.987947 IP 10.0.0.1.39420 > 10.0.0.2.8080: Flags [.], ack 2, win 502, options [nop,nop,TS val 3870240816 ecr 2208083522], length 0

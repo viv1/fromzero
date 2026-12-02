@@ -1,0 +1,4 @@
+$ docker exec fzv-linux-networking-zero-m5-lab bash -c 'bridge -n switch link'
+3: sw-red@if4: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 master br0 state forwarding priority 32 cost 2 
+5: sw-blue@if6: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 master br0 state forwarding priority 32 cost 2 
+7: sw-green@if8: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 master br0 state forwarding priority 32 cost 2 

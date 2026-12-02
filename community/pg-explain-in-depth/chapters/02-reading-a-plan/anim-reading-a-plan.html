@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading a plan</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+// the plan of lesson 2's query (revenue per country, October 2026), drawn as the tree EXPLAIN prints, data flowing up
+const card = (id, x, y, label, lines, tone) => ({ id, kind: "obj", x, y, w: 250, h: 76, label, lines, tone: tone || "#8b949e" });
+const ROWS = "#1f6feb", SLOW = "bad";
+
+Stage.run({
+  title: "Reading a plan: a tree, read from the leaves up",
+  w: 960, h: 500,
+  steps: [
+    { caption: "A plan is a <b>tree of nodes</b>. Each node does one job and hands its rows to the node above it. The top node returns the result. Read it from the <b>most indented</b> nodes upwards.",
+      add: [card("sort", 330, 10, "Sort", ["by revenue, DESC"]),
+            card("agg", 330, 98, "HashAggregate", ["group by country"]),
+            card("join", 330, 186, "Hash Join", ["c.id = o.customer_id"]),
+            card("cust", 40, 280, "Seq Scan on customers", ["all rows"]),
+            card("hash", 620, 280, "Hash", ["a lookup table in memory"]),
+            card("ord", 620, 390, "Seq Scan on orders", ["Filter: created_at in October"]),
+            { id: "e1", kind: "arrow", from: "agg", to: "sort" }, { id: "e2", kind: "arrow", from: "join", to: "agg" },
+            { id: "e3", kind: "arrow", from: "cust", to: "join" }, { id: "e4", kind: "arrow", from: "hash", to: "join" },
+            { id: "e5", kind: "arrow", from: "ord", to: "hash" }] },
+    { caption: "Start at the bottom. <b>Seq Scan on orders</b> reads all 16,667 pages, keeps 56,987 October orders and throws away 1,943,013.",
+      update: [{ id: "ord", lines: ["Filter: created_at in October", "rows 56,987 · removed 1,943,013", "actual 427.5..472.1 ms"], tone: ROWS }],
+      flows: [{ from: "ord", to: "hash", n: 3, color: ROWS }] },
+    { caption: "<b>Hash</b> puts those rows in a lookup table keyed by <code>customer_id</code> (3,184 kB of memory). It can't hand anything up until its child has finished.",
+      update: [{ id: "hash", lines: ["key: customer_id", "rows 56,987 · 3,184 kB", "actual ..500.7 ms"], tone: ROWS }] },
+    { caption: "<b>Seq Scan on customers</b> reads all 200,000 customers, all from the cache (1,860 pages, all <code>hit</code>).",
+      update: [{ id: "cust", lines: ["rows 200,000", "actual 0.1..38.2 ms"], tone: ROWS }],
+      flows: [{ from: "cust", to: "join", n: 3, color: ROWS }] },
+    { caption: "<b>Hash Join</b> looks each customer up in the hash table and passes on the matches: one row per October order, with the customer's country.",
+      update: [{ id: "join", lines: ["c.id = o.customer_id", "rows 56,987", "actual 501.4..650.9 ms"], tone: ROWS }],
+      flows: [{ from: "join", to: "agg", n: 3, color: ROWS }] },
+    { caption: "<b>HashAggregate</b> adds them up per country: 8 rows. <b>Sort</b> orders those 8. Total: <b>683 ms</b>.",
+      update: [{ id: "agg", lines: ["group by country", "rows 8 · actual ..682.9 ms"], tone: ROWS },
+               { id: "sort", lines: ["by revenue, DESC", "rows 8 · actual ..683.0 ms"], tone: ROWS }] },
+    { caption: "A node's <code>actual time</code> <b>includes its children</b>: Sort says 683 ms because everything below it ran first. To find a node's own time, subtract its children's.",
+      add: [{ id: "own", kind: "bars", x: 40, y: 372, w: 540, h: 120, values: [0.1, 32, 112, 38, 29, 472], max: 500, unit: " ms",
+              labels: ["Sort", "HashAgg", "Hash Join", "customers", "Hash", "orders"], tones: ["#8b949e", "#8b949e", "#8b949e", "#8b949e", "#8b949e", SLOW] }] },
+    { caption: "Own times: the <b>Seq Scan on orders</b> takes 472 of 683 ms. That's the node to fix, and the reason is in its own lines: 1,943,013 rows read and thrown away.",
+      update: [{ id: "ord", tone: SLOW }], focus: ["ord", "own"] },
+    { caption: "The mental model: <b>read from the leaves up, subtract the children, find the node with the most own time, then read why</b> (rows removed, pages touched, estimate against actual).",
+      focus: ["ord", "own", "sort", "agg", "join", "cust", "hash"] },
+  ],
+});
+</script></body></html>

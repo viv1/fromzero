@@ -1,0 +1,2 @@
+$ docker restart fzv-linux-networking-zero-walk0-lab
+fzv-linux-networking-zero-walk0-lab

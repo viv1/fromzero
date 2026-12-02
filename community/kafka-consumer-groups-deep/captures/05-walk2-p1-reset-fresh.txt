@@ -1,0 +1,11 @@
+$ KCG_PREFIX=fzv-kafka-consumer-groups-deep-walk1 ./lab reset p1 --yes
+This removes this course's brokers (fzv-kafka-consumer-groups-deep-walk1-1, fzv-kafka-consumer-groups-deep-walk1-2, fzv-kafka-consumer-groups-deep-walk1-3), their volumes (every topic and group in them) and the network fzv-kafka-consumer-groups-deep-walk1-net, then starts them again.
+Your files in ~/fromzero/.fz/scratch/kafka-consumer-groups-deep/walk-p1/ws stay as they are.
+  ✓ removed the old cluster
+  starting 3 Kafka 4.4.0 brokers (about 30 s; longer the first time, while Docker downloads apache/kafka:4.4.0)…
+  ✓ 3 brokers (Kafka 4.4.0, KRaft) in containers fzv-kafka-consumer-groups-deep-walk1-1, fzv-kafka-consumer-groups-deep-walk1-2, fzv-kafka-consumer-groups-deep-walk1-3, on the network fzv-kafka-consumer-groups-deep-walk1-net (12 s)
+lib/kafka-clients-4.4.0.jar from Maven Central doesn't have the expected SHA-256, so it wasn't kept.
+  received 10,578,368 bytes; expected SHA-256 1ab07317eb6633241392449d329dbdc5d9251e6ffc4926860f42dd966e88bdf9
+  This is most often a download cut short or changed on the way (a proxy, a flaky network):
+  run the same ./lab setup again. If it fails every time, tell the course's author.
+[exit 1]

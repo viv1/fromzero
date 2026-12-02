@@ -1,0 +1,8 @@
+$ docker exec -i fzv-pg-explain-in-depth-p3 psql -U postgres -d shop <<'SQL'
+SELECT pg_stat_statements_reset();
+SQL
+   pg_stat_statements_reset    
+-------------------------------
+ 2026-11-24 16:38:48.894856+00
+(1 row)
+

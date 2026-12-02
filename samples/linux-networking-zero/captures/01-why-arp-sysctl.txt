@@ -1,0 +1,4 @@
+$ docker exec fzv-linux-networking-zero-m3-lab ip netns exec red sysctl net.ipv4.neigh.veth-red.mcast_solicit net.ipv4.neigh.veth-red.retrans_time_ms net.ipv4.neigh.veth-red.app_solicit
+net.ipv4.neigh.veth-red.mcast_solicit = 3
+net.ipv4.neigh.veth-red.retrans_time_ms = 1000
+net.ipv4.neigh.veth-red.app_solicit = 0

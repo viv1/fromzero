@@ -1,0 +1,18 @@
+$ curl -s -o /dev/null -D - -w '%{time_total}\n' http://localhost:18097/products/keep | grep -E 'HTTP|X-Cache|^0'
+HTTP/1.1 200 OK
+X-Cache-Status: STALE
+0.002088
+$ curl -s -o /dev/null -w '%{http_code} %{time_total}\n' -b session=alice http://localhost:18097/account
+504 2.004349
+$ curl -s -o /dev/null -D - -w '%{time_total}\n' http://localhost:18097/products/keep | grep -E 'HTTP|X-Cache|^0'
+HTTP/1.1 200 OK
+X-Cache-Status: STALE
+0.002104
+$ curl -s -o /dev/null -w '%{http_code} %{time_total}\n' -b session=alice http://localhost:18097/account
+504 2.004627
+$ curl -s -o /dev/null -D - -w '%{time_total}\n' http://localhost:18097/products/keep | grep -E 'HTTP|X-Cache|^0'
+HTTP/1.1 200 OK
+X-Cache-Status: STALE
+0.002575
+$ curl -s -o /dev/null -w '%{http_code} %{time_total}\n' -b session=alice http://localhost:18097/account
+504 2.002556

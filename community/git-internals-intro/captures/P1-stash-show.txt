@@ -1,0 +1,4 @@
+$ git stash show --stat
+ a.txt | 1 +
+ b.txt | 1 +
+ 2 files changed, 2 insertions(+)

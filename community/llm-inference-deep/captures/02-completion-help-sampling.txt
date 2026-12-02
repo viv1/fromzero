@@ -1,0 +1,11 @@
+$ llama/llama-completion --help 2>&1 | grep -n -i -E -- '--temp|--seed|--top-k|--top-p|--min-p|--samplers|-no-cnv|--no-display-prompt|--simple-io'
+263:--samplers SAMPLERS                     samplers that will be used for generation in the order, separated by
+267:-s,    --seed SEED                      RNG seed (default: -1, use random seed for -1)
+273:--temp, --temperature N                 temperature (default: 0.80)
+275:--top-k N                               top-k sampling (default: 40, 0 = disabled)
+277:--top-p N                               top-p sampling (default: 0.95, 1.0 = disabled)
+279:--min-p N                               min-p sampling (default: 0.05, 0.0 = disabled)
+330:--display-prompt, --no-display-prompt   whether to print prompt at generation (default: true)
+346:-cnv,  --conversation, -no-cnv, --no-conversation
+435:--simple-io                             use basic IO for better compatibility in subprocesses and limited
+440:  text generation:     llama/llama-completion -m your_model.gguf -p "I believe the meaning of life is" -n 128 -no-cnv

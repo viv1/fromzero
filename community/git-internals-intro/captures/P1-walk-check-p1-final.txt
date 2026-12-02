@@ -1,0 +1,17 @@
+$ ./lab check p1
+
+checking p1
+  [32mPASS[0m git version 2.39.3 (Apple Git-146) (2.28 or newer)
+  [32mPASS[0m ~/fromzero/.fz/scratch/git-internals-intro/design/rescue is a git repository
+  [32mPASS[0m HEAD is on branch main (refs/heads/main)
+  [32mPASS[0m main: one, two, three, then Recover notes
+  [32mPASS[0m a.txt on main holds one, two, three
+  [32mPASS[0m branch feature: f1 and f2, on top of three
+  [32mPASS[0m git stash list has the dropped stash back, as rescued stash
+  [32mPASS[0m the stash holds the a.txt edit and the new b.txt
+  [32mPASS[0m notes.txt (important notes) is committed on main
+  [32mPASS[0m ~/fromzero/.fz/scratch/git-internals-intro/design/doomed-id holds the doomed commit's id
+  [32mPASS[0m the doomed commit 4f9924f is gone from the store
+  [32mPASS[0m your folder matches main (git status is clean)
+
+[32m12/12 passed[0m

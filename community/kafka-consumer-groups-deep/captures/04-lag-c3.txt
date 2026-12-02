@@ -1,0 +1,64 @@
+$ NAME=lag-c3 timeout -s TERM 400 ./run Committer.java lag c3 after /work/lag-c3.out work.ms=10 </dev/null
+07:31:55.350 c3 processed 0
+07:31:56.050 c3 processed 0
+07:31:57.056 c3 processed 0
+07:31:58.060 c3 processed 0
+07:31:59.067 c3 processed 0
+07:31:59.595 c3 assigned [4, 5]  committed {4=14036, 5=13525}
+07:31:59.679 c3 polled 500
+07:32:04.825 c3 committed {4=14536} in 6 ms
+07:32:04.826 c3 processed 500
+07:32:04.836 c3 polled 500
+07:32:09.943 c3 committed {4=15036} in 3 ms
+07:32:09.943 c3 processed 500
+07:32:09.955 c3 polled 500
+07:32:15.081 c3 committed {4=15231, 5=13830} in 2 ms
+07:32:15.081 c3 processed 500
+07:32:15.083 c3 polled 500
+07:32:20.191 c3 committed {4=15231, 5=14330} in 2 ms
+07:32:20.191 c3 processed 500
+07:32:20.193 c3 polled 500
+07:32:25.275 c3 committed {4=15231, 5=14830} in 2 ms
+07:32:25.275 c3 processed 500
+07:32:25.278 c3 polled 500
+07:32:30.381 c3 committed {4=15328, 5=15233} in 10 ms
+07:32:30.382 c3 processed 500
+07:32:30.391 c3 polled 500
+07:32:35.486 c3 committed {4=15576, 5=15485} in 2 ms
+07:32:35.486 c3 processed 500
+07:32:35.488 c3 polled 500
+07:32:40.563 c3 committed {4=15576, 5=15985} in 2 ms
+07:32:40.563 c3 processed 500
+07:32:40.565 c3 polled 500
+07:32:45.639 c3 committed {4=15975, 5=16086} in 2 ms
+07:32:45.639 c3 processed 500
+07:32:45.641 c3 polled 500
+07:32:50.743 c3 committed {4=16257, 5=16304} in 2 ms
+07:32:50.743 c3 processed 500
+07:32:50.746 c3 polled 500
+07:32:55.823 c3 committed {4=16465, 5=16596} in 2 ms
+07:32:55.823 c3 processed 500
+07:32:55.825 c3 polled 500
+07:33:00.900 c3 committed {4=16765, 5=16796} in 2 ms
+07:33:00.900 c3 processed 500
+07:33:00.902 c3 polled 479
+07:33:05.770 c3 committed {4=17105, 5=16935} in 2 ms
+07:33:05.770 c3 processed 479
+07:33:05.773 c3 polled 500
+07:33:10.836 c3 committed {4=17266, 5=17274} in 3 ms
+07:33:10.836 c3 processed 500
+07:33:10.838 c3 polled 137
+07:33:12.225 c3 committed {4=17274, 5=17403} in 3 ms
+07:33:12.225 c3 processed 137
+07:33:12.226 c3 polled 129
+07:33:13.547 c3 committed {4=17403, 5=17403} in 2 ms
+07:33:13.547 c3 processed 129
+07:33:14.049 c3 processed 0
+07:33:15.053 c3 processed 0
+07:33:16.059 c3 processed 0
+07:33:17.065 c3 processed 0
+07:33:18.070 c3 processed 0
+07:33:19.074 c3 processed 0
+07:33:20.081 c3 processed 0
+07:33:21.093 c3 processed 0
+07:33:22.000 c3 processed 0

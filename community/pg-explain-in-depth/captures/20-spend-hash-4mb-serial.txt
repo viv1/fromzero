@@ -1,0 +1,41 @@
+$ docker exec fzv-pg-explain-in-depth-p2 psql -U postgres -d shop -c "SET max_parallel_workers_per_gather = 0" -c "SET enable_indexscan = off" -c "EXPLAIN ANALYZE SELECT customer_id, sum(total_cents) AS spent FROM orders GROUP BY customer_id ORDER BY spent DESC LIMIT 10" -c "EXPLAIN ANALYZE SELECT customer_id, sum(total_cents) AS spent FROM orders GROUP BY customer_id ORDER BY spent DESC LIMIT 10"
+SET
+SET
+                                                               QUERY PLAN                                                               
+----------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=190470.65..190470.68 rows=10 width=16) (actual time=3488.052..3488.060 rows=10.00 loops=1)
+   Buffers: shared hit=11932 read=5233, temp read=3705 written=6724
+   ->  Sort  (cost=190470.65..190917.70 rows=178819 width=16) (actual time=3488.047..3488.052 rows=10.00 loops=1)
+         Sort Key: (sum(total_cents)) DESC
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=11932 read=5233, temp read=3705 written=6724
+         ->  HashAggregate  (cost=165287.00..186606.44 rows=178819 width=16) (actual time=2593.495..3423.146 rows=199990.00 loops=1)
+               Group Key: customer_id
+               Planned Partitions: 4  Batches: 5  Memory Usage: 8249kB  Disk Usage: 31744kB
+               Buffers: shared hit=11929 read=5233, temp read=3705 written=6724
+               ->  Seq Scan on orders  (cost=0.00..37162.00 rows=2000000 width=12) (actual time=0.079..547.513 rows=2000000.00 loops=1)
+                     Buffers: shared hit=11929 read=5233
+ Planning:
+   Buffers: shared hit=128
+ Planning Time: 2.265 ms
+ Execution Time: 3505.827 ms
+(16 rows)
+
+                                                               QUERY PLAN                                                               
+----------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=190470.65..190470.68 rows=10 width=16) (actual time=3303.232..3303.242 rows=10.00 loops=1)
+   Buffers: shared hit=12023 read=5139, temp read=3705 written=6724
+   ->  Sort  (cost=190470.65..190917.70 rows=178819 width=16) (actual time=3303.228..3303.234 rows=10.00 loops=1)
+         Sort Key: (sum(total_cents)) DESC
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=12023 read=5139, temp read=3705 written=6724
+         ->  HashAggregate  (cost=165287.00..186606.44 rows=178819 width=16) (actual time=2393.986..3238.193 rows=199990.00 loops=1)
+               Group Key: customer_id
+               Planned Partitions: 4  Batches: 5  Memory Usage: 8249kB  Disk Usage: 31744kB
+               Buffers: shared hit=12023 read=5139, temp read=3705 written=6724
+               ->  Seq Scan on orders  (cost=0.00..37162.00 rows=2000000 width=12) (actual time=0.039..496.549 rows=2000000.00 loops=1)
+                     Buffers: shared hit=12023 read=5139
+ Planning Time: 0.349 ms
+ Execution Time: 3321.699 ms
+(14 rows)
+

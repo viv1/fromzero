@@ -1,0 +1,18 @@
+$ NAME=r3-se-10-w3 ./run Watcher.java r3-se-10 w3 auto.offset.reset=earliest
+05:20:01.148 w3 read 0 from []
+05:20:02.066 w3 read 0 from []
+05:20:03.071 w3 read 0 from []
+05:20:04.077 w3 read 0 from []
+05:20:04.269 w3 assigned [4, 5]  now [4, 5]
+05:20:05.010 w3 read 63 from [4, 5]
+05:20:06.000 w3 read 66 from [4, 5]
+05:20:07.020 w3 read 68 from [4, 5]
+05:20:08.012 w3 read 66 from [4, 5]
+05:20:09.002 w3 read 66 from [4, 5]
+05:20:10.018 w3 read 68 from [4, 5]
+05:20:11.009 w3 read 66 from [4, 5]
+05:20:12.003 w3 read 67 from [4, 5]
+05:20:13.020 w3 read 67 from [4, 5]
+05:20:14.010 w3 read 66 from [4, 5]
+05:20:14.335 w3 leaving the group
+05:20:14.343 w3 revoked  [4, 5]  now []

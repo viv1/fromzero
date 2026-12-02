@@ -1,0 +1,6 @@
+$ ./kafka kafka-consumer-groups --describe --group lag-2 --state
+
+Consumer group 'lag-2' has no active members.
+
+GROUP           COORDINATOR (ID)          ASSIGNMENT-STRATEGY  STATE                #MEMBERS
+lag-2           kcg-1:9092  (1)           -                    Empty                0

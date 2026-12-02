@@ -1,0 +1,16 @@
+$ EXPLAIN_DB=fzv-pg-explain-in-depth-p0 ./explaincheck p0
+
+checking p0
+  PASS docker is installed
+  PASS a container named fzv-pg-explain-in-depth-p0 exists
+  PASS fzv-pg-explain-in-depth-p0 is running
+  PASS Postgres in it answers, and a database named shop exists
+  PASS Postgres 19 (server 19.0 (Debian 19.0-1.pgdg13+1), image postgres:19.0)
+  PASS the data lives in a named volume at /var/lib/postgresql
+  PASS ~/pg-explain/sql is mounted at /sql
+  PASS shop data loaded: customers and orders (200000 2000000)
+  PASS customer 4242 still has 7 orders (7)
+  PASS an index on orders (customer_id)
+  PASS the lesson 1 query uses that index
+
+11/11 passed

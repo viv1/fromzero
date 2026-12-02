@@ -1,0 +1,76 @@
+$ NAME=st-new-s2 ./run Committer.java st-new s2 after /work/st-new-s2.out work.ms=10 auto.offset.reset=earliest group.protocol=consumer </dev/null
+07:36:10.026 s2 processed 0
+07:36:10.139 s2 assigned []  committed {}
+07:36:11.038 s2 processed 0
+07:36:12.040 s2 processed 0
+07:36:13.043 s2 processed 0
+07:36:14.045 s2 processed 0
+07:36:15.047 s2 processed 0
+07:36:16.051 s2 processed 0
+07:36:17.054 s2 processed 0
+07:36:18.058 s2 processed 0
+07:36:19.060 s2 processed 0
+07:36:20.063 s2 processed 0
+07:36:20.187 s2 assigned [3, 4, 5]  committed {3=17405, 4=17403, 5=17403}
+07:36:21.066 s2 processed 0
+07:36:22.068 s2 processed 0
+07:36:23.071 s2 processed 0
+07:36:24.073 s2 processed 0
+07:36:25.074 s2 processed 0
+07:36:26.077 s2 processed 0
+07:36:27.079 s2 processed 0
+07:36:28.083 s2 processed 0
+07:36:29.084 s2 processed 0
+07:36:30.086 s2 processed 0
+07:36:31.089 s2 processed 0
+07:36:32.091 s2 processed 0
+07:36:33.093 s2 processed 0
+07:36:34.097 s2 processed 0
+07:36:35.099 s2 processed 0
+07:36:36.001 s2 processed 0
+07:36:37.004 s2 processed 0
+07:36:38.007 s2 processed 0
+07:36:39.009 s2 processed 0
+07:36:40.012 s2 processed 0
+07:36:41.016 s2 processed 0
+07:36:42.017 s2 processed 0
+07:36:43.019 s2 processed 0
+07:36:44.021 s2 processed 0
+07:36:45.023 s2 processed 0
+07:36:46.025 s2 processed 0
+07:36:47.028 s2 processed 0
+07:36:48.032 s2 processed 0
+07:36:49.034 s2 processed 0
+07:36:50.037 s2 processed 0
+07:36:51.041 s2 processed 0
+07:36:52.045 s2 processed 0
+07:36:53.046 s2 processed 0
+07:36:54.050 s2 processed 0
+07:36:55.053 s2 processed 0
+07:36:55.251 s2 revoked  [5]
+07:36:55.356 s2 assigned []  committed {}
+07:36:56.056 s2 processed 0
+07:36:57.059 s2 processed 0
+07:36:58.061 s2 processed 0
+07:36:59.065 s2 processed 0
+07:37:00.067 s2 processed 0
+07:37:01.075 s2 processed 0
+07:37:02.081 s2 processed 0
+07:37:03.084 s2 processed 0
+07:37:04.087 s2 processed 0
+07:37:05.089 s2 processed 0
+07:37:06.092 s2 processed 0
+07:37:07.094 s2 processed 0
+07:37:08.099 s2 processed 0
+07:37:09.003 s2 processed 0
+07:37:10.005 s2 processed 0
+07:37:11.011 s2 processed 0
+07:37:12.013 s2 processed 0
+07:37:13.017 s2 processed 0
+07:37:14.020 s2 processed 0
+07:37:15.026 s2 processed 0
+07:37:15.433 s2 assigned [5]  committed {5=17403}
+07:37:16.028 s2 processed 0
+07:37:17.030 s2 processed 0
+07:37:17.437 s2 leaving the group
+07:37:17.447 s2 revoked  [3, 4, 5]

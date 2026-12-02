@@ -1,0 +1,12 @@
+$ docker exec fzv-linux-networking-zero-m3-lab ip netns exec red tcpdump -n -l -i veth-red
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on veth-red, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+14:10:41.761293 ARP, Request who-has 10.0.0.9 tell 10.0.0.1, length 28
+14:10:41.851072 IP6 fe80::d879:75ff:fe6a:dd67 > ff02::2: ICMP6, router solicitation, length 16
+14:10:41.851066 IP6 fe80::e073:34ff:fe06:a19e > ff02::2: ICMP6, router solicitation, length 16
+14:10:42.811075 ARP, Request who-has 10.0.0.9 tell 10.0.0.1, length 28
+14:10:43.835065 ARP, Request who-has 10.0.0.9 tell 10.0.0.1, length 28
+
+5 packets captured
+5 packets received by filter
+0 packets dropped by kernel

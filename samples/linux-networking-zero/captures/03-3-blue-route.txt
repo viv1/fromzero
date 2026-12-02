@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m3-lab bash -c 'ip -n blue route'
+10.0.1.0/24 dev veth-blue proto kernel scope link src 10.0.1.2 

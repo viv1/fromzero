@@ -1,0 +1,16 @@
+name: Idea
+description: Something you wanted to do and couldn't
+labels: [idea]
+body:
+  - type: textarea
+    id: want
+    attributes:
+      label: What were you trying to do?
+    validations: { required: true }
+  - type: textarea
+    id: how
+    attributes:
+      label: How do you picture it working?
+  - type: markdown
+    attributes:
+      value: Check ROADMAP.md first; if it's listed there, say what would make it useful to you.

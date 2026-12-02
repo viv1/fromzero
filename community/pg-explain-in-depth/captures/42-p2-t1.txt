@@ -1,0 +1,101 @@
+$ docker exec -i fzv-pg-explain-in-depth-w2 psql -U postgres -d shop <<'E'
+UPDATE orders SET status = 'shipped' WHERE status = 'pending' AND created_at < '2026-12-20';
+EXPLAIN ANALYZE SELECT o.id, o.created_at, c.email FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending';
+EXPLAIN ANALYZE SELECT o.id, o.created_at, c.email FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending';
+SELECT n_mod_since_analyze, last_autoanalyze FROM pg_stat_user_tables WHERE relname = 'orders';
+VACUUM ANALYZE orders;
+EXPLAIN ANALYZE SELECT o.id, o.created_at, c.email FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending';
+EXPLAIN ANALYZE SELECT o.id, o.created_at, c.email FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending';
+E
+UPDATE 59395
+                                                                           QUERY PLAN                                                                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Hash Join  (cost=20271.37..30084.36 rows=58899 width=38) (actual time=2978.242..3146.174 rows=211.00 loops=1)
+   Hash Cond: (c.id = o.customer_id)
+   Buffers: shared hit=20 read=20375 dirtied=16129 written=14042
+   ->  Seq Scan on customers c  (cost=0.00..5974.00 rows=200000 width=30) (actual time=46.397..145.019 rows=200000.00 loops=1)
+         Buffers: shared read=3974 written=2752
+   ->  Hash  (cost=19535.13..19535.13 rows=58899 width=24) (actual time=2929.744..2929.747 rows=211.00 loops=1)
+         Buckets: 65536  Batches: 1  Memory Usage: 524kB
+         Buffers: shared hit=20 read=16401 dirtied=16129 written=11290
+         ->  Bitmap Heap Scan on orders o  (cost=1636.89..19535.13 rows=58899 width=24) (actual time=2925.630..2929.549 rows=211.00 loops=1)
+               Recheck Cond: (status = 'pending'::text)
+               Heap Blocks: exact=16187
+               Buffers: shared hit=20 read=16401 dirtied=16129 written=11290
+               ->  Bitmap Index Scan on orders_status_created_at_idx  (cost=0.00..1622.17 rows=58899 width=0) (actual time=20.073..20.074 rows=59606.00 loops=1)
+                     Index Cond: (status = 'pending'::text)
+                     Index Searches: 1
+                     Buffers: shared hit=2 read=230
+ Planning:
+   Buffers: shared hit=90 read=15 dirtied=3 written=7
+ Planning Time: 2.908 ms
+ Execution Time: 3146.418 ms
+(20 rows)
+
+                                                                           QUERY PLAN                                                                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Hash Join  (cost=20271.37..30084.36 rows=58899 width=38) (actual time=1134.496..1371.159 rows=211.00 loops=1)
+   Hash Cond: (c.id = o.customer_id)
+   Buffers: shared hit=88 read=20305 written=13733
+   ->  Seq Scan on customers c  (cost=0.00..5974.00 rows=200000 width=30) (actual time=146.276..314.135 rows=200000.00 loops=1)
+         Buffers: shared hit=78 read=3896 written=1699
+   ->  Hash  (cost=19535.13..19535.13 rows=58899 width=24) (actual time=986.478..986.481 rows=211.00 loops=1)
+         Buckets: 65536  Batches: 1  Memory Usage: 524kB
+         Buffers: shared hit=10 read=16409 written=12034
+         ->  Bitmap Heap Scan on orders o  (cost=1636.89..19535.13 rows=58899 width=24) (actual time=985.346..986.332 rows=211.00 loops=1)
+               Recheck Cond: (status = 'pending'::text)
+               Heap Blocks: exact=16187
+               Buffers: shared hit=10 read=16409 written=12034
+               ->  Bitmap Index Scan on orders_status_created_at_idx  (cost=0.00..1622.17 rows=58899 width=0) (actual time=58.789..58.790 rows=59606.00 loops=1)
+                     Index Cond: (status = 'pending'::text)
+                     Index Searches: 1
+                     Buffers: shared hit=1 read=231 written=132
+ Planning:
+   Buffers: shared hit=11 read=7
+ Planning Time: 41.455 ms
+ Execution Time: 1371.877 ms
+(20 rows)
+
+ n_mod_since_analyze | last_autoanalyze 
+---------------------+------------------
+               59395 | 
+(1 row)
+
+VACUUM
+                                                                      QUERY PLAN                                                                       
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=0.85..2074.38 rows=200 width=38) (actual time=0.161..13.017 rows=211.00 loops=1)
+   Buffers: shared hit=684 read=224
+   ->  Index Scan using orders_status_created_at_idx on orders o  (cost=0.43..466.88 rows=200 width=24) (actual time=0.104..0.526 rows=211.00 loops=1)
+         Index Cond: (status = 'pending'::text)
+         Index Searches: 1
+         Buffers: shared hit=54 read=10
+   ->  Index Scan using customers_pkey on customers c  (cost=0.42..8.04 rows=1 width=30) (actual time=0.057..0.057 rows=1.00 loops=211)
+         Index Cond: (id = o.customer_id)
+         Index Searches: 211
+         Buffers: shared hit=630 read=214
+ Planning:
+   Buffers: shared hit=27 read=10
+ Planning Time: 1.422 ms
+ Execution Time: 13.123 ms
+(14 rows)
+
+                                                                      QUERY PLAN                                                                       
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=0.85..2074.38 rows=200 width=38) (actual time=0.070..2.031 rows=211.00 loops=1)
+   Buffers: shared hit=908
+   ->  Index Scan using orders_status_created_at_idx on orders o  (cost=0.43..466.88 rows=200 width=24) (actual time=0.049..0.272 rows=211.00 loops=1)
+         Index Cond: (status = 'pending'::text)
+         Index Searches: 1
+         Buffers: shared hit=64
+   ->  Index Scan using customers_pkey on customers c  (cost=0.42..8.04 rows=1 width=30) (actual time=0.007..0.007 rows=1.00 loops=211)
+         Index Cond: (id = o.customer_id)
+         Index Searches: 211
+         Buffers: shared hit=844
+ Planning:
+   Buffers: shared hit=16
+ Planning Time: 0.584 ms
+ Execution Time: 2.119 ms
+(14 rows)
+
+[exit 0]

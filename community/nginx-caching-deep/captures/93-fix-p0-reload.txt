@@ -1,0 +1,5 @@
+$ docker exec cache-nginx nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+$ docker exec cache-nginx nginx -s reload
+2026/12/02 10:04:02 [notice] 115#115: signal process started

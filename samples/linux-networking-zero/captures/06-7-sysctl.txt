@@ -1,0 +1,5 @@
+$ docker exec fzv-linux-networking-zero-m6-lab bash -c 'ip netns exec red sysctl net.ipv4.tcp_syn_retries net.ipv4.tcp_fin_timeout net.ipv4.tcp_synack_retries net.ipv4.tcp_syn_linear_timeouts'
+net.ipv4.tcp_syn_retries = 6
+net.ipv4.tcp_fin_timeout = 60
+net.ipv4.tcp_synack_retries = 5
+net.ipv4.tcp_syn_linear_timeouts = 4

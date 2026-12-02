@@ -1,0 +1,10 @@
+$ ./lab reset p0 --yes
+This removes this course's brokers (fzv-kafka-consumer-groups-deep-walk0-1, fzv-kafka-consumer-groups-deep-walk0-2, fzv-kafka-consumer-groups-deep-walk0-3), their volumes (every topic and group in them) and the network fzv-kafka-consumer-groups-deep-walk0-net, then starts them again.
+Your files in ~/fromzero/.fz/scratch/kafka-consumer-groups-deep/walk-p0/kafka-groups stay as they are.
+  ✓ removed the old cluster
+  starting 3 Kafka 4.4.0 brokers (about 30 s; longer the first time, while Docker downloads apache/kafka:4.4.0)…
+  ✓ 3 brokers (Kafka 4.4.0, KRaft) in containers fzv-kafka-consumer-groups-deep-walk0-1, fzv-kafka-consumer-groups-deep-walk0-2, fzv-kafka-consumer-groups-deep-walk0-3, on the network fzv-kafka-consumer-groups-deep-walk0-net (11 s)
+  ✓ lib/: kafka-clients 4.4.0 and its logger, SHA-256 checked (kept the ones you had)
+  ✓ ./run (your Java programs, in a JDK 25 container) and ./kafka (Kafka's tools, in a broker)
+
+reset to the start of p0 in 13 s

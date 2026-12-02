@@ -1,0 +1,19 @@
+$ EXPLAIN_DB=fzv-pg-explain-in-depth-p3 ./explaincheck p3
+
+checking p3
+  PASS docker is installed
+  PASS a container named fzv-pg-explain-in-depth-p3 exists
+  PASS fzv-pg-explain-in-depth-p3 is running
+  PASS Postgres in it answers, and a database named shop exists
+  PASS pg_stat_statements is loaded when the server starts
+  PASS and the extension exists in shop
+  PASS statements over 250 ms go to the log (log_min_duration_statement = 250ms)
+  PASS the app's files are in ~/pg-explain/sql/app (all 3)
+  PASS pg_stat_statements has seen the app run (101189 logins)
+  PASS login.sql finds the customer through an index, not a Seq Scan
+  PASS and still finds the right customer by lower(email) (4242)
+  PASS daily-report.sql gives the same answer as the original query (for 7 November, 30 and 31 October)
+  PASS and no longer reads the whole orders table
+  PASS report.md has a section for login.sql and for daily-report.sql, with numbers in ms
+
+14/14 passed

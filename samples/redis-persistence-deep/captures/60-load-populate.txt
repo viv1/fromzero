@@ -1,0 +1,13 @@
+$ docker exec demo redis-benchmark -q -t set -n 5000000 -r 5000000 -d 100 -P 50
+SET: 1369112.88 requests per second, p50=1.671 msec
+docker exec $N redis-benchmark -q -t set -n 5000000 -r 5000000 -d 100 -P 50 2  0.03s user 0.01s system 1% cpu 3.730 total
+tr '\r' '\n'  0.00s user 0.00s system 0% cpu 3.730 total
+$ docker exec demo redis-cli DBSIZE
+3160831
+$ docker exec demo redis-cli INFO memory | grep used_memory_human
+used_memory_human:506.01M
+$ docker exec demo ls -l /data/appendonlydir
+total 703140
+-rw------- 1 redis redis        89 Nov 26 10:42 appendonly.aof.1.base.rdb
+-rw------- 1 redis redis 720000023 Nov 26 10:42 appendonly.aof.1.incr.aof
+-rw------- 1 redis redis       102 Nov 26 10:42 appendonly.aof.manifest

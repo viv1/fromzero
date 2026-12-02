@@ -1,0 +1,5 @@
+#!/bin/sh
+# ./run-ts File.java [args]: ./run (the script ./lab setup p0 writes), with a time (HH:mm:ss.SSS) at the start of
+# each of the Kafka client's own log lines. Put it next to ./run. LOG=info ./run-ts ... shows the INFO lines too.
+cd "$(dirname "$0")" || exit 1
+exec sh -c "$(sed 's/ java -D/ java -Dorg.slf4j.simpleLogger.showDateTime=true -Dorg.slf4j.simpleLogger.dateTimeFormat=HH:mm:ss.SSS -D/' run)" ./run "$@"

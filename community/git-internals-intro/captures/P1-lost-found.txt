@@ -1,0 +1,2 @@
+$ git fsck --lost-found
+dangling blob 1e60a8aaab0441e0d37da0add56720cbf0ef1782

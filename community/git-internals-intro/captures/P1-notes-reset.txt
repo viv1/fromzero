@@ -1,0 +1,2 @@
+$ git reset --hard
+HEAD is now at a2e7ddb three

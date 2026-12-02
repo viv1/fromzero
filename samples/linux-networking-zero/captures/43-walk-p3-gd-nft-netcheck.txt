@@ -1,0 +1,7 @@
+$ ./on netcheck/netcheck red web.lab 8080
+ok      name    web.lab is 10.0.2.2
+ok      route   red sends it to router (10.0.1.1)
+ok      link    10.0.2.2 (blue) answers on its link
+ok      back    blue has a route back to 10.0.1.2
+ok      firewall no DROP or REJECT rule caught them
+BROKEN  unknown: curl: Connection timed out after 5002 milliseconds

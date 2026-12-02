@@ -1,0 +1,44 @@
+$ docker exec fzv-pg-explain-in-depth-p1 psql -U postgres -d shop -c "EXPLAIN ANALYZE SELECT c.country, count(*) AS orders, sum(o.total_cents) AS revenue_cents FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.created_at >= '2026-10-01' AND o.created_at < '2026-11-01' GROUP BY c.country ORDER BY revenue_cents DESC"
+                                                                                        QUERY PLAN                                                                                        
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=34924.03..34924.05 rows=8 width=19) (actual time=269.744..283.281 rows=8.00 loops=1)
+   Sort Key: (sum(o.total_cents)) DESC
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=15895 read=2651
+   ->  Finalize GroupAggregate  (cost=34921.47..34923.91 rows=8 width=19) (actual time=269.658..283.221 rows=8.00 loops=1)
+         Group Key: c.country
+         Buffers: shared hit=15892 read=2651
+         ->  Gather Merge  (cost=34921.47..34923.69 rows=19 width=19) (actual time=269.632..283.183 rows=24.00 loops=1)
+               Workers Planned: 2
+               Workers Launched: 2
+               Buffers: shared hit=15892 read=2651
+               ->  Sort  (cost=33921.45..33921.47 rows=8 width=19) (actual time=258.876..258.883 rows=8.00 loops=3)
+                     Sort Key: c.country
+                     Sort Method: quicksort  Memory: 25kB
+                     Buffers: shared hit=15892 read=2651
+                     Worker 0:  Sort Method: quicksort  Memory: 25kB
+                     Worker 1:  Sort Method: quicksort  Memory: 25kB
+                     ->  Partial HashAggregate  (cost=33921.25..33921.33 rows=8 width=19) (actual time=258.757..258.767 rows=8.00 loops=3)
+                           Group Key: c.country
+                           Batches: 1  Memory Usage: 32kB
+                           Buffers: shared hit=15876 read=2651
+                           Worker 0:  Batches: 1  Memory Usage: 32kB
+                           Worker 1:  Batches: 1  Memory Usage: 32kB
+                           ->  Parallel Hash Join  (cost=4507.06..33738.14 rows=24414 width=7) (actual time=211.076..247.875 rows=18995.67 loops=3)
+                                 Hash Cond: (o.customer_id = c.id)
+                                 Buffers: shared hit=15876 read=2651
+                                 ->  Parallel Seq Scan on orders o  (cost=0.00..29167.00 rows=24414 width=12) (actual time=134.260..150.751 rows=18995.67 loops=3)
+                                       Filter: ((created_at >= '2026-10-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-11-01 00:00:00+00'::timestamp with time zone))
+                                       Rows Removed by Filter: 647671
+                                       Buffers: shared hit=14016 read=2651
+                                 ->  Parallel Hash  (cost=3036.47..3036.47 rows=117647 width=11) (actual time=75.223..75.224 rows=66666.67 loops=3)
+                                       Buckets: 262144  Batches: 1  Memory Usage: 11488kB
+                                       Buffers: shared hit=1860
+                                       ->  Parallel Seq Scan on customers c  (cost=0.00..3036.47 rows=117647 width=11) (actual time=0.054..24.930 rows=66666.67 loops=3)
+                                             Buffers: shared hit=1860
+ Planning:
+   Buffers: shared hit=181
+ Planning Time: 2.242 ms
+ Execution Time: 283.663 ms
+(39 rows)
+

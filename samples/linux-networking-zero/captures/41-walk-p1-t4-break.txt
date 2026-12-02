@@ -1,0 +1,1 @@
+$ ./on 'ip -n blue route del default'

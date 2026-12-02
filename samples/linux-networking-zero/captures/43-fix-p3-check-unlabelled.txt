@@ -1,0 +1,51 @@
+$ sed 's/^LABEL = .*/LABEL = "fromzero.course=another-course"/' lab > lab-lookalike; NETLAB=fzv-linux-networking-zero-fix-lab ./lab-lookalike check p3
+# the container has fromzero.course=linux-networking-zero; this copy of the script asks for another value, so to it the container is an unlabelled lookalike
+
+checking p3
+  PASS docker is installed
+  PASS Docker is running
+  PASS a container named fzv-linux-networking-zero-fix-lab exists
+  PASS fzv-linux-networking-zero-fix-lab is running
+  PASS dnsmasq is installed in netlab
+  PASS namespace red exists
+  PASS lo is up in red
+  PASS namespace green exists
+  PASS lo is up in green
+  PASS namespace router exists
+  PASS lo is up in router
+  PASS namespace blue exists
+  PASS lo is up in blue
+  PASS veth-red is in red
+  PASS veth-red has 10.0.1.2/24
+  PASS veth-red is up, with its other end up too (LOWER_UP)
+  PASS veth-green is in green
+  PASS veth-green has 10.0.1.3/24
+  PASS veth-green is up, with its other end up too (LOWER_UP)
+  PASS veth-router is in router
+  PASS veth-router has 10.0.1.1/24
+  PASS veth-router is up, with its other end up too (LOWER_UP)
+  PASS r-blue is in router
+  PASS r-blue has 10.0.2.1/24
+  PASS r-blue is up, with its other end up too (LOWER_UP)
+  PASS veth-blue is in blue
+  PASS veth-blue has 10.0.2.2/24
+  PASS veth-blue is up, with its other end up too (LOWER_UP)
+  PASS namespace switch exists
+  PASS sw-red is plugged into br0 and up
+  PASS sw-green is plugged into br0 and up
+  PASS sw-router is plugged into br0 and up
+  PASS red's default route goes via 10.0.1.1
+  PASS green's default route goes via 10.0.1.1
+  PASS blue's default route goes via 10.0.2.1
+  PASS router forwards packets
+  PASS red's resolv.conf names 10.0.1.3 (green)
+  PASS green's DNS server answers web.lab with 10.0.2.2
+  PASS red gets hello from http://web.lab:8080/
+  PASS p3.sh is in your workspace
+  PASS p3.sh starts clean, builds the lab and starts both services
+  PASS netcheck/netcheck is in your workspace and executable
+  FAIL fzv-linux-networking-zero-fix-lab has the label fromzero.course=another-course (the checker breaks only a lab container it knows)
+       the checker won't break the network in a container without the label; nothing was changed. If it's your lab, start a new one with the label (Practical 0, task 2: docker rm -f fzv-linux-networking-zero-fix-lab, then the docker run with --label), or point the lab script at another: NETLAB=<name> ./lab check p3
+
+42/43 passed
+[exit 1]

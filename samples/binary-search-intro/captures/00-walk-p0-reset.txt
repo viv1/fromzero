@@ -1,0 +1,8 @@
+$ ./lab reset p0 --yes
+This moves your bsearch.py, rounds.py into a new folder before-reset-<date>/ (nothing is deleted).
+Your other files in ~/fromzero/.fz/scratch/binary-search-intro/walk-p0/binary-search-intro stay as they are.
+  ✓ moved your bsearch.py, rounds.py into before-reset-20261128-161310/
+  ✓ Python 3.13.5 (3.9 or newer)
+  ✓ nothing to download: you write every file of this course yourself
+
+reset to the start of p0. Next: write bsearch.py (task 2), then ./lab check p0

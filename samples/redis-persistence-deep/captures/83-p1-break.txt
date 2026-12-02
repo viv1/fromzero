@@ -1,0 +1,40 @@
+$ docker stop redis-persist
+$ docker run --rm -v redis-persist-data:/data redis:8.10.3 sh -c "cd /data/appendonlydir && ls -l && truncate -s -3 appendonly.aof.*.incr.aof"
+total 233400
+-rw------- 1 redis redis 227525226 Nov 26 10:59 appendonly.aof.1.base.rdb
+-rw------- 1 redis redis  11458621 Nov 26 11:02 appendonly.aof.1.incr.aof
+-rw------- 1 redis redis       120 Nov 26 11:02 appendonly.aof.manifest
+$ docker start redis-persist
+$ docker logs redis-persist 2>&1 | tail -n 8
+1:M 26 Nov 2026 11:02:35.239 * DB loaded from base file appendonly.aof.1.base.rdb: 0.923 seconds
+1:M 26 Nov 2026 11:02:35.313 # !!! Warning: short read while loading the AOF file appendonly.aof.1.incr.aof!!!
+1:M 26 Nov 2026 11:02:35.313 # !!! Truncating the AOF appendonly.aof.1.incr.aof at offset 11458576 !!!
+1:M 26 Nov 2026 11:02:35.313 # AOF appendonlydir/appendonly.aof.1.incr.aof loaded anyway because aof-load-truncated is enabled
+1:M 26 Nov 2026 11:02:35.313 * DB loaded from incr file appendonly.aof.1.incr.aof: 0.074 seconds
+1:M 26 Nov 2026 11:02:35.313 * DB loaded from append only file: 0.997 seconds
+1:M 26 Nov 2026 11:02:35.314 * Ready to accept connections tcp
+$ docker stop redis-persist
+$ docker run --rm -v redis-persist-data:/data redis:8.10.3 sh -c 'echo garbage >> "/data/appendonlydir/$(ls /data/appendonlydir | grep "[0-9].incr.aof$")"'
+$ docker start redis-persist
+$ docker ps -a --filter name=redis-persist --format "{{.Names}} {{.Status}}"
+redis-persist Exited (1) 2 seconds ago
+$ docker logs redis-persist 2>&1 | tail -n 3
+1:M 26 Nov 2026 11:05:14.564 * DB loaded from base file appendonly.aof.1.base.rdb: 0.844 seconds
+1:M 26 Nov 2026 11:05:14.630 # Bad file format reading the append only file appendonlydir/appendonly.aof.1.incr.aof at offset 11458576.          make a backup of your AOF file, then use ./redis-check-aof --fix <filename.manifest>.          Alternatively you can set the 'aof-load-corrupt-tail-max-size' configuration option to 8 and restart the server.
+1:M 26 Nov 2026 11:05:14.630 * <search> LOAD end ok=false
+$ docker run --rm -v redis-persist-data:/data --entrypoint redis-check-aof redis:8.10.3 /data/appendonlydir/appendonly.aof.manifest | tail -n 3
+AOF appendonly.aof.1.incr.aof format error
+AOF analyzed: filename=appendonly.aof.1.incr.aof, size=11458584, ok_up_to=11458576, ok_up_to_line=1699851, diff=8
+AOF appendonly.aof.1.incr.aof is not valid. Use the --fix option to try fixing it.
+$ docker run --rm -v redis-persist-data:/data redis:8.10.3 tar -C /data -czf - appendonlydir > aof-backup.tgz
+$ ls -l aof-backup.tgz
+9578045 aof-backup.tgz
+$ docker run --rm -it -v redis-persist-data:/data --entrypoint redis-check-aof redis:8.10.3 --fix /data/appendonlydir/appendonly.aof.manifest   (typed y)
+AOF analyzed: filename=appendonly.aof.1.incr.aof, size=11458584, ok_up_to=11458576, ok_up_to_line=1699851, diff=8
+This will shrink the AOF appendonly.aof.1.incr.aof from 11458584 bytes, with 8 bytes, to 11458576 bytes
+Continue? [y/N]: Successfully truncated AOF appendonly.aof.1.incr.aof
+All AOF files and manifest are valid
+
+$ docker start redis-persist
+$ docker exec redis-persist redis-cli DBSIZE
+1896053

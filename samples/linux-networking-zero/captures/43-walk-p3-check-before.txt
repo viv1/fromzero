@@ -1,0 +1,35 @@
+$ ./lab check p3
+
+checking p3
+  PASS docker is installed
+  PASS Docker is running
+  PASS a container named fzv-linux-networking-zero-walk3-lab exists
+  PASS fzv-linux-networking-zero-walk3-lab is running
+  PASS dnsmasq is installed in netlab
+  PASS namespace red exists
+  PASS lo is up in red
+  PASS namespace green exists
+  PASS lo is up in green
+  FAIL namespace router exists
+       p3.sh: ip netns add router
+  PASS namespace blue exists
+  PASS lo is up in blue
+  PASS veth-red is in red
+  FAIL veth-red has 10.0.1.2/24
+       ip -n red addr add 10.0.1.2/24 dev veth-red
+  PASS veth-red is up, with its other end up too (LOWER_UP)
+  PASS veth-green is in green
+  FAIL veth-green has 10.0.1.3/24
+       ip -n green addr add 10.0.1.3/24 dev veth-green
+  PASS veth-green is up, with its other end up too (LOWER_UP)
+  PASS veth-blue is in blue
+  FAIL veth-blue has 10.0.2.2/24
+       ip -n blue addr add 10.0.2.2/24 dev veth-blue
+  PASS veth-blue is up, with its other end up too (LOWER_UP)
+  PASS namespace switch exists
+  PASS sw-red is plugged into br0 and up
+  PASS sw-green is plugged into br0 and up
+  FAIL sw-router is plugged into br0 and up
+       ip -n switch link set sw-router master br0; ip -n switch link set sw-router up
+
+20/25 passed

@@ -1,0 +1,10 @@
+$ git gc; git cat-file -t $(cat ../doomed-id); git count-objects -v
+commit
+count: 0
+size: 0
+in-pack: 27
+packs: 1
+size-pack: 3
+prune-packable: 0
+garbage: 0
+size-garbage: 0

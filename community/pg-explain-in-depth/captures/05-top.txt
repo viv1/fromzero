@@ -1,0 +1,9 @@
+$ docker exec fzv-pg-explain-in-depth-p2 psql -U postgres -d shop -c "SELECT calls, round(total_exec_time) AS total_ms, round(mean_exec_time::numeric, 1) AS mean_ms, left(query, 50) AS query FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 5;"
+ calls | total_ms | mean_ms |                       query                        
+-------+----------+---------+----------------------------------------------------
+   249 |    73801 |   296.4 | SELECT c.country, count(*) AS orders, sum(o.total_
+ 12457 |    21848 |     1.8 | SELECT id, status, total_cents, created_at FROM or
+  1086 |     5377 |     5.0 | SELECT o.id, o.created_at, c.email FROM orders o J
+     1 |        0 |     0.3 | SELECT pg_stat_statements_reset()
+(4 rows)
+

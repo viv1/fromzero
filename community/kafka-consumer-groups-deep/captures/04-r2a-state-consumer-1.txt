@@ -1,0 +1,48 @@
+$ ./state.sh st-new-1 group.protocol=consumer
+start w3:
+04:25:53.129
+04:25:53.134  GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new-1 kcg-3:9092 (3) uniform Stable 2 04:25:56.847
+04:25:56.850  Warning: Consumer group 'st-new-1' is rebalancing. GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new-1 kcg-3:9092 (3) uniform Reconciling 3 04:25:59.423
+04:25:59.426  Warning: Consumer group 'st-new-1' is rebalancing. GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new-1 kcg-3:9092 (3) uniform Reconciling 3 04:26:01.947
+04:26:01.949  GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new-1 kcg-3:9092 (3) uniform Stable 3 04:26:04.602
+04:26:04.605  GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new-1 kcg-3:9092 (3) uniform Stable 3 04:26:07.251
+04:26:07.253  GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new-1 kcg-3:9092 (3) uniform Stable 3 04:26:09.809
+04:26:09.811  GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new-1 kcg-3:9092 (3) uniform Stable 3 04:26:12.310
+stop w3:
+04:26:13.133
+04:26:12.312  Warning: Consumer group 'st-new-1' is rebalancing. GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new-1 kcg-3:9092 (3) uniform Assigning 2 04:26:15.002
+04:26:15.003  Warning: Consumer group 'st-new-1' is rebalancing. GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new-1 kcg-3:9092 (3) uniform Reconciling 2 04:26:17.701
+04:26:17.704  GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new-1 kcg-3:9092 (3) uniform Stable 2 04:26:20.958
+04:26:20.959  GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new-1 kcg-3:9092 (3) uniform Stable 2 04:26:23.388
+04:26:23.391  GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new-1 kcg-3:9092 (3) uniform Stable 2 04:26:25.891
+04:26:25.895  GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new-1 kcg-3:9092 (3) uniform Stable 2 04:26:28.400
+04:26:28.402  GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new-1 kcg-3:9092 (3) uniform Stable 2 04:26:30.836
+04:26:30.839  GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new-1 kcg-3:9092 (3) uniform Stable 2 04:26:33.668
+04:26:33.671  GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new-1 kcg-3:9092 (3) uniform Stable 2 04:26:36.702
+04:26:36.703  GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new-1 kcg-3:9092 (3) uniform Stable 2 04:26:39.296
+04:26:39.298  GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new-1 kcg-3:9092 (3) uniform Stable 2 04:26:41.808
+04:26:41.811  GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new-1 kcg-3:9092 (3) uniform Stable 2 04:26:44.387
+04:26:44.389  GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new-1 kcg-3:9092 (3) uniform Stable 2 04:26:46.963
+04:26:46.966  GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new-1 kcg-3:9092 (3) uniform Stable 2 04:26:49.645
+04:26:49.647  GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new-1 kcg-3:9092 (3) uniform Stable 2 04:26:52.093
+04:26:52.095  GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new-1 kcg-3:9092 (3) uniform Stable 2 04:26:54.638
+04:26:54.640  GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new-1 kcg-3:9092 (3) uniform Stable 2 04:26:57.228
+--- member logs, assigned/revoked:
+1:04:25:40.939 w1 assigned [0, 1, 2, 3, 4, 5]  now [0, 1, 2, 3, 4, 5]
+1:04:25:42.652 s2 assigned []  committed {}
+7:04:25:45.961 w1 revoked  [3, 4, 5]  now [0, 1, 2]
+8:04:25:45.980 w1 assigned []  now [0, 1, 2]
+7:04:25:47.693 s2 assigned [3, 4, 5]  committed {3=47444, 4=47444, 5=47444}
+1:04:25:56.735 w3 assigned []  now []
+736:04:25:57.713 s2 revoked  [5]
+739:04:25:57.752 s2 assigned []  committed {}
+24:04:26:00.996 w1 revoked  [2]  now [0, 1]
+25:04:26:00.999 w1 assigned []  now [0, 1]
+7:04:26:01.764 w3 assigned [2, 5]  now [2, 5]
+21:04:26:13.184 w3 revoked  [2, 5]  now []
+42:04:26:16.053 w1 assigned [5]  now [0, 1, 5]
+2090:04:26:17.780 s2 assigned [2]  committed {2=47898}
+--- stop w1 and s2:
+04:26:57.241
+04:26:57.615
+ Consumer group 'st-new-1' has no active members. GROUP COORDINATOR (ID) ASSIGNMENT-STRATEGY STATE #MEMBERS st-new-1 kcg-3:9092 (3) uniform Empty 0 

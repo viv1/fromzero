@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What really happens when you run curl</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+const card = (id, x, y, label, lines, tone, w) => ({ id, kind: "obj", x, y, w: w || 280, h: 30 + 15 * lines.length, label, lines, tone });
+Stage.run({
+  title: "One curl, from name to answer",
+  w: 960, h: 500,
+  prompt: "root@netlab:/#",
+  steps: [
+    { caption: "Red runs <code>curl http://web.lab:8080/</code>. On the same switch: green runs a <b>DNS server</b>, blue runs the web service. Red knows neither address yet.",
+      cmd: "ip netns exec red curl -sS http://web.lab:8080/",
+      add: [{ id: "red", kind: "node", x: 30, y: 180, w: 220, h: 110, label: "red  10.0.0.1", tone: "bad" },
+            { id: "green", kind: "node", x: 700, y: 40, w: 230, h: 110, label: "green  10.0.0.3  DNS", tone: "#2f9e6b" },
+            { id: "blue", kind: "node", x: 700, y: 320, w: 230, h: 110, label: "blue  10.0.0.2  :8080", tone: "svc" },
+            card("steps", 290, 20, "red's questions", ["1 name?"], "pvc", 300)] },
+    { caption: "<b>1 · Which address?</b> The resolver reads <code>/etc/nsswitch.conf</code> (<code>hosts: files dns</code>): <code>/etc/hosts</code> has no <code>web.lab</code>, so it asks the DNS server in <code>/etc/resolv.conf</code>, <code>10.0.0.3</code>.",
+      add: [card("res", 30, 320, "red's resolver", ["/etc/hosts: no web.lab", "resolv.conf: nameserver 10.0.0.3"], "cm", 300)] },
+    { caption: "<b>2 · Which way?</b> <code>10.0.0.3</code> is in red's <code>10.0.0.0/24</code>: on the link. <b>3 · Who on the link?</b> ARP: \"who has 10.0.0.3?\", and green answers with its MAC.",
+      update: [{ id: "steps", lines: ["1 name? ask 10.0.0.3", "2 route: on link", "3 ARP 10.0.0.3: 82:3d:76:.."], h: 75 }],
+      flows: [{ from: "red", to: "green", n: 1, color: "warn" }, { from: "green", to: "red", n: 1, color: "#2f9e6b" }] },
+    { caption: "The DNS question goes to <b>UDP port 53</b>: <code>A? web.lab</code> (and <code>AAAA?</code> for IPv6). Green answers <code>A 10.0.0.2</code>. Now red has the address.",
+      update: [{ id: "steps", lines: ["1 name: web.lab = 10.0.0.2", "2 route: on link", "3 ARP 10.0.0.3: 82:3d:76:.."] },
+               { id: "res", lines: ["A? web.lab -> 10.0.0.2", "(AAAA? -> Refused)"] }],
+      flows: [{ from: "red", to: "green", n: 2, color: "deploy" }, { from: "green", to: "red", n: 1, color: "#2f9e6b" }] },
+    { caption: "Again for blue: <code>10.0.0.2</code> is on the link, so another ARP finds blue's MAC.",
+      update: [{ id: "steps", h: 90, lines: ["1 name: web.lab = 10.0.0.2", "2 route: on link", "3 ARP 10.0.0.3, then 10.0.0.2", "4 firewall?"] }],
+      flows: [{ from: "red", to: "blue", n: 1, color: "warn" }, { from: "blue", to: "red", n: 1, color: "svc" }] },
+    { caption: "<b>4 · Let through? 5 · Listening?</b> The handshake: <code>[S]</code>, <code>[S.]</code>, <code>[.]</code>. No rule dropped it, and blue's kernel had a socket on 8080.",
+      update: [{ id: "steps", h: 105, lines: ["1 name: web.lab = 10.0.0.2", "2 route: on link", "3 ARP 10.0.0.3, then 10.0.0.2", "4 firewall: let through", "5 port 8080: [S] [S.] [.]"] }],
+      flows: [{ from: "red", to: "blue", n: 2, color: "deploy" }, { from: "blue", to: "red", n: 1, color: "svc" }] },
+    { caption: "<b>6 · Does the program answer?</b> Red sends <code>GET /</code> (76 bytes); the program on blue sends back <code>HTTP/1.0 200 OK</code> and <code>hello</code> (44 bytes). Then both sides close.",
+      update: [{ id: "steps", h: 120, lines: ["1 name: web.lab = 10.0.0.2", "2 route: on link", "3 ARP 10.0.0.3, then 10.0.0.2", "4 firewall: let through", "5 port 8080: [S] [S.] [.]", "6 GET / -> 200 OK hello"] }],
+      add: [card("out", 290, 400, "curl prints", ["hello"], "#2f9e6b", 300)],
+      flows: [{ from: "red", to: "blue", n: 1, color: "deploy" }, { from: "blue", to: "red", n: 2, color: "svc" }] },
+    { caption: "The model: <b>one request asks all six questions, in this order</b>: 18 packets in 0.48 ms here. When it fails, the first question without an answer is where to look; the capstone's script checks them in exactly this order.",
+      focus: ["steps", "red", "green", "blue"] },
+  ],
+});
+</script></body></html>

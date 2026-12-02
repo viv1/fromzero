@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IP addresses and subnets</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+const card = (id, x, y, label, lines, tone, w) => ({ id, kind: "obj", x, y, w: w || 240, h: 30 + 15 * lines.length, label, lines, tone });
+Stage.run({
+  title: "Which addresses are on my link?",
+  w: 960, h: 500,
+  prompt: "root@netlab:/#",
+  steps: [
+    { caption: "An IPv4 address is 32 bits, written as four numbers from 0 to 255. Red's address in Practical 0 was <code>10.0.0.1/24</code>.",
+      add: [{ id: "a1", kind: "node", x: 40, y: 30, w: 150, h: 60, label: "10", tone: "deploy" },
+            { id: "a2", kind: "node", x: 200, y: 30, w: 150, h: 60, label: "0", tone: "deploy" },
+            { id: "a3", kind: "node", x: 360, y: 30, w: 150, h: 60, label: "0", tone: "deploy" },
+            { id: "a4", kind: "node", x: 520, y: 30, w: 150, h: 60, label: "1", tone: "deploy" },
+            { id: "pl", kind: "text", x: 700, y: 68, label: "/24", cls: "head" }] },
+    { caption: "<code>/24</code>: the first 24 bits (three numbers) are the <b>network</b>, the street. The last 8 bits are the <b>host</b>, one house on it. <code>10.0.0.x</code> is 256 addresses.",
+      update: [{ id: "a1", tone: "svc" }, { id: "a2", tone: "svc" }, { id: "a3", tone: "svc" }, { id: "a4", tone: "bad" }],
+      add: [{ id: "net", kind: "text", x: 40, y: 125, label: "network: 10.0.0.0/24        host: .1   (256 addresses)" }] },
+    { caption: "Adding the address makes the kernel add a route for the whole network: <b>everything in 10.0.0.0/24 is on this link</b>, sent to directly.",
+      cmd: "ip -n red addr add 10.0.0.1/24 dev veth-red",
+      add: [{ id: "red", kind: "node", x: 40, y: 170, w: 330, h: 290, label: "red  10.0.0.1/24", tone: "bad" },
+            card("rrt", 65, 215, "red's routes", ["10.0.0.0/24 dev veth-red", "  scope link"], "deploy")] },
+    { caption: "The kernel doesn't check that anyone is there: <code>10.0.0.77</code> is on the link just because it's in the network.",
+      cmd: "ip -n red route get 10.0.0.77",
+      add: [card("g77", 65, 300, "route get 10.0.0.77", ["dev veth-red src 10.0.0.1"], "svc")] },
+    { caption: "Blue on the same cable, but with <code>10.0.1.2/24</code>: a different network. Red has no route for it, so ping fails <b>before a packet leaves</b>.",
+      cmd: "ip netns exec red ping -c1 -W1 10.0.1.2",
+      add: [{ id: "blue", kind: "node", x: 590, y: 170, w: 330, h: 290, label: "blue  10.0.1.2/24", tone: "svc" },
+            { id: "cable", kind: "arrow", from: "red", to: "blue", label: "same cable" },
+            card("res", 65, 380, "red", ["Network is unreachable"], "bad")] },
+    { caption: "Make both <code>/16</code>: now the network is <code>10.0.x.x</code>, 65,536 addresses, and <code>10.0.1.2</code> is in it. Same cable, same numbers, and the ping works.",
+      cmd: "ip netns exec red ping -c3 10.0.1.2",
+      update: [{ id: "red", label: "red  10.0.0.1/16" }, { id: "blue", label: "blue  10.0.1.2/16" },
+               { id: "a3", tone: "bad" }, { id: "pl", label: "/16" }, { id: "net", label: "network: 10.0.0.0/16        host: .0.1 (65,536 addresses)" },
+               { id: "rrt", lines: ["10.0.0.0/16 dev veth-red", "  scope link"] },
+               { id: "res", tone: "#2f9e6b", lines: ["3 received, 0% packet loss"] }],
+      remove: ["g77"],
+      flows: [{ from: "red", to: "blue", n: 2, color: "deploy" }, { from: "blue", to: "red", n: 2, color: "svc" }] },
+    { caption: "Red <code>/16</code>, blue <code>/24</code>: red thinks blue is on its link and asks for its MAC (ARP) three times. Blue has <b>no route back</b> to <code>10.0.0.1</code>, and its reverse-path filter (<code>rp_filter = 2</code>) drops what it can't answer, so it never replies.",
+      cmd: "ip netns exec red ping -c3 -W1 10.0.1.2",
+      update: [{ id: "blue", label: "blue  10.0.1.2/24" },
+               { id: "res", tone: "bad", h: 60, lines: ["100% packet loss", "neigh 10.0.1.2 FAILED"] }],
+      add: [card("brt", 615, 215, "blue's routes", ["10.0.1.0/24 dev veth-blue", "(nothing for 10.0.0.1)"], "bad")],
+      flows: [{ from: "red", to: "blue", n: 3, color: "warn" }] },
+    { caption: "The model: the prefix says which addresses are <b>on my link</b> (sent to directly); anything else needs a <b>router</b> (lesson 4). Both sides must agree, or one of them won't answer.",
+      focus: ["red", "blue", "rrt", "brt"] },
+  ],
+});
+</script></body></html>

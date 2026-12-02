@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m8-lab bash -c 'setsid -f ip netns exec blue bash -c "while true; do printf \"HTTP/1.0 200 OK\r\nContent-Length: 6\r\n\r\nhello\n\" | nc -l -N 8080 >/dev/null; done" </dev/null >/dev/null 2>&1; sleep 1; echo started'
+started

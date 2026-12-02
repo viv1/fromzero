@@ -1,0 +1,17 @@
+$ docker exec fzv-pg-explain-in-depth-p1 psql -U postgres -d shop -c "EXPLAIN ANALYZE SELECT * FROM orders WHERE customer_id = 4242.0"
+                                                         QUERY PLAN                                                          
+-----------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1000.00..31167.00 rows=10000 width=37) (actual time=109.573..259.007 rows=7.00 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=15813 read=854
+   ->  Parallel Seq Scan on orders  (cost=0.00..29167.00 rows=4167 width=37) (actual time=95.331..237.452 rows=2.33 loops=3)
+         Filter: ((customer_id)::numeric = 4242.0)
+         Rows Removed by Filter: 666664
+         Buffers: shared hit=15813 read=854
+ Planning:
+   Buffers: shared hit=108
+ Planning Time: 1.120 ms
+ Execution Time: 259.122 ms
+(12 rows)
+

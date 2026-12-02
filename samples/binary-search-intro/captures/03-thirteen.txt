@@ -1,0 +1,2 @@
+$ python3 -c "from bounds import lower_bound, upper_bound; a = [2, 8, 8, 8, 12, 16, 23, 38, 56, 72]; print(lower_bound(a, 13), upper_bound(a, 13))"
+5 5

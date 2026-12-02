@@ -1,0 +1,15 @@
+$ ./on 'ip netns exec router timeout 6 tcpdump -n -e -v -c 2 -i r-blue icmp & sleep 1; ip netns exec red ping -c1 10.0.2.2; wait'
+tcpdump: listening on r-blue, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+PING 10.0.2.2 (10.0.2.2) 56(84) bytes of data.
+64 bytes from 10.0.2.2: icmp_seq=1 ttl=63 time=0.039 ms
+
+--- 10.0.2.2 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.039/0.039/0.039/0.000 ms
+2 packets captured
+2 packets received by filter
+0 packets dropped by kernel
+15:49:38.497712 ba:86:03:b4:40:fc > 7a:66:b8:2b:61:78, ethertype IPv4 (0x0800), length 98: (tos 0x0, ttl 63, id 29360, offset 0, flags [DF], proto ICMP (1), length 84)
+    10.0.1.2 > 10.0.2.2: ICMP echo request, id 3187, seq 1, length 64
+15:49:38.497728 7a:66:b8:2b:61:78 > ba:86:03:b4:40:fc, ethertype IPv4 (0x0800), length 98: (tos 0x0, ttl 64, id 17087, offset 0, flags [none], proto ICMP (1), length 84)
+    10.0.2.2 > 10.0.1.2: ICMP echo reply, id 3187, seq 1, length 64

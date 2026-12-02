@@ -1,0 +1,3 @@
+$ NAME=c9 ./run Watcher.java watchers-coop c9 partition.assignment.strategy=org.apache.kafka.clients.consumer.RoundRobinAssignor
+[main] ERROR org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=c9, groupId=watchers-coop] JoinGroup failed due to fatal error: The group member's supported protocols are incompatible with those of existing members or first group member tried to join with empty protocol type or empty protocol list.
+05:01:55.748 c9 stopped: org.apache.kafka.common.errors.InconsistentGroupProtocolException: The group member's supported protocols are incompatible with those of existing members or first group member tried to join with empty protocol type or empty protocol list.

@@ -1,0 +1,6 @@
+$ ./kafka kafka-consumer-groups --describe --group asg-range --members --verbose
+
+GROUP           CONSUMER-ID                             HOST            CLIENT-ID       #PARTITIONS     CURRENT-EPOCH   CURRENT-ASSIGNMENT   TARGET-EPOCH    TARGET-ASSIGNMENT   
+asg-range       w1-7321dda4-5315-4398-ae15-955c8751b9f3 /172.19.0.5     w1              2               -               orders:0,1           -               -                   
+asg-range       w3-45ec7cc4-8d8e-4b1c-b7c3-bc6ed2516541 /172.19.0.7     w3              2               -               orders:2,3           -               -                   
+asg-range       w4-dfa97656-4101-4c72-9a96-1e3fd4ed91a8 /172.19.0.8     w4              2               -               orders:4,5           -               -                   

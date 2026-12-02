@@ -1,0 +1,9 @@
+$ python3 -c "from bsearch_trace import search; a = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]; print(search(a, 23)); print(search(a, 24))"
+lo=0 hi=10 mid=5 a[mid]=23  23 == 23: found
+5
+lo=0 hi=10 mid=5 a[mid]=23  23 < 24: lo = mid + 1
+lo=6 hi=10 mid=8 a[mid]=72  72 > 24: hi = mid
+lo=6 hi=8 mid=7 a[mid]=56  56 > 24: hi = mid
+lo=6 hi=7 mid=6 a[mid]=38  38 > 24: hi = mid
+final window: lo=6 hi=6 (lo == hi: True)
+-1

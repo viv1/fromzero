@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why a query is slow</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+// orders: 16,667 pages drawn as 2 rows of 16 squares; customer 4242's 7 rows are on 7 different pages
+const COLS = 16, X = (i) => 60 + (i % COLS) * 36, Y = (i) => 196 + Math.floor(i / COLS) * 42;
+const HITS = [10, 12, 13, 14, 20, 25, 30];   // pages 5439..15771 of 16,667, scaled to 32 squares
+const PAGE = "#1f6feb", READ = "#d29922", HIT = "#3fb950", IDX = "#a371f7", SKIP = "#30363d";
+const pages = Array.from({ length: 32 }, (_, i) => ({ id: "p" + i, kind: "container", x: X(i), y: Y(i), w: 30, h: 32, label: "", tone: PAGE }));
+const all = (fn) => Array.from({ length: 32 }, (_, i) => ({ id: "p" + i, ...fn(i) }));
+const idxPages = Array.from({ length: 8 }, (_, i) => ({ id: "x" + i, kind: "container", x: 60 + i * 70, y: 400, w: 62, h: 30, label: "", tone: IDX }));
+
+Stage.run({
+  title: "Why a query is slow: the table, the plan, the index",
+  w: 960, h: 500,
+  steps: [
+    { caption: "A table is stored as <b>pages</b> of 8 kB. <code>orders</code> has 2,000,000 rows on 16,667 pages, about 120 rows per page. (Each square here stands for many pages.)",
+      add: [{ id: "tz", kind: "zone", x: 40, y: 150, w: 600, h: 150, label: "orders table", sub: "16,667 pages · 130 MB", tone: PAGE },
+            ...pages] },
+    { caption: "Your query asks for customer 4242's orders. Those 7 rows were written at different times, so they sit on <b>7 different pages</b>, anywhere in the table.",
+      add: [{ id: "q", kind: "obj", x: 40, y: 20, w: 300, h: 80, label: "your query", tone: "#8b949e", lines: ["SELECT * FROM orders", "WHERE customer_id = 4242"] }],
+      update: HITS.map((i) => ({ id: "p" + i, tone: HIT })) },
+    { caption: "Before running anything, the <b>planner</b> decides <i>how</i>. It estimates how many rows match (11) and what each way of finding them would cost, and picks the cheapest. That choice is the <b>plan</b>.",
+      add: [{ id: "pl", kind: "obj", x: 400, y: 20, w: 240, h: 80, label: "planner", tone: "warn", lines: ["estimate: rows=11", "only way: read it all"] },
+            { id: "a1", kind: "arrow", from: "q", to: "pl" }] },
+    { caption: "With no index, there is one way: a <b>Seq Scan</b>. Read every page, check every row, keep the ones that match.",
+      update: all((i) => ({ tone: HITS.includes(i) ? HIT : READ })),
+      flows: [{ from: "pl", to: "tz", n: 4, color: READ }] },
+    { caption: "Result: 7 rows kept, 1,999,993 thrown away, <b>148 ms</b>, 16,667 pages touched. Returning 7 rows is cheap; <b>reading the whole table</b> is what took the time.",
+      add: [{ id: "r1", kind: "obj", x: 690, y: 150, w: 240, h: 96, label: "Seq Scan", tone: "bad", lines: ["rows kept:   7", "rows removed: 1,999,993", "pages touched: 16,667", "time:  148 ms"] }] },
+    { caption: "An <b>index</b> is a separate, sorted structure: customer ids in order, each pointing to the page its row is on. For <code>orders.customer_id</code> it's 18 MB.",
+      update: all(() => ({ tone: PAGE })),
+      add: [{ id: "iz", kind: "zone", x: 40, y: 330, w: 600, h: 140, label: "index on customer_id", sub: "sorted: 1, 1, 2, ... 4242, 4242, ... 200000", tone: IDX },
+            ...idxPages] },
+    { caption: "Now the planner has a second way, and its estimate says it's far cheaper: look up 4242 in the index, then read <b>only the pages it points to</b>.",
+      update: [{ id: "pl", lines: ["estimate: rows=11", "use the index"] }, { id: "x0", tone: HIT }, ...all((i) => ({ tone: HITS.includes(i) ? HIT : SKIP, opacity: HITS.includes(i) ? 1 : 0.35 }))],
+      add: HITS.map((i, k) => ({ id: "ia" + k, kind: "arrow", from: "x0", to: "p" + i, tone: HIT, dashed: true })) },
+    { caption: "Result: the same 7 rows, <b>0.414 ms</b>, 13 pages touched (6 of the index, here drawn as one square, and 7 of the table). Same query, same data: <b>a different plan</b>.",
+      add: [{ id: "r2", kind: "obj", x: 690, y: 330, w: 240, h: 96, label: "using the index", tone: HIT, lines: ["rows kept:   7", "rows removed: 0", "pages touched: 13", "time:  0.414 ms"] }] },
+    { caption: "<b>EXPLAIN</b> shows the plan the planner chose, with its estimates. <b>EXPLAIN ANALYZE</b> also runs it and shows what really happened: rows, pages, time. That's how you find out why a query is slow.",
+      remove: HITS.map((k, i) => "ia" + i),
+      update: [...all(() => ({ tone: PAGE, opacity: 1 }))],
+      add: [{ id: "ex", kind: "text", x: 40, y: 128, label: "EXPLAIN = the plan · ANALYZE = what happened", cls: "small" }],
+      focus: ["pl", "r1", "r2", "ex"] },
+  ],
+});
+</script></body></html>

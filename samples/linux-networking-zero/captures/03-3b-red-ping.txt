@@ -1,0 +1,9 @@
+$ docker exec fzv-linux-networking-zero-m3b-lab bash -c 'ip netns exec red ping -c3 -W1 10.0.1.2'
+PING 10.0.1.2 (10.0.1.2) 56(84) bytes of data.
+64 bytes from 10.0.1.2: icmp_seq=1 ttl=64 time=0.046 ms
+64 bytes from 10.0.1.2: icmp_seq=2 ttl=64 time=0.038 ms
+64 bytes from 10.0.1.2: icmp_seq=3 ttl=64 time=0.036 ms
+
+--- 10.0.1.2 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2064ms
+rtt min/avg/max/mdev = 0.036/0.040/0.046/0.004 ms

@@ -1,0 +1,4 @@
+$ ./kafka kafka-topics --list | od -c | head -3
+0000000   _   _   c   o   n   s   u   m   e   r   _   o   f   f   s   e
+0000020   t   s  \n   o   r   d   e   r   s  \n
+0000032

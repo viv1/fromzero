@@ -1,0 +1,9 @@
+$ ./lab check p0
+
+checking p0
+  [32mPASS[0m docker is installed
+  [32mPASS[0m Docker is running
+  [31mFAIL[0m a container named fzv-linux-networking-zero-walk0-lab exists
+       [2mPractical 0, task 2: docker run ... --name netlab ...[0m
+
+[33m2/3 passed[0m

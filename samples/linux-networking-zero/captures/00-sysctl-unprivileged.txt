@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-q1 bash -c 'ip netns add red && ip netns exec red sysctl -w net.ipv4.ip_forward=0'
+mount --make-shared /run/netns failed: Permission denied

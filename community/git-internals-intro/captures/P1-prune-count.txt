@@ -1,0 +1,9 @@
+$ git count-objects -v
+count: 0
+size: 0
+in-pack: 24
+packs: 1
+size-pack: 3
+prune-packable: 0
+garbage: 0
+size-garbage: 0

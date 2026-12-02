@@ -1,0 +1,11 @@
+$ ./kafka kafka-consumer-groups --describe --group lag-2
+
+Consumer group 'lag-2' has no active members.
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+lag-2           orders          0          20010           20010           0               -               -               -
+lag-2           orders          1          20010           20010           0               -               -               -
+lag-2           orders          2          20009           20009           0               -               -               -
+lag-2           orders          3          20008           20008           0               -               -               -
+lag-2           orders          4          20008           20008           0               -               -               -
+lag-2           orders          5          20008           20008           0               -               -               -

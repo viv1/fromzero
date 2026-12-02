@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A slow API</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+Stage.run({
+  title: "The same page, a thousand times",
+  w: 960, h: 400,
+  steps: [
+    { caption: "An API builds a product page. It takes <b>half a second</b>, and the answer is the same for everyone.",
+      add: [{ id: "api", kind: "plane", x: 640, y: 60, w: 280, h: 90, label: "your API", sub: "0.5 s per answer", tone: "bad" },
+            { id: "u1", kind: "actor", x: 60, y: 60, w: 60, h: 70, label: "a user" }],
+      flows: [{ from: "u1", to: "api", n: 1 }] },
+    { caption: "1,000 requests, 20 at a time: <b>1,000 answers built</b>, 25.3 s in all on this Raspberry Pi.",
+      add: [{ id: "bad", kind: "obj", x: 640, y: 170, w: 280, h: 72, label: "without a cache", tone: "bad", lines: ["1,000 answers built", "25.3 s"] }] },
+    { caption: "Put <b>nginx</b> in between. It keeps the first answer and hands out the copy.",
+      add: [{ id: "ng", kind: "obj", x: 350, y: 60, w: 220, h: 90, label: "nginx", tone: "svc", lines: ["/products/1 → copy", "kept on disk"] }],
+      flows: [{ from: "u1", to: "ng", n: 2 }] },
+    { caption: "The same 1,000 requests: <b>0.3 s</b>, and the API builds nothing more.",
+      add: [{ id: "good", kind: "obj", x: 350, y: 170, w: 220, h: 72, label: "with a cache", tone: "ok", lines: ["0 answers built", "0.3 s"] }] },
+    { caption: "But a cache that keeps the <b>wrong answer</b> hands one user's page to the next.",
+      add: [{ id: "u2", kind: "actor", x: 60, y: 190, w: 60, h: 70, label: "user B" },
+            { id: "leak", kind: "obj", x: 350, y: 270, w: 220, h: 72, label: "kept: /account", tone: "bad", lines: ["user A's balance", "given to user B"] }],
+      flows: [{ from: "leak", to: "u2", n: 2, color: "bad" }] },
+  ],
+});
+</script></body></html>

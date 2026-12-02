@@ -1,0 +1,6 @@
+$ curl -si -b session=alice http://localhost:18591/account | grep -E 'X-Cache|path'
+X-Cache-Status: BYPASS
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 7}
+$ curl -si http://localhost:18591/account | grep -E 'X-Cache|path'
+X-Cache-Status: HIT
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 7}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantization and the memory budget</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+const W = [0.12, -0.40, 0.03, 0.27, -0.08, 0.35, -0.19, 0.01], Q = [38, -127, 10, 86, -25, 111, -60, 3];
+const B = [0.1197, -0.4, 0.0315, 0.2709, -0.0787, 0.3496, -0.189, 0.0094];
+const F = "#58a6ff", I8 = "#3fb950", SC = "#d29922";
+const cell = (id, i, y, label, tone) => ({ id, kind: "container", x: 40 + i * 76, y, w: 70, h: 32, label, tone });
+const row = (p, y, vals, tone) => vals.map((v, i) => cell(p + i, i, y, String(v), tone));
+Stage.run({
+  title: "Quantization and the memory budget",
+  w: 960, h: 500,
+  steps: [
+    { caption: "Eight of a model's weights (made-up numbers; a real Q8_0 block holds 32). In the fp16 file each takes <b>16 bits</b>.",
+      add: [{ id: "l1", kind: "text", x: 40, y: 38, label: "weights, 16 bits each", cls: "sub" }, ...row("w", 48, W, F)] },
+    { caption: "Q8_0 takes the block's largest weight ignoring its sign (−0.40) and divides it by 127: the <b>scale</b> d = 0.40 / 127 = 0.00315. One scale per block, stored in 16 bits.",
+      add: [{ id: "d", kind: "svc", x: 680, y: 48, w: 240, h: 32, label: "scale d = 0.00315", tone: SC }],
+      pulse: ["w1"] },
+    { caption: "Each weight is divided by d and rounded to a whole number from −127 to 127: <b>8 bits</b> each instead of 16.",
+      add: [{ id: "l2", kind: "text", x: 40, y: 128, label: "stored: round(w / d), 8 bits each", cls: "sub" }, ...row("q", 138, Q, I8)],
+      flows: [{ from: "w0", to: "q0", n: 1, color: I8 }, { from: "w3", to: "q3", n: 1, color: I8 }, { from: "w5", to: "q5", n: 1, color: I8 }] },
+    { caption: "To compute, llama.cpp multiplies back: q × d. Close, not equal: the largest error here is 0.0015. <b>The rounding is the quality you give up.</b>",
+      add: [{ id: "l3", kind: "text", x: 40, y: 218, label: "read back: q × d", cls: "sub" }, ...row("b", 228, B, F)],
+      flows: [{ from: "d", to: "b7", n: 1, color: SC }] },
+    { caption: "A real Q8_0 block: 32 weights of 8 bits + one 16-bit scale = 34 bytes, <b>8.5 bits per weight</b>. Q4_K packs 256 weights into 144 bytes: 4.5 bits.",
+      add: [{ id: "blk", kind: "table", x: 40, y: 300, w: 540, rowH: 30, colW: [140, 140, 130, 130],
+              rows: [["type", "weights", "bytes", "bits each"], ["Q8_0", "32", "34", "8.5"], ["Q4_K", "256", "144", "4.5"]] }] },
+    { caption: "This model, quantized with <code>llama-quantize</code>: 1,266 MB at fp16, <b>676 MB</b> as Q8_0, <b>491 MB</b> as Q4_K_M.",
+      remove: ["l1", "l2", "l3", ...W.map((_, i) => "w" + i), ...Q.map((_, i) => "q" + i), ...B.map((_, i) => "b" + i), "d", "blk"],
+      add: [{ id: "size", kind: "bars", x: 40, y: 60, w: 400, h: 220, label: "file size (MB)", unit: "", max: 1400, values: [1266, 676, 491], labels: ["fp16", "Q8_0", "Q4_K_M"], tones: [F, I8, I8] }] },
+    { caption: "Smaller files decode faster (tokens per second), and stay close to the original: Q8_0 picks fp16's top token 98.5% of the time, Q4_K_M 91.2%.",
+      add: [{ id: "tg", kind: "bars", x: 500, y: 60, w: 420, h: 220, label: "decode (tokens/s)", unit: "", max: 320, values: [184, 271, 284], labels: ["fp16", "Q8_0", "Q4_K_M"], tones: [F, I8, I8] }] },
+    { caption: "What must fit in memory: <b>weights + KV cache + working buffers</b>. At <code>-c 8192</code>, llama.cpp counts 1,201 + 96 + 326 MiB for fp16, and 462 + 96 + 326 for Q4_K_M.",
+      remove: ["size", "tg"],
+      add: [{ id: "mem", kind: "table", x: 40, y: 70, w: 880, rowH: 36, colW: [200, 170, 170, 170, 170],
+              rows: [["MiB at -c 8192", "weights", "KV cache", "compute", "total"], ["fp16", "1,201", "96", "326", "1,624"], ["Q4_K_M", "462", "96", "326", "885"], ["fp16, q8_0 cache", "1,201", "51", "326", "1,579"]] }] },
+    { caption: "Two levers: <b>quantize the weights</b> (the biggest part) and <b>size the cache</b> (smaller <code>-c</code>, or an 8-bit cache, which needs flash attention). Every byte of weights saved is also a byte decode doesn't read.",
+      pulse: ["mem"] },
+  ],
+});
+</script></body></html>

@@ -1,0 +1,4 @@
+$ python3 -c "import bisect; k = lambda t: t[0]; a = [(8, 'old')]; bisect.insort(a, (8, 'new'), key=k); print(a); b = [(8, 'old')]; bisect.insort_left(b, (8, 'new'), key=k); print(b); print(bisect.bisect is bisect.bisect_right, bisect.insort is bisect.insort_right)"
+[(8, 'old'), (8, 'new')]
+[(8, 'new'), (8, 'old')]
+True True

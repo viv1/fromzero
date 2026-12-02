@@ -1,0 +1,17 @@
+$ python3 unsorted.py
+unsorted [8, 3, 9, 1, 5, 7, 2]
+  element 8: index -1, found=False
+  element 3: index -1, found=False
+  element 9: index -1, found=False
+  element 1: index 3, found=True
+  element 5: index 4, found=True
+  element 7: index 5, found=True
+  element 2: index -1, found=False
+sorted [1, 2, 3, 5, 7, 8, 9]
+  element 8: index 5, found=True
+  element 3: index 2, found=True
+  element 9: index 6, found=True
+  element 1: index 0, found=True
+  element 5: index 3, found=True
+  element 7: index 4, found=True
+  element 2: index 1, found=True

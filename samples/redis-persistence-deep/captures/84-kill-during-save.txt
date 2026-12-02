@@ -1,0 +1,19 @@
+== snapshots only, dataset of 1.9M keys loaded from dump.rdb
+$ docker exec demo redis-cli DBSIZE
+1896053
+$ docker exec demo redis-cli SET marker before-the-save
+OK
+$ docker exec demo redis-cli BGSAVE; sleep 0.3; docker kill demo
+Background saving started
+$ docker logs demo 2>&1 | grep -E "Background saving|DB saved" | tail -n 2
+1:M 26 Nov 2026 11:14:20.567 * Background saving started by pid 95
+$ docker start demo
+$ docker exec demo redis-cli GET marker
+
+$ docker exec demo ls /data
+appendonlydir
+dump.rdb
+temp-44.rdb
+temp-45.rdb
+temp-93.rdb
+temp-95.rdb

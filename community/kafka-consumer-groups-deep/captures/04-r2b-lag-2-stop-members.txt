@@ -1,0 +1,4 @@
+$ docker stop -t 15 fzv-kafka-consumer-groups-deep-m7-run-lag-2-c1 fzv-kafka-consumer-groups-deep-m7-run-lag-2-c2 fzv-kafka-consumer-groups-deep-m7-run-lag-2-c3
+fzv-kafka-consumer-groups-deep-m7-run-lag-2-c1
+fzv-kafka-consumer-groups-deep-m7-run-lag-2-c2
+fzv-kafka-consumer-groups-deep-m7-run-lag-2-c3

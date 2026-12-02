@@ -1,0 +1,3 @@
+$ docker run -d --name explain-db -e POSTGRES_PASSWORD=explain -e POSTGRES_DB=shop -v explain-data:/var/lib/postgresql -v "$PWD/sql:/sql" postgres:19.0 >/dev/null && echo started
+started
+[exit 0]

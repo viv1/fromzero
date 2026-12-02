@@ -1,0 +1,11 @@
+$ docker exec fzv-linux-networking-zero-m1-lab bash -c 'time curl -v http://web:8080/'
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0* Could not resolve host: web
+* Store negative name resolve for web:8080
+* shutting down connection #0
+curl: (6) Could not resolve host: web
+
+real	0m0.008s
+user	0m0.001s
+sys	0m0.007s

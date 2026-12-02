@@ -1,0 +1,13 @@
+$ llama/llama-completion -m models/qwen2.5-0.5b-instruct-fp16.gguf -p Hi -n 1 -no-cnv -c 2048 -v 2>&1 | grep -E 'llama_kv_cache: size|n_ctx_seq|memory_breakdown|Host '
+0.00.085.828 I llama_context: n_ctx_seq             = 2048
+0.00.085.830 I llama_context: n_ctx_seq (2048) < n_ctx_train (8192) -- the full capacity of the model will not be utilized
+0.00.086.019 I llama_kv_cache: size =   24.00 MiB (  2048 cells,  24 layers,  1/1 seqs), K (f16):   12.00 MiB, V (f16):   12.00 MiB
+0.00.089.805 I common_memory_breakdown_print: | memory breakdown [MiB]  | total    free    self   model   context   compute    unaccounted |
+0.00.089.807 I common_memory_breakdown_print: |   - MTL0 (Apple M4 Pro) | 45000 = 44999 + (1272 =   942 +      24 +     305) +       -1271 |
+0.00.089.807 I common_memory_breakdown_print: |   - Host                |                   277 =   259 +       0 +      18                |
+0.00.184.313 I llama_context: n_ctx_seq             = 2048
+0.00.184.316 I llama_context: n_ctx_seq (2048) < n_ctx_train (8192) -- the full capacity of the model will not be utilized
+0.00.185.554 I llama_kv_cache: size =   24.00 MiB (  2048 cells,  24 layers,  1/1 seqs), K (f16):   12.00 MiB, V (f16):   12.00 MiB
+0.00.210.455 I common_memory_breakdown_print: | memory breakdown [MiB]  | total    free    self   model   context   compute    unaccounted |
+0.00.210.455 I common_memory_breakdown_print: |   - MTL0 (Apple M4 Pro) | 45000 = 43727 + (1272 =   942 +      24 +     305) +           0 |
+0.00.210.455 I common_memory_breakdown_print: |   - Host                |                   268 =   259 +       0 +       9                |

@@ -1,0 +1,2 @@
+$ seq 50 | xargs -P 50 -I{} curl -s http://localhost:18591/products/load | sort | uniq -c
+     50 {"path": "/products/load", "host": "localhost", "user": "nobody", "answer": 2}

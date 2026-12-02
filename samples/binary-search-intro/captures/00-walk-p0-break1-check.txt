@@ -1,0 +1,20 @@
+$ ./lab check p0
+
+checking p0
+  PASS Python 3.13.5 (3.9 or newer)
+  PASS bsearch.py is next to lab
+  PASS bsearch.py defines search()
+  FAIL right on every list of 0-5 items, for x below, at, between and above the elements
+       wrong for a=[10, 20], x=10: returned -1, expected 0
+  FAIL right on big lists, found and not found, first and last element
+       a list of 17 numbers, x=11: returned -1
+  PASS with copies of x, returns the index of one of them (3)
+  PASS 1,000,000 items: at most 19 different positions read (halving allows 20)
+  PASS never slices the list (a[lo:hi] copies it: as much work as a scan)
+  PASS doesn't use the bisect module (write it yourself here)
+  PASS rounds.py is next to bsearch.py
+  PASS python3 rounds.py 1000000 -1 prints a count of reads, at most 2 per round: 38
+  PASS python3 rounds.py 1000000 999999 prints a count of reads, at most 2 per round: 20
+  PASS rounds.py counts every read search makes (-1 and 999999)
+
+11/13 passed

@@ -1,0 +1,7 @@
+$ ./kafka kafka-consumer-groups --describe --group asg-rr --members --verbose
+
+GROUP           CONSUMER-ID                             HOST            CLIENT-ID       #PARTITIONS     CURRENT-EPOCH   CURRENT-ASSIGNMENT   TARGET-EPOCH    TARGET-ASSIGNMENT   
+asg-rr          w2-5874152e-d214-416f-bce4-27c79e22ae47 /172.19.0.6     w2              2               -               orders:1,5           -               -                   
+asg-rr          w3-a859a37b-09e8-4bd3-a200-4f6028610da2 /172.19.0.7     w3              1               -               orders:2             -               -                   
+asg-rr          w1-4db08cac-ec16-4ed6-b20d-0b7d3cc91066 /172.19.0.5     w1              2               -               orders:0,4           -               -                   
+asg-rr          w4-ff6f0bae-e033-4ebb-8012-0c2e223192a3 /172.19.0.8     w4              1               -               orders:3             -               -                   

@@ -1,0 +1,6 @@
+$ docker exec fzv-linux-networking-zero-m1-lab bash -c 'time ip netns exec red curl -sS --max-time 10 http://10.0.0.9:8080/'
+curl: (7) Failed to connect to 10.0.0.9 port 8080 after 3076 ms: Could not connect to server
+
+real	0m3.086s
+user	0m0.003s
+sys	0m0.006s

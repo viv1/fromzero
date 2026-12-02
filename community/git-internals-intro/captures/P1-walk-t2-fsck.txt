@@ -1,0 +1,8 @@
+$ git fsck --unreachable; echo ---; git fsck --unreachable --no-reflogs
+---
+unreachable blob 814f4a422927b82f5f8a43f8fab6d3839e3983f2
+unreachable tree 6218aaa5fc1a58f5b32cbee55bc0cb0954022787
+unreachable commit 643b8515188adba79028099aaa2c70abcd945dea
+unreachable blob 4cb29ea38f70d7c61b2a3a25b02e3bdf44905402
+unreachable commit 0f42d227c40dadad4ecca41357602401d197be28
+unreachable tree 725322682524f6bb2c5ddf2d4c2bcad4adf95c6b

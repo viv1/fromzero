@@ -1,0 +1,6 @@
+$ docker exec fzv-linux-networking-zero-m1-lab bash -c 'time curl -sS http://web:8080/'
+curl: (6) Could not resolve host: web
+
+real	0m0.308s
+user	0m0.006s
+sys	0m0.015s

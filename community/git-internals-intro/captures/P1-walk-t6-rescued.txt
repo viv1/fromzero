@@ -1,0 +1,5 @@
+$ git stash list
+git log --oneline main..feature
+stash@{0}: rescued stash
+21bd2d0 f2
+479e370 f1

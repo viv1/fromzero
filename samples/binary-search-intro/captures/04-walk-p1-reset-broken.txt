@@ -1,0 +1,10 @@
+$ ./lab reset p1 --yes
+This moves your bsearch.py, rounds.py, ranges into a new folder before-reset-<date>/ (nothing is deleted), then writes p0's solution from the pages.
+Your other files in ~/fromzero/.fz/scratch/binary-search-intro/walk-p1/copy stay as they are.
+  ✓ moved your bsearch.py, rounds.py, ranges into before-reset-20261128-165135/
+  ✓ Python 3.13.5 (3.9 or newer)
+  ✓ p0's solution from its page: bsearch.py, rounds.py
+  ✓ Python 3.13.5 (3.9 or newer)
+  ✓ ranges/events.txt: 100,000 event times from one day, sorted, one per line
+
+reset to the start of p1. Next: write ranges/bounds.py (task 2), then ./lab check p1

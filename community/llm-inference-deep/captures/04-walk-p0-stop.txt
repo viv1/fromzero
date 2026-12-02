@@ -1,0 +1,2 @@
+$ ./lab stop
+no llama-server of this course is running

@@ -1,0 +1,9 @@
+author = "Vivek Sahu"
+github = "viv1"
+language = "SQL"
+licence = "CC-BY-4.0"
+tested = ["PostgreSQL 19.0 (Docker image postgres:19.0)", "Docker 29.4.0"]
+machine = "Debian GNU/Linux 13 (trixie), Raspberry Pi 4 Model B (4 GB, 4 cores, aarch64); Docker Engine 29.4.0, no VM: containers share the 4 CPUs and 4 GB"
+date = "2026-11-25"
+shape = "deep dive"
+starting_point = "new to it"

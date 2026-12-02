@@ -1,0 +1,4 @@
+$ git switch feature
+Switched to branch 'feature'
+$ cat .git/HEAD
+ref: refs/heads/feature

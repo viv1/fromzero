@@ -1,0 +1,8 @@
+$ sleep 30
+$ curl -si http://localhost:18591/account | grep -E 'X-Cache|path'
+X-Cache-Status: STALE
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 7}
+$ sleep 5
+$ curl -si http://localhost:18591/account | grep -E 'X-Cache|path'
+X-Cache-Status: STALE
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 7}

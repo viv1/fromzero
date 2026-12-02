@@ -1,0 +1,3 @@
+$ git restore greeting.txt
+$ cat greeting.txt
+hello

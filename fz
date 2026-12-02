@@ -1,0 +1,28 @@
+#!/bin/sh
+# fz: build and serve your guides. Run ./fz with no arguments for the commands.
+# This launcher only finds a Python to run fromzero/ with; everything else is in fromzero/cli.py.
+ROOT=$(cd "$(dirname "$0")" && pwd)
+export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
+
+if [ -x "$ROOT/.fz/venv/bin/python" ]; then
+  exec "$ROOT/.fz/venv/bin/python" -m fromzero "$@"
+fi
+
+PY=$(command -v python3 || true)
+# A Mac without Apple's developer tools has a python3 that only opens an installer dialog: don't run it.
+if [ "$PY" = /usr/bin/python3 ] && [ "$(uname)" = Darwin ] && ! xcode-select -p >/dev/null 2>&1; then
+  PY=
+fi
+if [ -z "$PY" ] && command -v uv >/dev/null 2>&1; then
+  PY=$(uv python find 2>/dev/null || true)
+  if [ -z "$PY" ]; then
+    echo "fz: no Python found; installing one with uv ..." >&2
+    uv python install 3.12 >&2 && PY=$(uv python find 3.12 2>/dev/null || true)
+  fi
+fi
+if [ -z "$PY" ]; then
+  echo "fz: Python 3.9 or newer is needed, and none was found." >&2
+  echo "    Install it from https://www.python.org/downloads/ , or install uv (https://docs.astral.sh/uv/) and run ./fz again." >&2
+  exit 1
+fi
+exec "$PY" -m fromzero "$@"

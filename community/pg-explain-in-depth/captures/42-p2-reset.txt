@@ -1,0 +1,55 @@
+$ echo y | ./lab reset p2
+This creates the container fzv-pg-explain-in-depth-w2 and the volume fzv-pg-explain-in-depth-w2-data and replays the solutions of p0 to p1.
+Your files in /tmp/fzv-pg-explain-in-depth/w2/pg-explain stay as they are.
+Go on? [y/N]   $ mkdir -p sql
+  $ docker run -d --name fzv-pg-explain-in-depth-w2 -e POSTGRES_PASSWORD=explain -e POSTGRES_DB=shop -v fzv-pg-explain-in-depth-w2-data:/var/lib/postgresql -v "/tmp/fzv-pg-explain-in-depth/w2/pg-explain/sql:/sql" postgres:19.0
+bdf67c4dede266d1d01002b79822b2fba2c3bc8ae65dd495d4fc5bbd8e6ca94f
+  $ until docker exec fzv-pg-explain-in-depth-w2 pg_isready -h 127.0.0.1 -U postgres -q; do sleep 1; done
+  $ curl -fsSo sql/shop.sql http://localhost:8800/pg-explain-in-depth/labs/lab-00-your-postgres/shop.sql
+  $ docker exec fzv-pg-explain-in-depth-w2 psql -U postgres -d shop -f /sql/shop.sql
+Timing is on.
+DROP TABLE
+Time: 0.869 ms
+psql:/sql/shop.sql:7: NOTICE:  table "orders" does not exist, skipping
+psql:/sql/shop.sql:8: NOTICE:  table "customers" does not exist, skipping
+DROP TABLE
+Time: 0.351 ms
+CREATE TABLE
+Time: 13.503 ms
+CREATE TABLE
+Time: 8.422 ms
+ setseed 
+---------
+ 
+(1 row)
+
+Time: 0.905 ms
+INSERT 0 200000
+Time: 2491.906 ms (00:02.492)
+INSERT 0 2000000
+Time: 60264.832 ms (01:00.265)
+VACUUM
+Time: 383.193 ms
+VACUUM
+Time: 915.933 ms
+  $ docker exec fzv-pg-explain-in-depth-w2 psql -U postgres -d shop -c "CREATE INDEX orders_customer_id_idx ON orders (customer_id);"
+CREATE INDEX
+  $ docker exec fzv-pg-explain-in-depth-w2 psql -U postgres -d shop -c "CREATE INDEX orders_status_idx ON orders (status);"
+CREATE INDEX
+  $ docker exec fzv-pg-explain-in-depth-w2 psql -U postgres -d shop -c "DROP INDEX orders_status_idx;"
+DROP INDEX
+  $ docker exec fzv-pg-explain-in-depth-w2 psql -U postgres -d shop -c "CREATE INDEX orders_status_created_at_idx ON orders (status, created_at);"
+CREATE INDEX
+  $ until docker exec fzv-pg-explain-in-depth-w2 pg_isready -h 127.0.0.1 -U postgres -q; do sleep 1; done
+  $ curl -fsSo sql/cities.sql http://localhost:8800/pg-explain-in-depth/labs/lab-02-when-the-planner-guesses-wrong/cities.sql
+  $ docker exec fzv-pg-explain-in-depth-w2 psql -U postgres -d shop -f /sql/cities.sql
+Timing is on.
+ALTER TABLE
+Time: 3.640 ms
+UPDATE 200000
+Time: 4847.078 ms (00:04.847)
+VACUUM
+Time: 767.413 ms
+
+reset to the start of p2 in 1 min 30 s. psql in the container:  docker exec -it fzv-pg-explain-in-depth-w2 psql -U postgres -d shop
+[exit 0]

@@ -1,0 +1,16 @@
+$ bash miss.sh
+== before: 11514 lines, 11514 distinct
+  first run got to: 0 14
+  first run got to: 2 2000
+  first run got to: 3 2000
+  partition 0: 1514 of 2000 offsets seen, missing 486
+== before2: 11519 lines, 11519 distinct
+  first run got to: 0 19
+  first run got to: 2 2000
+  first run got to: 3 2000
+  partition 0: 1519 of 2000 offsets seen, missing 481
+== before3: 11542 lines, 11542 distinct
+  first run got to: 1 42
+  first run got to: 2 2000
+  first run got to: 3 2000
+  partition 1: 1542 of 2000 offsets seen, missing 458

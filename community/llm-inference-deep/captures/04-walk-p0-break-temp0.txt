@@ -1,0 +1,3 @@
+$ llama/llama-completion -m models/qwen2.5-0.5b-instruct-fp16.gguf -p "The capital of France is" -n 30 -no-cnv --no-display-prompt --temp 0 2>/dev/null
+ Paris. It is the largest city in Europe and the second largest city in the world. It is located in the center of the French Alps, in
+

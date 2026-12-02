@@ -1,0 +1,6 @@
+$ curl -s -o /dev/null http://localhost:18590/products/1
+$ sleep 6
+$ docker stop -t 1 fzv-nginx-caching-deep-final0-origin
+fzv-nginx-caching-deep-final0-origin
+$ curl -m 10 -s -o /dev/null -w '%{http_code} %{time_total}\n' http://localhost:18590/products/1
+000 10.002432

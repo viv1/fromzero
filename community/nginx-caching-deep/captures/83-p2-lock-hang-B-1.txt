@@ -1,0 +1,11 @@
+$ docker exec fzv-nginx-caching-deep-m2-api touch /tmp/slow; seq 10 | xargs -P 10 -I{} curl -s -o /dev/null -w '%{http_code} %{time_total}\n' http://localhost:18489/products/hang-B-1; docker exec fzv-nginx-caching-deep-m2-api rm -f /tmp/slow
+504 3.006841
+504 4.012170
+504 4.005357
+504 4.004209
+504 4.010716
+504 4.015273
+504 4.004293
+504 4.005536
+504 4.005785
+504 4.004089

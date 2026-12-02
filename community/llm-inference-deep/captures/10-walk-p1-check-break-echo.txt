@@ -1,0 +1,5 @@
+$ (cat report/sky.txt report/answer-q8_0.txt > tmp; mv tmp report/answer-q8_0.txt); ./lab check p1
+  FAIL report/answer-q8_0.txt has the answer to the sky question, and only the answer
+       task 4: llama-completion ... --no-display-prompt -f report/sky.txt 2>/dev/null > report/answer-q8_0.txt (it repeats the prompt)
+--
+21/22 passed

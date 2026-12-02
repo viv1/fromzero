@@ -1,0 +1,4 @@
+$ python3 cache.py
+1st same prompt {'prompt_n': 487, 'prompt_ms': 166.34, 'predicted_n': 16, 'predicted_ms': 86.885, 'predicted_per_second': 172.64199804339066}
+2nd same prompt {'prompt_n': 1, 'prompt_ms': 6.24, 'predicted_n': 16, 'predicted_ms': 86.44, 'predicted_per_second': 173.5307727903748}
+3rd, last sentence changed {'prompt_n': 12, 'prompt_ms': 85.273, 'predicted_n': 16, 'predicted_ms': 87.697, 'predicted_per_second': 171.04347925242595}

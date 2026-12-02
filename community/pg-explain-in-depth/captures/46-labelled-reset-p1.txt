@@ -1,0 +1,45 @@
+$ echo y | ./lab reset p1
+This removes the container fzv-pg-explain-in-depth-w9 and the volume fzv-pg-explain-in-depth-w9-data (all the data in it), then creates them again and replays the solution of p0.
+Your files in /tmp/fzv-pg-explain-in-depth/w9/pg-explain stay as they are.
+Go on? [y/N]   $ docker rm -f fzv-pg-explain-in-depth-w9
+fzv-pg-explain-in-depth-w9
+  $ docker volume rm fzv-pg-explain-in-depth-w9-data
+fzv-pg-explain-in-depth-w9-data
+  $ mkdir -p sql
+  $ docker volume create --label fromzero.course=pg-explain-in-depth fzv-pg-explain-in-depth-w9-data
+fzv-pg-explain-in-depth-w9-data
+  $ docker run -d --name fzv-pg-explain-in-depth-w9 --label fromzero.course=pg-explain-in-depth -e POSTGRES_PASSWORD=explain -e POSTGRES_DB=shop -v fzv-pg-explain-in-depth-w9-data:/var/lib/postgresql -v "/tmp/fzv-pg-explain-in-depth/w9/pg-explain/sql:/sql" postgres:19.0
+351417ce3de7356c801b6eb1e2e6910610d47215bfce01a1d950688470e4d642
+  $ until docker exec fzv-pg-explain-in-depth-w9 pg_isready -h 127.0.0.1 -U postgres -q; do sleep 1; done
+  kept your sql/shop.sql (delete it first for a fresh copy)
+  $ docker exec fzv-pg-explain-in-depth-w9 psql -U postgres -d shop -f /sql/shop.sql
+Timing is on.
+psql:/sql/shop.sql:7: NOTICE:  table "orders" does not exist, skipping
+DROP TABLE
+Time: 0.866 ms
+DROP TABLE
+Time: 0.252 ms
+psql:/sql/shop.sql:8: NOTICE:  table "customers" does not exist, skipping
+CREATE TABLE
+Time: 13.106 ms
+CREATE TABLE
+Time: 10.345 ms
+ setseed 
+---------
+ 
+(1 row)
+
+Time: 1.243 ms
+INSERT 0 200000
+Time: 3033.042 ms (00:03.033)
+INSERT 0 2000000
+Time: 59181.110 ms (00:59.181)
+VACUUM
+Time: 377.607 ms
+VACUUM
+Time: 901.006 ms
+  $ docker exec fzv-pg-explain-in-depth-w9 psql -U postgres -d shop -c "CREATE INDEX orders_customer_id_idx ON orders (customer_id);"
+CREATE INDEX
+
+reset to the start of p1 in 1 min 13 s. psql in the container:  docker exec -it fzv-pg-explain-in-depth-w9 psql -U postgres -d shop
+[exit 0]

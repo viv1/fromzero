@@ -1,0 +1,8 @@
+$ ./lab check p1
+
+checking p1
+  [32mPASS[0m git version 2.39.3 (Apple Git-146) (2.28 or newer)
+  [31mFAIL[0m ~/fromzero/.fz/scratch/git-internals-intro/walk-p1/rescue is a git repository
+       [2mPractical 1, task 1: git init -b main rescue, in this folder[0m
+
+[33m1/2 passed[0m

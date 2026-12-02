@@ -1,0 +1,11 @@
+$ ./on ip netns exec switch timeout 6 tcpdump -n -e -c 4 -i sw-red tcp port 8080 & sleep 1; ip netns exec red nc -z -w2 10.0.0.2 8080; wait
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on sw-red, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+Connection to 10.0.0.2 8080 port [tcp/http-alt] succeeded!
+4 packets captured
+6 packets received by filter
+0 packets dropped by kernel
+15:55:21.791176 32:02:68:b6:54:bb > 6a:17:1f:e6:6c:0f, ethertype IPv4 (0x0800), length 74: 10.0.0.1.49872 > 10.0.0.2.8080: Flags [S], seq 457179136, win 64240, options [mss 1460,sackOK,TS val 3870272620 ecr 0,nop,wscale 7], length 0
+15:55:21.791192 6a:17:1f:e6:6c:0f > 32:02:68:b6:54:bb, ethertype IPv4 (0x0800), length 74: 10.0.0.2.8080 > 10.0.0.1.49872: Flags [S.], seq 2314810228, ack 457179137, win 65160, options [mss 1460,sackOK,TS val 2208115326 ecr 3870272620,nop,wscale 7], length 0
+15:55:21.791206 32:02:68:b6:54:bb > 6a:17:1f:e6:6c:0f, ethertype IPv4 (0x0800), length 66: 10.0.0.1.49872 > 10.0.0.2.8080: Flags [.], ack 1, win 502, options [nop,nop,TS val 3870272620 ecr 2208115326], length 0
+15:55:21.791298 32:02:68:b6:54:bb > 6a:17:1f:e6:6c:0f, ethertype IPv4 (0x0800), length 66: 10.0.0.1.49872 > 10.0.0.2.8080: Flags [F.], seq 1, ack 1, win 502, options [nop,nop,TS val 3870272620 ecr 2208115326], length 0

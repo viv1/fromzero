@@ -1,0 +1,5 @@
+$ docker logs --since 2m fzv-pg-explain-in-depth-p2 2>&1 | grep -A3 duration | tail -4
+2026-11-24 16:26:39.639 UTC [1079] LOG:  duration: 314.983 ms  statement: SELECT c.country, count(*) AS orders, sum(o.total_cents) AS revenue_cents
+	FROM orders o JOIN customers c ON c.id = o.customer_id
+	WHERE o.created_at >= '2026-10-01' AND o.created_at < '2026-11-01'
+	GROUP BY c.country ORDER BY revenue_cents DESC;

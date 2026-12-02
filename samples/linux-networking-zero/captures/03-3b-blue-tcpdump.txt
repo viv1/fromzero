@@ -1,0 +1,14 @@
+$ docker exec fzv-linux-networking-zero-m3b-lab bash -c 'ip netns exec blue timeout 6 tcpdump -n -c 8 -i veth-blue'
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on veth-blue, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+8 packets captured
+10 packets received by filter
+0 packets dropped by kernel
+15:44:21.955087 IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28
+15:44:22.587081 IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28
+15:44:22.779091 IP6 fe80::4047:cfff:fe44:60fa > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28
+15:44:22.779109 IP6 fe80::4047:cfff:fe44:60fa > ff02::2: ICMP6, router solicitation, length 16
+15:44:22.843089 IP6 fe80::bce5:e0ff:fe0f:53d8 > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28
+15:44:22.843106 IP6 fe80::bce5:e0ff:fe0f:53d8 > ff02::2: ICMP6, router solicitation, length 16
+15:44:22.891160 ARP, Request who-has 10.0.1.2 tell 10.0.0.1, length 28
+15:44:22.891177 ARP, Reply 10.0.1.2 is-at 42:47:cf:44:60:fa, length 28

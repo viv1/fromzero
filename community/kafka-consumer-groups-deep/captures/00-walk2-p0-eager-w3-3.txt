@@ -1,0 +1,14 @@
+$ NAME=w3 ./run Watcher.java watchers w3
+04:50:22.068 w3 read 0 from []
+04:50:23.075 w3 read 0 from []
+04:50:24.080 w3 read 0 from []
+04:50:24.779 w3 assigned [4, 5]  now [4, 5]
+04:50:25.008 w3 read 10 from [4, 5]
+04:50:26.010 w3 read 33 from [4, 5]
+04:50:27.034 w3 read 34 from [4, 5]
+04:50:28.006 w3 read 33 from [4, 5]
+04:50:29.018 w3 read 33 from [4, 5]
+04:50:30.030 w3 read 34 from [4, 5]
+04:50:31.001 w3 read 33 from [4, 5]
+04:50:31.751 w3 leaving the group
+04:50:31.763 w3 revoked  [4, 5]  now []

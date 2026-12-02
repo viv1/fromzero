@@ -1,0 +1,36 @@
+$ docker exec redis-persist redis-cli CONFIG SET appendonly yes
+OK
+$ docker exec redis-persist redis-cli INFO persistence | grep -E "aof_rewrite_in_progress|aof_rewrite_scheduled|aof_last_bgrewrite_status"
+aof_rewrite_in_progress:0
+aof_rewrite_scheduled:0
+aof_last_bgrewrite_status:ok
+== conf/redis.conf: save 10 1, appendonly yes, appendfsync everysec
+$ docker restart redis-persist
+$ docker exec redis-persist redis-cli DBSIZE
+1896046
+== config B
+$ go run .
+key: crashtest:1795690801, keys before the kill: 1896047
+acknowledged: 9952
+after restart: 9952
+lost: 0
+restart: 0.94 s (docker start to the first answer)
+$ go run .
+key: crashtest:1795690816, keys before the kill: 1896048
+acknowledged: 10069
+after restart: 10069
+lost: 0
+restart: 1.02 s (docker start to the first answer)
+$ go run .
+key: crashtest:1795690832, keys before the kill: 1896049
+acknowledged: 10063
+after restart: 10063
+lost: 0
+restart: 1.00 s (docker start to the first answer)
+$ docker exec redis-persist redis-benchmark -q -t set -n 100000 -c 1
+SET: 25879.92 requests per second, p50=0.039 msec
+$ docker exec redis-persist ls -l /data/appendonlydir
+total 227808
+-rw------- 1 redis redis 227525226 Nov 26 10:59 appendonly.aof.1.base.rdb
+-rw------- 1 redis redis   5733677 Nov 26 11:00 appendonly.aof.1.incr.aof
+-rw------- 1 redis redis       102 Nov 26 11:00 appendonly.aof.manifest

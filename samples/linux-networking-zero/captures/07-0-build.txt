@@ -1,0 +1,48 @@
+$ docker exec fzv-linux-networking-zero-m7-lab bash -c '<build script below>'
++ ip netns add red
++ ip netns add router
++ ip netns add blue
++ ip link add veth-red type veth peer name r-red
++ ip link add veth-blue type veth peer name r-blue
++ ip link set veth-red netns red
++ ip link set r-red netns router
++ ip link set veth-blue netns blue
++ ip link set r-blue netns router
++ ip -n red addr add 10.0.1.2/24 dev veth-red
++ ip -n router addr add 10.0.1.1/24 dev r-red
++ ip -n router addr add 10.0.2.1/24 dev r-blue
++ ip -n blue addr add 10.0.2.2/24 dev veth-blue
++ for p in "red veth-red" "router r-red" "router r-blue" "blue veth-blue"
++ set -- red veth-red
++ ip -n red link set veth-red up
++ for p in "red veth-red" "router r-red" "router r-blue" "blue veth-blue"
++ set -- router r-red
++ ip -n router link set r-red up
++ for p in "red veth-red" "router r-red" "router r-blue" "blue veth-blue"
++ set -- router r-blue
++ ip -n router link set r-blue up
++ for p in "red veth-red" "router r-red" "router r-blue" "blue veth-blue"
++ set -- blue veth-blue
++ ip -n blue link set veth-blue up
++ for n in red router blue
++ ip -n red link set lo up
++ for n in red router blue
++ ip -n router link set lo up
++ for n in red router blue
++ ip -n blue link set lo up
++ ip -n red route add default via 10.0.1.1
++ ip -n blue route add default via 10.0.2.1
++ ip netns exec router sysctl -w net.ipv4.ip_forward=1
+net.ipv4.ip_forward = 1
++ setsid -f ip netns exec blue nc -lk 8080
++ sleep 1
++ ip -n red -br addr
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+veth-red@if3     UP             10.0.1.2/24 fe80::ecb5:7aff:fe10:4a8a/64 
++ ip -n router -br addr
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+r-red@if4        UP             10.0.1.1/24 fe80::8cfe:c0ff:fe2b:3c52/64 
+r-blue@if6       UP             10.0.2.1/24 fe80::8032:73ff:feee:c295/64 
++ ip -n blue -br addr
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+veth-blue@if5    UP             10.0.2.2/24 fe80::a424:93ff:fe6b:8945/64 

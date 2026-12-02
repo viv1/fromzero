@@ -1,0 +1,4 @@
+$ git branch feature HEAD@{1}
+git log --oneline main..feature
+21bd2d0 f2
+479e370 f1

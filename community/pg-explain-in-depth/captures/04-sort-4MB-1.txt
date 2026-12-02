@@ -1,0 +1,23 @@
+$ docker exec fzv-pg-explain-in-depth-l4b psql -U postgres -d shop -c "SET max_parallel_workers_per_gather = 0; SET work_mem = '4MB'" -c "EXPLAIN ANALYZE SELECT id, total_cents FROM orders WHERE created_at >= '2026-01-01' ORDER BY total_cents DESC"
+SET
+SET
+                                                                           QUERY PLAN                                                                           
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=114655.42..116281.60 rows=650472 width=12) (actual time=845.409..1052.631 rows=656205.00 loops=1)
+   Sort Key: total_cents DESC
+   Sort Method: external merge  Disk: 14184kB
+   Buffers: shared hit=4341 read=4323, temp read=1773 written=1782
+   ->  Bitmap Heap Scan on orders  (cost=15931.28..40729.18 rows=650472 width=12) (actual time=149.076..414.446 rows=656205.00 loops=1)
+         Recheck Cond: (created_at >= '2026-01-01 00:00:00+00'::timestamp with time zone)
+         Heap Blocks: exact=5469
+         Buffers: shared hit=4338 read=4323
+         ->  Bitmap Index Scan on orders_status_created_at_idx  (cost=0.00..15768.66 rows=650472 width=0) (actual time=147.277..147.277 rows=656205.00 loops=1)
+               Index Cond: (created_at >= '2026-01-01 00:00:00+00'::timestamp with time zone)
+               Index Searches: 5
+               Buffers: shared hit=302 read=2890
+ Planning:
+   Buffers: shared hit=154
+ Planning Time: 1.549 ms
+ Execution Time: 1126.075 ms
+(16 rows)
+

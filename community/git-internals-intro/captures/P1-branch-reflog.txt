@@ -1,0 +1,5 @@
+$ git reflog -4
+a2e7ddb HEAD@{0}: checkout: moving from feature to main
+8b68bea HEAD@{1}: commit: f2
+2f4ae19 HEAD@{2}: commit: f1
+a2e7ddb HEAD@{3}: checkout: moving from main to feature

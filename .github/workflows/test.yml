@@ -1,0 +1,61 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.9", "3.13"]
+        exclude:                     # the newest Ubuntu image has no Python 3.9 any more: test it on 22.04
+          - os: ubuntu-latest
+            python: "3.9"
+        include:
+          - os: ubuntu-22.04
+            python: "3.9"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0             # to see which community courses a pull request changes
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install the server's packages
+        run: python -m pip install -r requirements.txt
+      - name: Tests (no network, Claude or Docker)
+        run: python -m unittest discover -s tests -v
+      - name: Build every book
+        run: ./fz install-mdbook && ./fz build
+      - name: Export the static site (what Cloudflare Pages builds)
+        run: ./fz export --out _site && test -f _site/index.html
+      - name: Community courses (a pull request's must pass; older ones only warn)
+        shell: bash
+        run: |
+          changed=""
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- community/ | cut -d/ -f2 | sort -u)
+          fi
+          status=0
+          for d in community/*/; do
+            slug=$(basename "$d")
+            [ -f "$d/guide.toml" ] || continue
+            if echo "$changed" | grep -qx "$slug"; then
+              ./fz lint "$slug" --no-anims || status=1
+              gh_user=$(sed -n 's/^github *= *"@\{0,1\}\([^"]*\)".*/\1/p' "$d/guide.toml")
+              if [ "$gh_user" != "${{ github.event.pull_request.user.login }}" ]; then
+                echo "::error file=community/$slug/guide.toml::github = \"$gh_user\" should be the account that opened this pull request, ${{ github.event.pull_request.user.login }}, so the guide is credited to its author"
+                status=1
+              fi
+            elif ! ./fz lint "$slug" --no-anims > /dev/null 2>&1; then
+              echo "::warning::community/$slug no longer passes ./fz lint (its author can fix it; it doesn't block this change)"
+            fi
+          done
+          exit $status

@@ -1,0 +1,11 @@
+$ bash tools/measure/scripts/e9.sh
+novalid code=200: 1st: 200 MISS   2nd: 200 MISS
+novalid code=404: 1st: 404 MISS   2nd: 404 MISS
+v200 code=200: 1st: 200 MISS   2nd: 200 HIT
+v200 code=404: 1st: 404 MISS   2nd: 404 MISS
+any code=200: 1st: 200 MISS   2nd: 200 HIT
+any code=404: 1st: 404 MISS   2nd: 404 HIT
+nocode code=200: 1st: 200 MISS   2nd: 200 HIT
+nocode code=404: 1st: 404 MISS   2nd: 404 MISS
+files in /var/cache/nginx/api:
+4

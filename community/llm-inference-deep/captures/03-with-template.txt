@@ -1,0 +1,3 @@
+$ curl -s http://127.0.0.1:8821/v1/chat/completions -d '{"messages":[{"role":"user","content":"What is the capital of France?"}],"temperature":0}' | python3 -c 'import json,sys; a=json.load(sys.stdin); print(a["choices"][0]["message"]["content"]); print("finish_reason:", a["choices"][0]["finish_reason"], "completion_tokens:", a["usage"]["completion_tokens"])'
+The capital of France is Paris.
+finish_reason: stop completion_tokens: 8

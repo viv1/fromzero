@@ -1,0 +1,20 @@
+$ git reset --hard HEAD~2
+HEAD is now at 8f31b97 one
+$ find .git/objects -type f -exec touch -t 202601010000 {} +
+$ ls -l .git/objects/40/
+total 8
+-r--r--r--@ 1 user  staff  146 Jan  1  2026 e5396ba7b7be93f9441a23551d76e85a782ebc
+$ git reflog expire --expire-unreachable=now --all
+$ git gc
+$ git cat-file -t 40e5396ba7b7be93f9441a23551d76e85a782ebc; echo "exit $?"
+fatal: git cat-file: could not get object info
+exit 128
+$ git count-objects -v
+count: 0
+size: 0
+in-pack: 3
+packs: 1
+size-pack: 1
+prune-packable: 0
+garbage: 0
+size-garbage: 0

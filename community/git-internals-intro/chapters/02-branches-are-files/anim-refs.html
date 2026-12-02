@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Branches are just files</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+const COMMIT = "#d29922", REF = "#a371f7", HEADC = "#3fb950";
+const c = (id, x, sha, msg, parent) => ({ id, kind: "obj", x, y: 130, w: 170, h: 75, label: "commit " + sha, tone: COMMIT, lines: parent ? [msg, "parent " + parent] : [msg, "(no parent)"] });
+const ref = (id, y, label, line, tone) => ({ id, kind: "obj", x: 36, y, w: 270, h: 50, label, tone, lines: [line] });
+const arrow = (id, from, to, tone, dashed, bend) => ({ id, kind: "arrow", from, to, tone, dashed, bend });
+const HEAD = ["reflog of main: old → new", "why"];
+Stage.run({
+  title: "Branches are just files: refs, HEAD and the reflog",
+  w: 960, h: 500,
+  steps: [
+    { caption: "Three commits, newest on the left, each pointing at its parent (lesson 1). How does git know <code>785c398</code> is the tip of <code>main</code>? A <b>41-byte file</b>: <code>.git/refs/heads/main</code> holds that id in full (40 hex characters; the picture shows 7) and a newline.",
+      cmd: "cat .git/refs/heads/main",
+      add: [{ id: "rz", kind: "zone", x: 16, y: 16, w: 310, h: 300, label: ".git (refs)", sub: "small text files" },
+            { id: "oz", kind: "zone", x: 346, y: 16, w: 598, h: 300, label: ".git/objects", sub: "never edited" },
+            c("c1", 760, "8de11ef", "one"), c("c2", 565, "6c13f26", "two", "8de11ef"), c("c3", 370, "785c398", "three", "6c13f26"),
+            arrow("p2", "c2", "c1", COMMIT, true), arrow("p3", "c3", "c2", COMMIT, true),
+            ref("main", 150, "refs/heads/main", "785c398", REF), arrow("am", "main", "c3", REF)] },
+    { caption: "<b>HEAD</b> says which branch you're on. It doesn't hold an id: it holds the line <code>ref: refs/heads/main</code>. A commit moves whatever branch HEAD names.",
+      cmd: "cat .git/HEAD",
+      add: [ref("head", 70, "HEAD", "ref: refs/heads/main", HEADC), arrow("ah", "head", "main", HEADC)] },
+    { caption: "A new branch is a new file with the <b>same id</b> in it. Nothing is copied: creating a branch costs 41 bytes.",
+      cmd: "git branch feature",
+      add: [ref("feat", 230, "refs/heads/feature", "785c398", REF), arrow("af", "feat", "c3", REF)] },
+    { caption: "Switching branches rewrites HEAD's one line (and your working folder). The commits don't move.",
+      cmd: "git switch feature",
+      update: [{ id: "head", lines: ["ref: refs/heads/feature"] }],
+      remove: ["ah"], add: [arrow("ah2", "head", "feat", HEADC)] },
+    { caption: "Back on main, <code>git reset --hard HEAD~2</code> writes a different id into <b>main's file</b>. <code>git log</code> now shows one commit. The other two are still in the store, untouched; <code>feature</code> still points at <code>785c398</code>.",
+      cmd: "git switch main && git reset --hard HEAD~2",
+      update: [{ id: "head", lines: ["ref: refs/heads/main"] }, { id: "main", lines: ["8de11ef"] }],
+      remove: ["ah2", "am"], add: [arrow("ah", "head", "main", HEADC), arrow("am2", "main", "c1", REF, false, -0.25)],
+      focus: ["main", "am2", "c2", "c3"] },
+    { caption: "Every time a ref moves, git appends a line to its <b>reflog</b>, <code>.git/logs/refs/heads/main</code>: old id, new id, who, when, why. <code>main@{1}</code> means \"where main was one move ago\".",
+      cmd: "git reflog main",
+      add: [{ id: "rl", kind: "table", x: 36, y: 328, w: 888, colW: [420, 468], rowH: 26, rows: [HEAD,
+              ["0000000 → 8de11ef", "commit (initial): one"], ["8de11ef → 6c13f26", "commit: two"],
+              ["6c13f26 → 785c398", "commit: three   ← main@{1}"], ["785c398 → 8de11ef", "reset: moving to HEAD~2   ← main@{0}"]] }] },
+    { caption: "Undo the reset by pointing main back where the reflog says it was. The commits never left; only the 41-byte file changes again, and the reflog gets one more line.",
+      cmd: "git reset --hard main@{1}",
+      update: [{ id: "main", lines: ["785c398"] }, { id: "rl", rows: [HEAD,
+              ["0000000 → 8de11ef", "commit (initial): one"], ["8de11ef → 6c13f26", "commit: two"],
+              ["6c13f26 → 785c398", "commit: three"], ["785c398 → 8de11ef", "reset: moving to HEAD~2   ← main@{1}"],
+              ["8de11ef → 785c398", "reset: moving to main@{1}   ← main@{0}"]] }],
+      remove: ["am2"], add: [arrow("am3", "main", "c3", REF)] },
+    { caption: "<b>Detached HEAD</b>: check out a commit instead of a branch and HEAD holds the <b>id itself</b>. New commits made here belong to no branch; only HEAD's reflog remembers them.",
+      cmd: "git checkout --detach HEAD",
+      update: [{ id: "head", lines: ["785c398  (an id, no ref:)"] }],
+      remove: ["ah"], add: [arrow("ah3", "head", "c3", HEADC, true)] },
+    { caption: "The model: <b>objects</b> stay in the store when refs move (lesson 3: until gc removes unreachable ones); <b>refs</b> are movable labels; the <b>reflog</b> is each label's diary. Moving a label never deletes a commit, it just makes it harder to find. Lesson 3 is about finding it.",
+      focus: ["main", "feat", "head", "rl"] },
+  ],
+});
+</script></body></html>

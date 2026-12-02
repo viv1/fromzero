@@ -1,0 +1,20 @@
+$ ~/fromzero/my-guides/nginx-caching-deep/tools/measure/scripts/l5-defaults2.sh df2
+nginx version: nginx/1.30.8
+docker stats: fzv-nginx-caching-deep-m5-nginx mem 0B / 0B
+before:
+nginx pid 1: VmRSS:	 6008 kB RssShmem:	 104 kB 
+nginx pid 20: VmRSS:	 3064 kB RssShmem:	 0 kB 
+nginx pid 21: VmRSS:	 3064 kB RssShmem:	 0 kB 
+nginx pid 22: VmRSS:	 3064 kB RssShmem:	 0 kB 
+nginx pid 23: VmRSS:	 3064 kB RssShmem:	 0 kB 
+nginx pid 24: VmRSS:	 2948 kB RssShmem:	 100 kB 
+nginx pid 25: VmRSS:	 2784 kB RssShmem:	 0 kB 
+files: 1000
+after 1,000 keys:
+nginx pid 1: VmRSS:	 6008 kB RssShmem:	 104 kB 
+nginx pid 20: VmRSS:	 3584 kB RssShmem:	 196 kB 
+nginx pid 21: VmRSS:	 3588 kB RssShmem:	 200 kB 
+nginx pid 22: VmRSS:	 3580 kB RssShmem:	 192 kB 
+nginx pid 23: VmRSS:	 3584 kB RssShmem:	 196 kB 
+nginx pid 24: VmRSS:	 3008 kB RssShmem:	 100 kB 
+nginx pid 25: VmRSS:	 2784 kB RssShmem:	 0 kB 

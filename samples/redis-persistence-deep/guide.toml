@@ -1,0 +1,8 @@
+author = "the fromzero project"
+language = "Go"
+licence = "CC-BY-4.0"
+tested = ["Redis 8.10.3 (official Docker image)", "Docker Desktop 4.27.2 (Engine 25.0.3, macOS)", "Go 1.26.11", "go-redis v9.23.0"]
+machine = "macOS 14.1, Apple M3 Pro; Docker Desktop 4.27.2 (Engine 25.0.3), 11 CPUs and 8 GB for the Docker VM"
+date = "2026-11-26"
+shape = "deep dive"
+starting_point = "used it a bit"

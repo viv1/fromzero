@@ -1,0 +1,6 @@
+$ cat report/ppl-q2_k.txt report/answer-q2_k.txt
+0.10.525.561 I Final estimate: PPL = 16.2624 +/- 0.47612
+
+The sky appears blue because it is a reflection of the sunlight that falls on it, which is a mixture of all colors of light from the sun, including the blue wavelengths. [end of text]
+
+

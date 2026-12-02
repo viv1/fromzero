@@ -1,0 +1,41 @@
+$ bash tools/measure/scripts/l4-http500.sh 1
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/err/x?case=h5err162016r1
+code=200 status=MISS time=0.504111
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/err5/x?case=h5err5162016r1
+code=200 status=MISS time=0.504881
+$ docker exec fzv-nginx-caching-deep-m4-origin wget -qO- 'http://127.0.0.1:9000/ctl?code=500'
+code 500 ms 0
+== /err/ expired copy, origin answers 500
+$ curl -s -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/err/x?case=h5err162016r1
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 6, "made_at": "10:50:21"}
+code=500 status=EXPIRED time=0.503640
+== /err5/ expired copy, origin answers 500
+$ curl -s -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/err5/x?case=h5err5162016r1
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 5, "made_at": "10:50:17"}
+code=200 status=STALE time=0.503622
+$ docker exec fzv-nginx-caching-deep-m4-origin wget -qO- 'http://127.0.0.1:9000/ctl'
+code 0 ms 0
+== /err5/ fresh copy, expire, origin answers 503
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/err5/x?case=h5503162016r1
+code=200 status=MISS time=0.503867
+$ docker exec fzv-nginx-caching-deep-m4-origin wget -qO- 'http://127.0.0.1:9000/ctl?code=503'
+code 503 ms 0
+$ curl -s -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/err5/x?case=h5503162016r1
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 8, "made_at": "10:50:22"}
+code=200 status=STALE time=0.505209
+$ docker exec fzv-nginx-caching-deep-m4-origin wget -qO- 'http://127.0.0.1:9000/ctl'
+code 0 ms 0
+== /err5/ fresh copy, expire, origin answers 404
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/err5/x?case=h5404162016r1
+code=200 status=MISS time=0.504820
+$ docker exec fzv-nginx-caching-deep-m4-origin wget -qO- 'http://127.0.0.1:9000/ctl?code=404'
+code 404 ms 0
+$ curl -s -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/err5/x?case=h5404162016r1
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 11, "made_at": "10:50:30"}
+code=404 status=EXPIRED time=0.503387
+$ docker exec fzv-nginx-caching-deep-m4-origin wget -qO- 'http://127.0.0.1:9000/ctl'
+code 0 ms 0
+== /err5/ after the 500 round, normal origin
+$ curl -s -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/err5/x?case=h5err5162016r1
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 12, "made_at": "10:50:31"}
+code=200 status=EXPIRED time=0.506523

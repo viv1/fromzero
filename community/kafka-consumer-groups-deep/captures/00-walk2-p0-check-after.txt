@@ -1,0 +1,27 @@
+$ ./lab check p0
+
+checking p0
+  PASS docker is installed
+  PASS broker fzv-kafka-consumer-groups-deep-walk0-1 is running
+  PASS fzv-kafka-consumer-groups-deep-walk0-1 runs apache/kafka:4.4.0
+  PASS broker fzv-kafka-consumer-groups-deep-walk0-2 is running
+  PASS fzv-kafka-consumer-groups-deep-walk0-2 runs apache/kafka:4.4.0
+  PASS broker fzv-kafka-consumer-groups-deep-walk0-3 is running
+  PASS fzv-kafka-consumer-groups-deep-walk0-3 runs apache/kafka:4.4.0
+  PASS the 3 controllers agree on a leader (KRaft quorum)
+  PASS a topic named orders exists
+  PASS orders has 6 partitions (6)
+  PASS ... each on all 3 brokers (3 replicas)
+  PASS lib/kafka-clients-4.4.0.jar is there
+  PASS lib/slf4j-api-1.7.36.jar is there
+  PASS lib/slf4j-simple-1.7.36.jar is there
+  PASS ~/kafka-groups/Watcher.java exists
+  PASS Watcher.java compiles
+  PASS Watcher, alone in a new group, prints that it was assigned partitions [0, 1, 2, 3, 4, 5]
+  PASS ... and a 'read N from [...]' line every second
+  PASS you ran the group watchers, a classic group (classic)
+  PASS you ran the group watchers-coop, a classic group (classic)
+  PASS you ran the group watchers-new, a consumer group (consumer)
+  PASS you ran the group watchers-static, a classic group (classic)
+
+22/22 passed

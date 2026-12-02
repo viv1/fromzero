@@ -1,0 +1,7 @@
+$ ./kafka kafka-get-offsets --topic orders
+orders:0:0
+orders:1:296
+orders:2:0
+orders:3:0
+orders:4:296
+orders:5:8

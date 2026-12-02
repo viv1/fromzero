@@ -1,0 +1,5 @@
+$ docker rename explain-db explain-db-old && ./lab setup p0
+  $ mkdir -p sql
+the volume explain-data exists without the label fromzero.course=pg-explain-in-depth: setup won't build a new lab on data it didn't create.
+Remove it if it's this course's old one: first the container that uses it (docker ps -a --filter volume=explain-data names it; then docker rm -f <that name>), then docker volume rm explain-data; or choose another name: EXPLAIN_VOLUME=explain-data-2 ./lab setup p0
+[exit 1]

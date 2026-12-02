@@ -1,0 +1,42 @@
+$ sh tools/measure/scripts/e6.sh
+$ curl -s -o /dev/null http://localhost:18088/products/92
+$ sleep 3; curl -si http://localhost:18088/products/92
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 09:50:45 GMT
+Content-Type: application/json
+Content-Length: 64
+Connection: keep-alive
+X-Cache-Status: HIT
+
+{"path": "/products/92", "answer": 3096, "made_at": "09:50:42"}
+$ curl -si -H 'Cache-Control: no-cache' http://localhost:18088/products/92
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 09:50:45 GMT
+Content-Type: application/json
+Content-Length: 64
+Connection: keep-alive
+X-Cache-Status: HIT
+
+{"path": "/products/92", "answer": 3096, "made_at": "09:50:42"}
+$ curl -si -H 'Pragma: no-cache' http://localhost:18088/products/92
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 09:50:45 GMT
+Content-Type: application/json
+Content-Length: 64
+Connection: keep-alive
+X-Cache-Status: HIT
+
+{"path": "/products/92", "answer": 3096, "made_at": "09:50:42"}
+$ curl -si -H 'Cache-Control: max-age=0' http://localhost:18088/products/92
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 09:50:45 GMT
+Content-Type: application/json
+Content-Length: 64
+Connection: keep-alive
+X-Cache-Status: HIT
+
+{"path": "/products/92", "answer": 3096, "made_at": "09:50:42"}

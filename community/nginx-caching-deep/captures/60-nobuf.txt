@@ -1,0 +1,4 @@
+$ ~/fromzero/my-guides/nginx-caching-deep/tools/measure/scripts/l5-nobuf.sh nb1
+request 1: HTTP/1.1 200 OK X-Cache-Status: MISS 
+request 2: HTTP/1.1 200 OK X-Cache-Status: MISS 
+files for this URL: 0

@@ -1,0 +1,2 @@
+$ git init -b main byhand
+Initialized empty Git repository in ~/fromzero/.fz/scratch/git-internals-intro/walk-p0/git-internals-intro/byhand/.git/

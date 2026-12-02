@@ -1,0 +1,9 @@
+$ for r in 1 2; do python3 cache.py; echo ---; done    # the validation (2026-11-29), its own fresh llama-server, port 8831, cache.py of 05-server-cache-script.txt
+1st same prompt {'prompt_n': 487, 'prompt_ms': 78.536, 'predicted_n': 16, 'predicted_ms': 89.132, 'predicted_per_second': 168.28972759502759}
+2nd same prompt {'prompt_n': 1, 'prompt_ms': 6.385, 'predicted_n': 16, 'predicted_ms': 85.745, 'predicted_per_second': 174.93731412910373}
+3rd, last sentence changed {'prompt_n': 12, 'prompt_ms': 10.765, 'predicted_n': 16, 'predicted_ms': 86.146, 'predicted_per_second': 174.1230004875444}
+---
+1st same prompt {'prompt_n': 42, 'prompt_ms': 14.768, 'predicted_n': 16, 'predicted_ms': 87.088, 'predicted_per_second': 172.23957376446813}
+2nd same prompt {'prompt_n': 1, 'prompt_ms': 5.807, 'predicted_n': 16, 'predicted_ms': 84.593, 'predicted_per_second': 177.31963637653232}
+3rd, last sentence changed {'prompt_n': 12, 'prompt_ms': 8.448, 'predicted_n': 16, 'predicted_ms': 86.082, 'predicted_per_second': 174.25245695964313}
+---

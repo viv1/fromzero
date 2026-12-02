@@ -1,0 +1,18 @@
+$ curl -si -b session=alice http://localhost:18590/account
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 12:11:25 GMT
+Content-Type: application/json
+Content-Length: 60
+Connection: keep-alive
+
+{"page": "account", "user": "alice", "made_at": "12:11:25"}
+$ curl -si -b session=bob http://localhost:18590/account
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 12:11:25 GMT
+Content-Type: application/json
+Content-Length: 58
+Connection: keep-alive
+
+{"page": "account", "user": "bob", "made_at": "12:11:25"}

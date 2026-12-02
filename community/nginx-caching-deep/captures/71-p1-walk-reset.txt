@@ -1,0 +1,13 @@
+$ ./lab reset p1 --yes
+This creates the containers (there are none now).
+Your files in ~/fromzero/.fz/scratch/nginx-caching-deep/walk-own4 (origin/ and nginx/) move into a new folder before-reset-<date>/; nothing is deleted.
+  ✓ origin/main.go in your workspace
+  ✓ origin/go.mod in your workspace
+  ✓ nginx/api.conf in your workspace
+  ✓ P0's solutions: nginx/api.conf and Cache-Control in origin/main.go
+  starting the slow API (the first time it downloads Go and compiles: about a minute, plus the download)...
+  ✓ Go 1.27.4 running your origin/main.go in a container named fzv-nginx-caching-deep-walk1-origin (56 s)
+  ✓ nginx 1.30.8 in a container named fzv-nginx-caching-deep-walk1-nginx, on port 18097 of this computer
+  ✓ origin/account.go in your workspace
+
+reset to the start of p1

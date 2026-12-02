@@ -1,0 +1,28 @@
+$ ./lab check p1
+
+checking p1
+  PASS docker is installed
+  PASS fzv-nginx-caching-deep-walk1-nginx is running
+  PASS a container named fzv-nginx-caching-deep-walk1-origin exists
+  PASS nginx's config is valid
+  PASS nginx passes /health to the origin
+  PASS /account: alice, bob and nobody each get their own answer
+  PASS /account: the API says Cache-Control: private
+  FAIL /recommendations: alice, bob and nobody each get their own answer
+       got ['alice', 'bob', 'bob', 'alice'] for alice, bob, nobody, alice: task 4
+  FAIL /recommendations: the API says Cache-Control: private
+       task 3 (origin/account.go), then docker restart fzv-nginx-caching-deep-walk1-origin
+  PASS a request with a session cookie doesn't use the cache
+  FAIL and its answer isn't kept for the next person
+       X-Cache-Status: HIT, the same answer: True: proxy_no_cache, task 4
+  PASS a request with an Authorization header doesn't use the cache either
+  FAIL and that answer isn't kept
+       X-Cache-Status: HIT
+  FAIL a cookie whose value is 0 counts as logged in
+       session=0: BYPASS, then no cookie: HIT (BYPASS and MISS expected): the map, task 4
+  PASS the old copy is sent for errors, timeouts, 500s and during a refresh
+  PASS 10 people asking for a new product at once share one answer
+  PASS /products/keep has a copy (for the other half)
+  now docker stop fzv-nginx-caching-deep-walk1-origin, and run this again: it checks the other half
+
+12/17 passed

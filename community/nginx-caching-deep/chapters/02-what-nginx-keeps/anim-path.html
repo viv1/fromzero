@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What nginx keeps</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+Stage.run({
+  title: "A request through nginx's cache",
+  w: 960, h: 500,
+  steps: [
+    { caption: "A request arrives: <code>GET /a?x=1</code>. nginx has to decide: send a copy, or ask the origin?",
+      add: [{ id: "req", kind: "obj", x: 30, y: 40, w: 190, h: 60, label: "request", tone: "svc", lines: ["GET /a?x=1"] },
+            { id: "o", kind: "plane", x: 740, y: 40, w: 190, h: 70, label: "origin", sub: "your API", tone: "deploy" }] },
+    { caption: "nginx builds the <b>key</b>: the origin's address, then the path and query string.",
+      add: [{ id: "key", kind: "obj", x: 260, y: 40, w: 300, h: 60, label: "key", tone: "cm", lines: ["http://cache-origin:9000/a?x=1"] },
+            { id: "a1", kind: "arrow", from: "req", to: "key" }] },
+    { caption: "The <b>MD5</b> of the key is the file's name. Same key, same file.",
+      add: [{ id: "md5", kind: "obj", x: 260, y: 130, w: 300, h: 60, label: "MD5 of the key", tone: "cm", lines: ["8b63375d...4052d345a"] },
+            { id: "a2", kind: "arrow", from: "key", to: "md5" }] },
+    { caption: "The memory <b>zone</b> has the list of keys; the answers are files, in subfolders named by the MD5's last digits.",
+      add: [{ id: "zone", kind: "obj", x: 260, y: 225, w: 140, h: 62, label: "keys_zone", tone: "pvc", lines: ["api: key list"] },
+            { id: "disk", kind: "disk", x: 430, y: 220, w: 130, h: 74, label: "a/45/8b63..", tone: "pvc" },
+            { id: "a3", kind: "arrow", from: "md5", to: "zone" }] },
+    { caption: "No copy: <b>MISS</b>. nginx asks the origin, and the answer comes back with headers.",
+      add: [{ id: "ans", kind: "obj", x: 740, y: 140, w: 190, h: 78, label: "answer", tone: "deploy", lines: ["Cache-Control:", "max-age=30"] }],
+      flows: [{ from: "zone", to: "o", n: 1 }, { from: "o", to: "ans", n: 1 }] },
+    { caption: "May it be kept? <code>Set-Cookie</code>, <code>private</code>, <code>no-store</code>, <code>no-cache</code>, <code>max-age=0</code> or <code>Vary: *</code> stop it.",
+      add: [{ id: "stop", kind: "obj", x: 590, y: 250, w: 340, h: 76, label: "stops caching", tone: "bad", lines: ["Set-Cookie, private, no-store,", "no-cache, max-age=0, Vary: *"] }] },
+    { caption: "How long? The first that speaks wins: <code>X-Accel-Expires</code>, then <code>Cache-Control</code>, then <code>Expires</code>, then your <code>proxy_cache_valid</code>.",
+      add: [{ id: "who", kind: "obj", x: 590, y: 350, w: 340, h: 92, label: "who sets the lifetime", tone: "ok", lines: ["1 X-Accel-Expires", "2 Cache-Control  3 Expires", "4 proxy_cache_valid"] }] },
+    { caption: "Kept: the file is written, and the key goes in the zone. Next request: <b>HIT</b>, until the lifetime is over.",
+      update: [{ id: "zone", lines: ["api: 1 key"] }],
+      add: [{ id: "hit", kind: "obj", x: 30, y: 225, w: 190, h: 60, label: "HIT", tone: "ok", lines: ["from the file"] }],
+      flows: [{ from: "disk", to: "hit", n: 1 }] },
+    { caption: "Afterwards: <b>EXPIRED</b>, and the origin is asked again. Key, file, lifetime: the three questions.",
+      update: [{ id: "hit", label: "EXPIRED", tone: "warn", lines: ["ask the origin"] }],
+      flows: [{ from: "hit", to: "o", n: 1 }], focus: ["key", "disk", "who", "hit"] },
+  ],
+});
+</script></body></html>

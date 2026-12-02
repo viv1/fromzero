@@ -1,0 +1,6 @@
+$ docker exec fzv-linux-networking-zero-m2-lab bash -c 'ip netns exec red ping -c1 -W2 10.0.0.2'
+PING 10.0.0.2 (10.0.0.2) 56(84) bytes of data.
+
+--- 10.0.0.2 ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+

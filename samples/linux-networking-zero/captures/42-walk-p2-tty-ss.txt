@@ -1,0 +1,3 @@
+$ ./on ip netns exec blue ss -tlnp
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                      
+LISTEN 0      1            0.0.0.0:8080      0.0.0.0:*    users:(("nc",pid=3068,fd=3))

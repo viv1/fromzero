@@ -1,0 +1,56 @@
+$ bash tools/measure/scripts/l3-nocacheonly.sh
+$ curl -si 'http://localhost:18093/nocache/account?case=nocacheonly&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:49 GMT
+Content-Type: application/json
+Content-Length: 97
+Connection: keep-alive
+X-Cache-Status: MISS
+
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 88, "made_at": "10:39:49"}
+
+$ curl -si 'http://localhost:18093/nocache/account?case=nocacheonly&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:49 GMT
+Content-Type: application/json
+Content-Length: 97
+Connection: keep-alive
+X-Cache-Status: HIT
+
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 88, "made_at": "10:39:49"}
+
+$ curl -si -b session=alice 'http://localhost:18093/nocache/account?case=nocacheonly&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:49 GMT
+Content-Type: application/json
+Content-Length: 97
+Connection: keep-alive
+X-Cache-Status: HIT
+
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 88, "made_at": "10:39:49"}
+
+$ curl -si -b session=alice 'http://localhost:18093/nocache/account?case=nocacheonly2&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:49 GMT
+Content-Type: application/json
+Content-Length: 96
+Connection: keep-alive
+X-Cache-Status: MISS
+
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 89, "made_at": "10:39:49"}
+
+$ curl -si 'http://localhost:18093/nocache/account?case=nocacheonly2&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:49 GMT
+Content-Type: application/json
+Content-Length: 97
+Connection: keep-alive
+X-Cache-Status: MISS
+
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 90, "made_at": "10:39:49"}
+

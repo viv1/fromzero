@@ -1,0 +1,34 @@
+$ ./lab reset p0 --yes
+This stops this course's llama-server if it runs, moves your tokens.sh, probs.py into a new folder before-reset-<date>/ (nothing is deleted).
+llama/, data/, models/qwen2.5-0.5b-instruct-fp16.gguf and your other files in ~/fromzero/.fz/scratch/llm-inference-deep/rewalk-p0/ws stay as they are.
+  couldn't list the running programs (pgrep: pgrep: Cannot get process list): stop llama-server yourself, with Ctrl-C in its terminal
+  ✓ moved your tokens.sh, probs.py into before-reset-20261129-105011/
+  ✓ macOS on Apple Silicon (arm64)
+  ✓ llama.cpp 1.1.0-dev (build 12774) is already in llama/: kept as it is
+  models/qwen2.5-0.5b-instruct-fp16.gguf is already there: checking its SHA-256 (a few seconds)
+  ✓ models/qwen2.5-0.5b-instruct-fp16.gguf: 1.27 GB, checksum matches, kept as it is
+
+reset to the start of p0. Next: task 2, then ./lab check p0
+exit 0
+$ ls . before-reset-*
+.:
+before-reset-20261129-105011
+downloads
+lab
+lab.log
+llama
+models
+
+before-reset-20261129-105011:
+probs.py
+tokens.sh
+
+llama:
+ggml-metal-tuning
+ggml-rpc-server
+libggml-base.1.1.1.dylib
+libggml-base.1.dylib
+libggml-base.dylib
+libggml-blas.1.1.1.dylib
+libggml-blas.1.dylib
+qwen2.5-0.5b-instruct-fp16.gguf

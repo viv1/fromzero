@@ -1,0 +1,1 @@
+$ ./on 'ip netns exec blue nft add table inet lab; ip netns exec blue nft add chain inet lab input "{ type filter hook input priority 0; }"; ip netns exec blue nft add rule inet lab input tcp dport 8080 counter drop'

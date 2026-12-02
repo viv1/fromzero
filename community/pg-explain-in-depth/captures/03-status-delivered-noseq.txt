@@ -1,0 +1,18 @@
+$ docker exec fzv-pg-explain-in-depth-p1 psql -U postgres -d shop -c "SET enable_seqscan = off" -c "EXPLAIN ANALYZE SELECT * FROM orders WHERE status = 'delivered'"
+SET
+                                                                         QUERY PLAN                                                                         
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on orders  (cost=48871.31..88007.47 rows=1797533 width=37) (actual time=400.657..919.656 rows=1800352.00 loops=1)
+   Recheck Cond: (status = 'delivered'::text)
+   Heap Blocks: exact=16667
+   Buffers: shared read=25538
+   ->  Bitmap Index Scan on orders_status_created_at_idx  (cost=0.00..48421.92 rows=1797533 width=0) (actual time=391.404..391.405 rows=1800352.00 loops=1)
+         Index Cond: (status = 'delivered'::text)
+         Index Searches: 1
+         Buffers: shared read=8871
+ Planning:
+   Buffers: shared hit=114
+ Planning Time: 1.134 ms
+ Execution Time: 1099.118 ms
+(12 rows)
+

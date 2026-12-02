@@ -1,0 +1,50 @@
+$ bash tools/measure/scripts/e7.sh
+proxy_cache_valid 200 60s; origin sends the headers in the order shown; third request at 3 s
+a      headers: (none)
+         t=0 MISS answer=2   t=0 HIT answer=2   t=3s HIT answer=2
+b      headers: | Cache-Control:max-age=2
+         t=0 MISS answer=3   t=0 HIT answer=3   t=3s EXPIRED answer=4
+c1     headers: | X-Accel-Expires:30 | Cache-Control:max-age=2
+         t=0 MISS answer=5   t=0 HIT answer=5   t=3s HIT answer=5
+c2     headers: | Cache-Control:max-age=2 | X-Accel-Expires:30
+         t=0 MISS answer=6   t=0 HIT answer=6   t=3s HIT answer=6
+d1     headers: | X-Accel-Expires:2 | Cache-Control:max-age=30
+         t=0 MISS answer=7   t=0 HIT answer=7   t=3s EXPIRED answer=8
+d2     headers: | Cache-Control:max-age=30 | X-Accel-Expires:2
+         t=0 MISS answer=9   t=0 HIT answer=9   t=3s EXPIRED answer=10
+e1     headers: | Cache-Control:max-age=30 | Expires:Mon, 30 Nov 2026 09:51:36 GMT
+         t=0 MISS answer=11   t=0 HIT answer=11   t=3s HIT answer=11
+e2     headers: | Expires:Mon, 30 Nov 2026 09:51:39 GMT | Cache-Control:max-age=30
+         t=0 MISS answer=12   t=0 HIT answer=12   t=3s HIT answer=12
+f      headers: | Expires:Mon, 30 Nov 2026 09:51:42 GMT
+         t=0 MISS answer=13   t=0 HIT answer=13   t=3s EXPIRED answer=14
+g1     headers: | Cache-Control:max-age=30, s-maxage=2
+         t=0 MISS answer=15   t=0 HIT answer=15   t=3s EXPIRED answer=16
+g2     headers: | Cache-Control:s-maxage=2, max-age=30
+         t=0 MISS answer=17   t=0 HIT answer=17   t=3s EXPIRED answer=18
+h1     headers: | Cache-Control:no-store
+         t=0 MISS answer=19   t=0 MISS answer=20   t=3s MISS answer=21
+h2     headers: | Cache-Control:private
+         t=0 MISS answer=22   t=0 MISS answer=23   t=3s MISS answer=24
+h3     headers: | Cache-Control:no-cache
+         t=0 MISS answer=25   t=0 MISS answer=26   t=3s MISS answer=27
+h4     headers: | Cache-Control:max-age=0
+         t=0 MISS answer=28   t=0 MISS answer=29   t=3s MISS answer=30
+h5     headers: | Cache-Control:no-store, private, no-cache, max-age=0
+         t=0 MISS answer=31   t=0 MISS answer=32   t=3s MISS answer=33
+i1     headers: | X-Accel-Expires:30 | Cache-Control:private
+         t=0 MISS answer=34   t=0 HIT answer=34   t=3s HIT answer=34
+i2     headers: | Cache-Control:private | X-Accel-Expires:30
+         t=0 MISS answer=35   t=0 HIT answer=35   t=3s HIT answer=35
+j      headers: | X-Accel-Expires:0
+         t=0 MISS answer=36   t=0 MISS answer=37   t=3s MISS answer=38
+k1     headers: | Set-Cookie:a=1
+         t=0 MISS answer=39   t=0 MISS answer=40   t=3s MISS answer=41
+k2     headers: | Set-Cookie:a=1 | Cache-Control:max-age=30
+         t=0 MISS answer=42   t=0 MISS answer=43   t=3s MISS answer=44
+k3     headers: | Cache-Control:max-age=30 | Set-Cookie:a=1
+         t=0 MISS answer=45   t=0 MISS answer=46   t=3s MISS answer=47
+l      headers: | Vary:*
+         t=0 MISS answer=48   t=0 MISS answer=49   t=3s MISS answer=50
+m      headers: | Expires:Thu, 01 Jan 2026 00:00:00 GMT
+         t=0 MISS answer=51   t=0 MISS answer=52   t=3s MISS answer=53

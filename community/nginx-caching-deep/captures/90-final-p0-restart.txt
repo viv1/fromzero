@@ -1,0 +1,4 @@
+$ docker restart fzv-nginx-caching-deep-final0-origin
+fzv-nginx-caching-deep-final0-origin
+$ until curl -sf http://localhost:18590/health; do sleep 1; done
+ok

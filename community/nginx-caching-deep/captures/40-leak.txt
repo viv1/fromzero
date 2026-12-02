@@ -1,0 +1,37 @@
+$ bash tools/measure/scripts/l3-leak.sh
+$ curl -si -b session=alice 'http://localhost:18093/plain/account?case=leak&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:42 GMT
+Content-Type: application/json
+Content-Length: 96
+Connection: keep-alive
+X-Cache-Status: MISS
+
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 53, "made_at": "10:39:42"}
+
+$ curl -si -b session=bob 'http://localhost:18093/plain/account?case=leak&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:42 GMT
+Content-Type: application/json
+Content-Length: 96
+Connection: keep-alive
+X-Cache-Status: HIT
+
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 53, "made_at": "10:39:42"}
+
+$ curl -si 'http://localhost:18093/plain/account?case=leak&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:42 GMT
+Content-Type: application/json
+Content-Length: 96
+Connection: keep-alive
+X-Cache-Status: HIT
+
+{"user": "alice", "host": "cache-origin:9000", "lang": "", "answer": 53, "made_at": "10:39:42"}
+
+$ docker exec fzv-nginx-caching-deep-m3-nginx sh -c 'find /var/cache/nginx/api -type f | wc -l'
+1
+

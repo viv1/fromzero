@@ -1,0 +1,2 @@
+$ LLAMA_URL=http://127.0.0.1:8821 python3 probs.py 'The capital of France is' 1 0 10
+ 1  chose ' Paris'     ' Paris' 0.395 | ' ______' 0.096 | ':\n' 0.058 | ':\n\n' 0.047 | ' __' 0.047 | ' ____' 0.044 | ' located' 0.041 | ' the' 0.032 | ' (' 0.023 | ':' 0.018

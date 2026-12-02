@@ -1,0 +1,111 @@
+$ docker exec -i fzv-pg-explain-in-depth-p0 psql -U postgres -d shop <<'SQL'
+EXPLAIN SELECT * FROM orders WHERE customer_id = 4242;
+EXPLAIN ANALYZE SELECT * FROM orders WHERE customer_id = 4242;
+EXPLAIN ANALYZE SELECT * FROM orders WHERE customer_id = 4242;
+CREATE INDEX orders_customer_id_idx ON orders (customer_id);
+EXPLAIN ANALYZE SELECT * FROM orders WHERE customer_id = 4242;
+BEGIN;
+EXPLAIN ANALYZE DELETE FROM orders WHERE customer_id = 4242;
+SELECT count(*) FROM orders WHERE customer_id = 4242;
+ROLLBACK;
+SELECT count(*) FROM orders WHERE customer_id = 4242;
+EXPLAIN DELETE FROM orders WHERE customer_id = 4242;
+SELECT count(*) FROM orders WHERE customer_id = 4242;
+SQL
+                                QUERY PLAN                                
+--------------------------------------------------------------------------
+ Gather  (cost=1000.00..28084.77 rows=11 width=37)
+   Workers Planned: 2
+   ->  Parallel Seq Scan on orders  (cost=0.00..27083.67 rows=5 width=37)
+         Filter: (customer_id = 4242)
+(4 rows)
+
+                                                        QUERY PLAN                                                        
+--------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1000.00..28084.77 rows=11 width=37) (actual time=72.330..155.102 rows=7.00 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=13277 read=3390
+   ->  Parallel Seq Scan on orders  (cost=0.00..27083.67 rows=5 width=37) (actual time=87.256..132.422 rows=2.33 loops=3)
+         Filter: (customer_id = 4242)
+         Rows Removed by Filter: 666664
+         Buffers: shared hit=13277 read=3390
+ Planning Time: 0.181 ms
+ Execution Time: 155.165 ms
+(10 rows)
+
+                                                        QUERY PLAN                                                        
+--------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1000.00..28084.77 rows=11 width=37) (actual time=76.061..148.315 rows=7.00 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=13302 read=3365 written=147
+   ->  Parallel Seq Scan on orders  (cost=0.00..27083.67 rows=5 width=37) (actual time=64.658..127.241 rows=2.33 loops=3)
+         Filter: (customer_id = 4242)
+         Rows Removed by Filter: 666664
+         Buffers: shared hit=13302 read=3365 written=147
+ Planning Time: 0.170 ms
+ Execution Time: 148.381 ms
+(10 rows)
+
+CREATE INDEX
+                                                            QUERY PLAN                                                             
+-----------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on orders  (cost=4.51..47.80 rows=11 width=37) (actual time=0.549..0.580 rows=7.00 loops=1)
+   Recheck Cond: (customer_id = 4242)
+   Heap Blocks: exact=7
+   Buffers: shared hit=10 read=3
+   ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..4.51 rows=11 width=0) (actual time=0.466..0.466 rows=7.00 loops=1)
+         Index Cond: (customer_id = 4242)
+         Index Searches: 1
+         Buffers: shared hit=3 read=3
+ Planning:
+   Buffers: shared hit=19 read=2
+ Planning Time: 2.810 ms
+ Execution Time: 0.735 ms
+(12 rows)
+
+BEGIN
+                                                               QUERY PLAN                                                                
+-----------------------------------------------------------------------------------------------------------------------------------------
+ Delete on orders  (cost=4.51..47.80 rows=0 width=0) (actual time=0.541..0.548 rows=0.00 loops=1)
+   Buffers: shared hit=24 dirtied=1
+   ->  Bitmap Heap Scan on orders  (cost=4.51..47.80 rows=11 width=6) (actual time=0.088..0.216 rows=7.00 loops=1)
+         Recheck Cond: (customer_id = 4242)
+         Heap Blocks: exact=7
+         Buffers: shared hit=10
+         ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..4.51 rows=11 width=0) (actual time=0.044..0.047 rows=7.00 loops=1)
+               Index Cond: (customer_id = 4242)
+               Index Searches: 1
+               Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.395 ms
+ Execution Time: 2.875 ms
+(14 rows)
+
+ count 
+-------
+     0
+(1 row)
+
+ROLLBACK
+ count 
+-------
+     7
+(1 row)
+
+                                         QUERY PLAN                                         
+--------------------------------------------------------------------------------------------
+ Delete on orders  (cost=4.51..47.80 rows=0 width=0)
+   ->  Bitmap Heap Scan on orders  (cost=4.51..47.80 rows=11 width=6)
+         Recheck Cond: (customer_id = 4242)
+         ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..4.51 rows=11 width=0)
+               Index Cond: (customer_id = 4242)
+(5 rows)
+
+ count 
+-------
+     7
+(1 row)
+

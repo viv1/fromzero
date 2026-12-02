@@ -1,0 +1,6 @@
+$ ./lab check p0 | tail -2; cat sql/notes.txt; docker volume inspect -f '{{json .Labels}}' fzv-pg-explain-in-depth-w11-data
+
+11/11 passed
+my notes
+{"fromzero.course":"pg-explain-in-depth"}
+[exit 0]

@@ -1,0 +1,6 @@
+$ ./lab setup p3
+  ✓ the app's 3 query files in sql/app/
+
+ready for p3. psql in the container:  docker exec -it explain-db psql -U postgres -d shop
+(every command is in lab.log; ./lab setup p3 -v shows them as they run)
+[exit 0]

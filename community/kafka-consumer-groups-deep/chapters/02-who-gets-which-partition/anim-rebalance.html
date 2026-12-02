@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rebalancing</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+const W1 = "#1f6feb", W2 = "#a371f7", W3 = "#d29922", NONE = "#8b949e";
+const C = { w1: W1, w2: W2, w3: W3, "": NONE };
+const p = (i, owner) => ({ id: "p" + i, kind: "container", x: 40 + i * 148, y: 150, w: 134, h: 40,
+                           label: owner ? `p${i} → ${owner}` : `p${i}: no owner`, tone: C[owner] });
+const own = (o) => o.map((w, i) => ({ id: "p" + i, label: w ? `p${i} → ${w}` : `p${i}: no owner`, tone: C[w] }));
+const card = (lines) => ({ id: "card", lines });
+Stage.run({
+  title: "Rebalancing: eager, cooperative, the new protocol, static members",
+  w: 960, h: 500,
+  steps: [
+    { caption: "The group <code>watchers</code> has two members. Its <b>coordinator</b> is broker 3: the leader of partition 17 of <code>__consumer_offsets</code>, picked from the group's name. Each member sends it a <b>heartbeat</b> every 3 s.",
+      add: [{ id: "k1", kind: "node", x: 40, y: 30, w: 190, h: 70, label: "broker 1" },
+            { id: "k2", kind: "node", x: 260, y: 30, w: 190, h: 70, label: "broker 2" },
+            { id: "k3", kind: "node", x: 480, y: 30, w: 290, h: 70, label: "broker 3", sub: "coordinator of watchers", tone: "ok" },
+            p(0, "w1"), p(1, "w1"), p(2, "w1"), p(3, "w2"), p(4, "w2"), p(5, "w2"),
+            { id: "w1", kind: "svc", x: 90, y: 250, w: 170, h: 50, label: "w1", tone: W1 },
+            { id: "w2", kind: "svc", x: 395, y: 250, w: 170, h: 50, label: "w2", tone: W2 },
+            { id: "card", kind: "obj", x: 40, y: 340, w: 880, h: 76, label: "what the run showed", tone: "cm",
+              lines: ["watchers -> __consumer_offsets partition 17, led by broker 3", "coordinator kcg-3:9092 (3)"] }],
+      flows: [{ from: "w1", to: "k3", n: 1, color: "ok" }, { from: "w2", to: "k3", n: 1, color: "ok" }] },
+    { caption: "A third member, w3, starts and asks to <b>join</b>. The coordinator answers the others' next heartbeats with \"rebalance in progress\".",
+      add: [{ id: "w3", kind: "svc", x: 700, y: 250, w: 170, h: 50, label: "w3 (joining)", tone: W3 }],
+      flows: [{ from: "w3", to: "k3", n: 2, color: W3 }] },
+    { caption: "<b>Eager</b> (range, the default): in the join step every member gives up <b>all</b> its partitions. Nobody reads anything until the share-out is done.",
+      update: own(["", "", "", "", "", ""]),
+      pulse: ["w1", "w2"] },
+    { caption: "Once everyone has rejoined, the leader member runs the <b>assignor</b> and the coordinator hands out the result. Here w1 was empty for <b>11 ms</b>, but the barrier waits for the slowest member: with one busy in 5 s batches, from almost nothing to <b>4.4 s</b>.",
+      update: [...own(["w1", "w1", "w2", "w2", "w3", "w3"]), { id: "w3", label: "w3" },
+               card(["eager: w1 revoked [0, 1, 2], got [0, 1] back 11 ms later", "with a slow member: 10-4,420 ms with nothing (26 runs)"])] },
+    { caption: "<b>Cooperative</b> (<code>CooperativeStickyAssignor</code>), from w1 [1, 3, 5] and w2 [0, 2, 4]: when w3 joins, w1 gives up only <b>5</b> and w2 only <b>4</b>. The rest keep being read.",
+      update: [...own(["w2", "w1", "w2", "w1", "", ""]), { id: "w3", label: "w3 (waiting)" },
+               card(["cooperative: w1 revoked [5] only, w2 [4] only", "both kept reading the partitions that stayed"])] },
+    { caption: "A revoked partition goes to its new owner in a <b>second rebalance</b>, one full heartbeat interval later: about <b>3 s</b> with the default, about <b>1 s</b> with <code>heartbeat.interval.ms=1000</code>.",
+      update: [...own(["w2", "w1", "w2", "w1", "w3", "w3"]), { id: "w3", label: "w3" },
+               card(["second rebalance: w3 got [4, 5] 2,989-3,027 ms later", "heartbeat.interval.ms=1000: 1,001-1,012 ms"])],
+      pulse: ["p4", "p5"] },
+    { caption: "<b>The new protocol</b> (<code>group.protocol=consumer</code>): the coordinator computes the share-out itself and tells each member in its heartbeat responses what to drop and take. No barrier: w3 had its partitions about <b>5 s</b> after joining.",
+      update: [{ id: "k3", sub: "coordinator: computes the assignment" },
+               card(["new protocol: the broker runs the assignor (uniform)", "w3: 5,010-5,060 ms after joining; the rest read on"])],
+      flows: [{ from: "k3", to: "w1", n: 1, color: "ok" }, { from: "k3", to: "w2", n: 1, color: "ok" }, { from: "k3", to: "w3", n: 1, color: "ok" }] },
+    { caption: "<b>Static membership</b>: w2 has <code>group.instance.id=w2</code>. Killed and started again, it gets <b>the same partitions</b> back, and w1 and w3 notice nothing. Its partitions wait until it is back.",
+      update: [{ id: "k3", sub: "coordinator of watchers" }, { id: "w2", label: "w2 (id w2): back" },
+               card(["static: w2 back with [2, 3]; no revoked or assigned line on w1, w3", "partitions 2, 3 unread while it was down, then 439 read at once"])],
+      pulse: ["p2", "p3", "w2"] },
+    { caption: "The model: <b>the coordinator owns the member list; a change of members means a rebalance; eager stops everyone until the slowest rejoins, cooperative and the new protocol move only what must move, and static members don't count a restart as a change</b>.",
+      update: [{ id: "w2", label: "w2" }],
+      focus: ["k3", "w1", "w2", "w3", "p0", "p1", "p2", "p3", "p4", "p5"] },
+  ],
+});
+</script></body></html>

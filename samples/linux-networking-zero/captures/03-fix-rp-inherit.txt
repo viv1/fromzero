@@ -1,0 +1,5 @@
+$ docker exec fzv-linux-networking-zero-fix-lab bash -c 'cat /proc/sys/net/core/devconf_inherit_init_net; ip netns add fresh; ip netns exec fresh sysctl net.ipv4.conf.all.rp_filter net.ipv4.conf.default.rp_filter net.ipv4.ip_forward; ip netns del fresh'
+cat: /proc/sys/net/core/devconf_inherit_init_net: No such file or directory
+net.ipv4.conf.all.rp_filter = 2
+net.ipv4.conf.default.rp_filter = 2
+net.ipv4.ip_forward = 1

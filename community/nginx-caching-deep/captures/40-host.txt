@@ -1,0 +1,62 @@
+$ bash tools/measure/scripts/l3-host.sh
+$ curl -si -H 'Host: a.example' 'http://localhost:18093/host/account?case=host&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:50 GMT
+Content-Type: application/json
+Content-Length: 89
+Connection: keep-alive
+X-Cache-Status: MISS
+
+{"user": "nobody", "host": "a.example", "lang": "", "answer": 97, "made_at": "10:39:50"}
+
+$ curl -si -H 'Host: b.example' 'http://localhost:18093/host/account?case=host&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:50 GMT
+Content-Type: application/json
+Content-Length: 89
+Connection: keep-alive
+X-Cache-Status: HIT
+
+{"user": "nobody", "host": "a.example", "lang": "", "answer": 97, "made_at": "10:39:50"}
+
+$ curl -si -H 'Host: a.example' 'http://localhost:18093/hostkey/account?case=hostkey&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:50 GMT
+Content-Type: application/json
+Content-Length: 89
+Connection: keep-alive
+X-Cache-Status: MISS
+
+{"user": "nobody", "host": "a.example", "lang": "", "answer": 98, "made_at": "10:39:50"}
+
+$ curl -si -H 'Host: b.example' 'http://localhost:18093/hostkey/account?case=hostkey&ms=10'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:50 GMT
+Content-Type: application/json
+Content-Length: 89
+Connection: keep-alive
+X-Cache-Status: MISS
+
+{"user": "nobody", "host": "b.example", "lang": "", "answer": 99, "made_at": "10:39:50"}
+
+$ docker exec fzv-nginx-caching-deep-m3-nginx sh -c 'grep -la case=host $(find /var/cache/nginx/api -type f) | wc -l'
+3
+
+$ docker exec fzv-nginx-caching-deep-m3-nginx sh -c 'for f in $(grep -la case=host $(find /var/cache/nginx/api -type f)); do echo $f; strings $f | head -3; done'
+/var/cache/nginx/api/6/fb/3d950863904366f2c9b4806cb2dfdfb6
+[t{f
+KEY: http://b.example/hostkey/account?case=hostkey&ms=10
+HTTP/1.1 200 OK
+/var/cache/nginx/api/f/46/049176a8d523d32c5fdbfa7ce87c146f
+KEY: http://cache-origin:9000/host/account?case=host&ms=10
+HTTP/1.1 200 OK
+Content-Type: application/json
+/var/cache/nginx/api/2/01/6bb615221c42486c1bb34e1b56c92012
+KEY: http://a.example/hostkey/account?case=hostkey&ms=10
+HTTP/1.1 200 OK
+Content-Type: application/json
+

@@ -1,0 +1,18 @@
+$ docker exec -u root fzv-redis-persistence-deep-m chmod 555 /data
+$ REDIS_ADDR=localhost:6392 go run .   (stopped after it failed)
+acknowledged 2100
+write failed: MISCONF Redis is configured to save RDB snapshots, but it's currently unable to persist to disk. Commands that may modify the data set are disabled, because this instance is configured to report errors during writes if RDB snapshotting fails (stop-writes-on-bgsave-error option). Please check the Redis logs for details about the RDB error.
+last acknowledged write: 2167
+$ docker exec fzv-redis-persistence-deep-m redis-cli INFO persistence | grep -E 'rdb_last_bgsave_status|rdb_saves_consecutive_failures|rdb_changes_since_last_save'
+rdb_changes_since_last_save:95
+rdb_last_bgsave_status:err
+rdb_saves_consecutive_failures:1
+$ docker logs fzv-redis-persistence-deep-m 2>&1 | grep -iE 'fail|error|denied' | tail -3
+1:M 26 Nov 2026 07:19:25.078 * <bf> 	{ bf-error-rate       :      0.01 }
+55:C 26 Nov 2026 07:19:36.058 # Failed opening the temp RDB file temp-55.rdb (in server root dir /data) for saving: Permission denied
+1:M 26 Nov 2026 07:19:36.161 # Background saving error
+$ docker exec fzv-redis-persistence-deep-m redis-cli SET x 1
+MISCONF Redis is configured to save RDB snapshots, but it's currently unable to persist to disk. Commands that may modify the data set are disabled, because this instance is configured to report errors during writes if RDB snapshotting fails (stop-writes-on-bgsave-error option). Please check the Redis logs for details about the RDB error.
+
+$ docker exec fzv-redis-persistence-deep-m redis-cli GET writes
+2167

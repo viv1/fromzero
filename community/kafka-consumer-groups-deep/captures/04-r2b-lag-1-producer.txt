@@ -1,0 +1,32 @@
+$ ./kafka kafka-producer-perf-test --topic orders --num-records 40000 --throughput 200 --record-size 100 --producer-props partitioner.class=org.apache.kafka.clients.producer.RoundRobinPartitioner </dev/null
+Option --producer-props has been deprecated and will be removed in a future version. Use --command-property instead.
+997 records sent, 199.2 records/sec (0.02 MB/sec), 117.6 ms avg latency, 1314.0 ms max latency.
+1005 records sent, 200.6 records/sec (0.02 MB/sec), 17.3 ms avg latency, 81.0 ms max latency.
+1002 records sent, 200.3 records/sec (0.02 MB/sec), 9.3 ms avg latency, 38.0 ms max latency.
+1000 records sent, 199.9 records/sec (0.02 MB/sec), 8.1 ms avg latency, 24.0 ms max latency.
+1000 records sent, 199.9 records/sec (0.02 MB/sec), 11.3 ms avg latency, 88.0 ms max latency.
+1001 records sent, 200.2 records/sec (0.02 MB/sec), 7.7 ms avg latency, 21.0 ms max latency.
+1000 records sent, 199.9 records/sec (0.02 MB/sec), 7.8 ms avg latency, 37.0 ms max latency.
+1001 records sent, 200.0 records/sec (0.02 MB/sec), 9.1 ms avg latency, 34.0 ms max latency.
+1004 records sent, 200.7 records/sec (0.02 MB/sec), 10.0 ms avg latency, 47.0 ms max latency.
+1001 records sent, 200.1 records/sec (0.02 MB/sec), 6.6 ms avg latency, 28.0 ms max latency.
+1000 records sent, 199.9 records/sec (0.02 MB/sec), 6.5 ms avg latency, 12.0 ms max latency.
+1001 records sent, 200.2 records/sec (0.02 MB/sec), 7.1 ms avg latency, 35.0 ms max latency.
+1000 records sent, 200.0 records/sec (0.02 MB/sec), 6.5 ms avg latency, 11.0 ms max latency.
+1001 records sent, 200.1 records/sec (0.02 MB/sec), 6.5 ms avg latency, 12.0 ms max latency.
+1000 records sent, 200.0 records/sec (0.02 MB/sec), 6.9 ms avg latency, 22.0 ms max latency.
+1000 records sent, 200.0 records/sec (0.02 MB/sec), 6.5 ms avg latency, 25.0 ms max latency.
+998 records sent, 199.6 records/sec (0.02 MB/sec), 7.4 ms avg latency, 26.0 ms max latency.
+1002 records sent, 200.4 records/sec (0.02 MB/sec), 12.3 ms avg latency, 122.0 ms max latency.
+1001 records sent, 200.1 records/sec (0.02 MB/sec), 6.4 ms avg latency, 16.0 ms max latency.
+1000 records sent, 200.0 records/sec (0.02 MB/sec), 6.8 ms avg latency, 22.0 ms max latency.
+1000 records sent, 200.0 records/sec (0.02 MB/sec), 6.5 ms avg latency, 21.0 ms max latency.
+1001 records sent, 200.1 records/sec (0.02 MB/sec), 6.4 ms avg latency, 22.0 ms max latency.
+1001 records sent, 200.0 records/sec (0.02 MB/sec), 6.6 ms avg latency, 20.0 ms max latency.
+1000 records sent, 199.9 records/sec (0.02 MB/sec), 6.2 ms avg latency, 12.0 ms max latency.
+1000 records sent, 200.0 records/sec (0.02 MB/sec), 6.8 ms avg latency, 16.0 ms max latency.
+1001 records sent, 200.2 records/sec (0.02 MB/sec), 6.7 ms avg latency, 13.0 ms max latency.
+1000 records sent, 199.9 records/sec (0.02 MB/sec), 7.3 ms avg latency, 61.0 ms max latency.
+1001 records sent, 200.2 records/sec (0.02 MB/sec), 6.2 ms avg latency, 9.0 ms max latency.
+1000 records sent, 199.9 records/sec (0.02 MB/sec), 6.9 ms avg latency, 51.0 ms max latency.
+1001 records sent, 200.1 records/sec (0.02 MB/sec), 6.3 ms avg latency, 12.0 ms max latency.

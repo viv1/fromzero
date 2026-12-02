@@ -1,0 +1,5 @@
+. "$(dirname "$0")/l3-lib.sh"
+U="$B/nocache/account?case=nocacheonly&ms=10"
+r "$U"; r "$U"; r -b session=alice "$U"
+U="$B/nocache/account?case=nocacheonly2&ms=10"
+r -b session=alice "$U"; r "$U"

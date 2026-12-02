@@ -1,0 +1,7 @@
+$ docker exec fzv-pg-explain-in-depth-db psql -U postgres -d shop -c "SELECT relname, relpages, reltuples::bigint, pg_size_pretty(pg_relation_size(oid)) AS size FROM pg_class WHERE relname IN ('customers','orders') ORDER BY relname"
+  relname  | relpages | reltuples |  size  
+-----------+----------+-----------+--------
+ customers |     1860 |    200000 | 15 MB
+ orders    |    16667 |   2000000 | 130 MB
+(2 rows)
+

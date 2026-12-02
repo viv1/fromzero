@@ -1,0 +1,2 @@
+$ grep -c '^09:00:00$' events.txt
+1

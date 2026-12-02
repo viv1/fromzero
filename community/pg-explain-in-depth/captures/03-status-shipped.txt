@@ -1,0 +1,17 @@
+$ docker exec fzv-pg-explain-in-depth-p1 psql -U postgres -d shop -c "EXPLAIN ANALYZE SELECT * FROM orders WHERE status = 'shipped'"
+                                                                      QUERY PLAN                                                                       
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on orders  (cost=3300.76..21484.42 rows=121333 width=37) (actual time=43.303..201.210 rows=120127.00 loops=1)
+   Recheck Cond: (status = 'shipped'::text)
+   Heap Blocks: exact=16657
+   Buffers: shared hit=11669 read=5451
+   ->  Bitmap Index Scan on orders_status_created_at_idx  (cost=0.00..3270.42 rows=121333 width=0) (actual time=35.561..35.561 rows=120127.00 loops=1)
+         Index Cond: (status = 'shipped'::text)
+         Index Searches: 1
+         Buffers: shared hit=3 read=460
+ Planning:
+   Buffers: shared hit=114
+ Planning Time: 1.320 ms
+ Execution Time: 214.315 ms
+(12 rows)
+

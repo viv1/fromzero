@@ -1,0 +1,3 @@
+$ docker exec fzv-linux-networking-zero-m6-lab bash -c 'ip netns exec blue ss -tlnp'
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                      
+LISTEN 0      1            0.0.0.0:8080      0.0.0.0:*    users:(("nc",pid=2623,fd=3))

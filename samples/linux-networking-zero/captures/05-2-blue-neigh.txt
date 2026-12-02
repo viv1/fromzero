@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m5-lab bash -c 'ip -n blue neigh'
+10.0.0.1 dev veth-blue lladdr 9e:5f:c1:50:6d:6b REACHABLE 

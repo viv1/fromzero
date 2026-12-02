@@ -1,0 +1,6 @@
+$ ./kafka kafka-consumer-groups --describe --group asg-coop --members --verbose
+
+GROUP           CONSUMER-ID                             HOST            CLIENT-ID       #PARTITIONS     CURRENT-EPOCH   CURRENT-ASSIGNMENT   TARGET-EPOCH    TARGET-ASSIGNMENT   
+asg-coop        w3-9a73bda5-322e-4f11-ba55-5a3aecb2c52d /172.19.0.7     w3              2               -               orders:2,3           -               -                   
+asg-coop        w4-1671ac91-aadf-461d-b8e9-db43c2a9e3c5 /172.19.0.8     w4              2               -               orders:4,5           -               -                   
+asg-coop        w1-98e5e864-0b11-4f05-b6b8-afd0262ded36 /172.19.0.5     w1              2               -               orders:0,1           -               -                   

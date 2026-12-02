@@ -1,0 +1,4 @@
+$ ./lab check p0 | tail -2
+
+11/11 passed
+[exit 0]

@@ -1,0 +1,12 @@
+$ docker exec fzv-linux-networking-zero-m5-lab bash -c 'ip netns exec green timeout 8 tcpdump -n -e -c 10 -i veth-green'
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on veth-green, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+5 packets captured
+6 packets received by filter
+0 packets dropped by kernel
+15:42:09.971304 9e:5f:c1:50:6d:6b > ff:ff:ff:ff:ff:ff, ethertype ARP (0x0806), length 42: Request who-has 10.0.0.2 tell 10.0.0.1, length 28
+15:42:13.051111 9e:5f:c1:50:6d:6b > 33:33:00:00:00:02, ethertype IPv6 (0x86dd), length 70: fe80::9c5f:c1ff:fe50:6d6b > ff02::2: ICMP6, router solicitation, length 16
+15:42:14.588055 52:3c:54:50:a5:27 > 33:33:00:00:00:02, ethertype IPv6 (0x86dd), length 70: fe80::503c:54ff:fe50:a527 > ff02::2: ICMP6, router solicitation, length 16
+15:42:15.099066 6e:fd:8f:a0:41:5f > 33:33:00:00:00:02, ethertype IPv6 (0x86dd), length 70: fe80::6cfd:8fff:fea0:415f > ff02::2: ICMP6, router solicitation, length 16
+15:42:15.099080 52:3c:54:50:a5:27 > 33:33:00:00:00:02, ethertype IPv6 (0x86dd), length 70: fe80::501b:31ff:fe43:18d9 > ff02::2: ICMP6, router solicitation, length 16
+

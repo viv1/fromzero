@@ -1,0 +1,24 @@
+== appendfsync always, writer at 1000/s, killed after 10 s
+write failed: EOF
+last acknowledged write: 9215
+after restart: GET writes = 9216
+== appendfsync always, writer at 1000/s, killed after 10 s
+write failed: EOF
+last acknowledged write: 10027
+after restart: GET writes = 10027
+== appendfsync everysec, writer at 1000/s, killed after 10 s
+write failed: EOF
+last acknowledged write: 10019
+after restart: GET writes = 10019
+== appendfsync everysec, writer at 1000/s, killed after 10 s
+write failed: EOF
+last acknowledged write: 10000
+after restart: GET writes = 10000
+== appendfsync no, writer at 1000/s, killed after 10 s
+write failed: EOF
+last acknowledged write: 10042
+after restart: GET writes = 10042
+== appendfsync no, writer at 1000/s, killed after 10 s
+write failed: EOF
+last acknowledged write: 10082
+after restart: GET writes = 10082

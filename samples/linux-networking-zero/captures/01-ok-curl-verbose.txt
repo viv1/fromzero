@@ -1,0 +1,20 @@
+$ docker exec fzv-linux-networking-zero-m1-lab bash -c 'ip netns exec red curl -v http://10.0.0.2:8080/'
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0*   Trying 10.0.0.2:8080...
+* hello
+Established connection to 10.0.0.2 (10.0.0.2 port 8080) from 10.0.0.1 port 49698 
+* using HTTP/1.x
+> GET / HTTP/1.1
+> Host: 10.0.0.2:8080
+> User-Agent: curl/8.18.0
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 200 OK
+< Content-Length: 6
+< Connection: close
+< 
+{ [6 bytes data]
+100      6 100      6   0      0  15665      0                              0100      6 100      6   0      0  14742      0                              0100      6 100      6   0      0  13953      0                              0
+* shutting down connection #0

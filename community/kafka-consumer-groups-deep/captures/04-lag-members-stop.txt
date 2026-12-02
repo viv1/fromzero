@@ -1,0 +1,6 @@
+$ date +%T.%3N; docker stop -t 15 fzv-kafka-consumer-groups-deep-m4-run-lag-c1 fzv-kafka-consumer-groups-deep-m4-run-lag-c2 fzv-kafka-consumer-groups-deep-m4-run-lag-c3; date +%T.%3N
+07:33:37.519
+fzv-kafka-consumer-groups-deep-m4-run-lag-c1
+fzv-kafka-consumer-groups-deep-m4-run-lag-c2
+fzv-kafka-consumer-groups-deep-m4-run-lag-c3
+07:33:38.111

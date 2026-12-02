@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m3-lab bash -c 'ip -br addr show eth0'
+eth0@if846       UP             172.17.0.3/16 

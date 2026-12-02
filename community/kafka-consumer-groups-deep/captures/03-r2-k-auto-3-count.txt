@@ -1,0 +1,8 @@
+$ python3 count.py k-auto-3.txt
+partition 0: 477 lines, offsets 28462-28933, 5 duplicates, 0 missing
+partition 1: 474 lines, offsets 28462-28933, 2 duplicates, 0 missing
+partition 2: 472 lines, offsets 28462-28933, 0 duplicates, 0 missing
+partition 3: 472 lines, offsets 28462-28933, 0 duplicates, 0 missing
+partition 4: 471 lines, offsets 28461-28931, 0 duplicates, 0 missing
+partition 5: 212 lines, offsets 28461-28672, 0 duplicates, 0 missing
+total: 2578 lines, 7 duplicates, 0 missing

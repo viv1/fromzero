@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m4-lab bash -c 'cat /proc/sys/net/core/devconf_inherit_init_net'
+cat: /proc/sys/net/core/devconf_inherit_init_net: No such file or directory

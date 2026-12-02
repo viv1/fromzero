@@ -1,0 +1,7 @@
+$ NAME=rn timeout -s INT 10 ./run Committer.java r-none m1 auto r-none.txt work.ms=0 auto.offset.reset=none
+07:31:16.037 m1 processed 0
+07:31:17.043 m1 processed 0
+07:31:18.047 m1 processed 0
+07:31:18.817 m1 assigned [0, 1, 2, 3, 4, 5]  committed {0=none, 1=none, 2=none, 3=none, 4=none, 5=none}
+07:31:18.826 m1 stopped: org.apache.kafka.clients.consumer.NoOffsetForPartitionException: Undefined offset with no reset policy for partitions: [orders-0, orders-1, orders-2, orders-3, orders-4, orders-5]
+07:31:18.831 m1 revoked  [0, 1, 2, 3, 4, 5]

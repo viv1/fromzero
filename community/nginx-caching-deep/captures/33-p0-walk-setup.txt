@@ -1,0 +1,10 @@
+$ ./lab setup p0
+  ✓ origin/main.go in your workspace
+  ✓ origin/go.mod in your workspace
+  ✓ nginx/api.conf in your workspace
+  starting the slow API (the first time it downloads Go and compiles: about a minute, plus the download)...
+  ✓ Go 1.27.4 running your origin/main.go in a container named fzv-nginx-caching-deep-walk0c-origin (55 s)
+  ✓ nginx 1.30.8 in a container named fzv-nginx-caching-deep-walk0c-nginx, on port 18093 of this computer
+
+ready for p0. Next:  curl http://localhost:18093/products/1
+every command is in lab.log (./lab setup p0 -v shows them as they run)

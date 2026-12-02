@@ -1,0 +1,18 @@
+$ NAME=b3 ./run Watcher.java billing b3 auto.offset.reset=earliest </dev/null
+05:13:01.007 b3 read 0 from []
+05:13:02.011 b3 read 0 from []
+05:13:03.017 b3 read 0 from []
+05:13:04.029 b3 read 0 from []
+05:13:04.115 b3 assigned [0, 1, 2, 3, 4, 5]  now [0, 1, 2, 3, 4, 5]
+05:13:05.083 b3 read 0 from []
+05:13:06.095 b3 read 0 from []
+05:13:07.005 b3 read 0 from []
+05:13:08.013 b3 read 0 from []
+05:13:09.020 b3 read 0 from []
+05:13:10.028 b3 read 0 from []
+05:13:11.035 b3 read 0 from []
+05:13:12.043 b3 read 0 from []
+05:13:13.048 b3 read 0 from []
+05:13:14.055 b3 read 0 from []
+05:13:14.271 b3 leaving the group
+05:13:14.290 b3 revoked  [0, 1, 2, 3, 4, 5]  now []

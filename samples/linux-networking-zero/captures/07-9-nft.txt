@@ -1,0 +1,13 @@
+$ docker exec fzv-linux-networking-zero-m7-lab bash -c 'ip netns exec router nft list ruleset'
+# Warning: table ip nat is managed by iptables-nft, do not touch!
+table ip filter {
+	chain FORWARD {
+		type filter hook forward priority filter; policy accept;
+	}
+}
+table ip nat {
+	chain POSTROUTING {
+		type nat hook postrouting priority srcnat; policy accept;
+		ip saddr 10.0.1.0/24 oifname "r-blue" counter packets 3 bytes 180 masquerade
+	}
+}

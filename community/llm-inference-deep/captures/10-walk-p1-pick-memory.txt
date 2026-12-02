@@ -1,0 +1,7 @@
+$ llama/llama-completion -dev none -m models/qwen2.5-0.5b-instruct-q8_0.gguf -p Hi -n 1 -no-cnv -c 8192 -v 2>&1 | grep 'memory_breakdown'
+0.00.066.562 I common_memory_breakdown_print: | memory breakdown [MiB] | total   free    self   model   context   compute    unaccounted |
+0.00.066.563 I common_memory_breakdown_print: |   - Host               |                  864 =   138 +      96 +     630                |
+0.00.066.563 I common_memory_breakdown_print: |   - CPU_REPACK         |                  500 =   500 +       0 +       0                |
+0.00.447.513 I common_memory_breakdown_print: | memory breakdown [MiB] | total   free    self   model   context   compute    unaccounted |
+0.00.447.513 I common_memory_breakdown_print: |   - Host               |                  549 =   138 +      96 +     315                |
+0.00.447.513 I common_memory_breakdown_print: |   - CPU_REPACK         |                  500 =   500 +       0 +       0                |

@@ -1,0 +1,2 @@
+$ git reflog expire --expire-unreachable=now --all && git gc && git cat-file -t $(cat ../doomed-id)
+commit

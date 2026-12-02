@@ -1,0 +1,8 @@
+$ ./lab reset p1 --yes
+You have none of this course's files yet. This writes p0's solution from the pages.
+Your other files in ~/fromzero/.fz/scratch/binary-search-intro/walk-p1/empty2 stay as they are.
+  ✓ Python 3.13.5 (3.9 or newer)
+  ✓ p0's solution from its page: bsearch.py, rounds.py
+  ✓ ranges/events.txt: 100,000 event times from one day, sorted, one per line
+
+reset to the start of p1. Next: write ranges/bounds.py (task 2), then ./lab check p1

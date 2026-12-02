@@ -1,0 +1,5 @@
+$ for t in "Hello" "The capital of France is" "unbelievably" "Schadenfreude 12345678 ☕"; do ./tokens.sh "$t"; done
+Total number of tokens: 1
+Total number of tokens: 5
+Total number of tokens: 3
+Total number of tokens: 15

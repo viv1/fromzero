@@ -1,0 +1,54 @@
+$ ./lab check p0
+
+checking p0
+  PASS docker is installed
+  PASS a container named fzv-nginx-caching-deep-final0-nginx exists
+  PASS fzv-nginx-caching-deep-final0-nginx is running
+  PASS a container named fzv-nginx-caching-deep-final0-origin exists
+  PASS fzv-nginx-caching-deep-final0-origin is running
+  PASS nginx passes /health to the origin
+  PASS nginx's config is valid
+  PASS proxy_cache_path keeps the cache in /var/cache/nginx/api, zone api
+  PASS proxy_cache api is used
+  PASS two folder levels: levels=1:2
+  PASS a 200 is kept 60 seconds when the API says nothing
+  PASS the first request for a new URL is a MISS
+  PASS the second request is a HIT with the same answer
+  PASS the origin sends no Set-Cookie with a product
+  PASS the origin sends Cache-Control: max-age=5
+  PASS after 6 seconds the copy has expired and a new answer was computed
+  PASS /health isn't cached
+
+17/17 passed
+$ ./lab check p1
+
+checking p1
+  PASS docker is installed
+  PASS fzv-nginx-caching-deep-final0-nginx is running
+  PASS a container named fzv-nginx-caching-deep-final0-origin exists
+  PASS nginx's config is valid
+  PASS nginx passes /health to the origin
+  PASS /account: alice, bob and nobody each get their own answer
+  FAIL /account: the API says Cache-Control: private
+       task 3 (origin/account.go), then docker restart fzv-nginx-caching-deep-final0-origin
+  PASS /recommendations: alice, bob and nobody each get their own answer
+  FAIL /recommendations: the API says Cache-Control: private
+       task 3 (origin/account.go), then docker restart fzv-nginx-caching-deep-final0-origin
+  FAIL a request with a session cookie doesn't use the cache
+       X-Cache-Status: MISS: proxy_cache_bypass, task 4
+  FAIL and its answer isn't kept for the next person
+       X-Cache-Status: HIT, the same answer: True: proxy_no_cache, task 4
+  FAIL a request with an Authorization header doesn't use the cache either
+       X-Cache-Status: MISS: $http_authorization, task 4
+  FAIL and that answer isn't kept
+       X-Cache-Status: HIT
+  FAIL a cookie whose value is 0 counts as logged in
+       session=0: MISS, then no cookie: HIT (BYPASS and MISS expected): the map, task 4
+  FAIL the old copy is sent for errors, timeouts, 500s and during a refresh
+       missing from proxy_cache_use_stale: error http_500 http_502 http_503 http_504 timeout updating: task 5
+  FAIL 10 people asking for a new product at once share one answer
+       10 different answers: proxy_cache_lock on, task 5
+  PASS /products/keep has a copy (for the other half)
+  now docker stop fzv-nginx-caching-deep-final0-origin, and run this again: it checks the other half
+
+8/17 passed

@@ -1,0 +1,17 @@
+$ docker run --rm -i -v demo-data:/data --entrypoint redis-check-aof redis:8.10.3 --fix /data/appendonlydir/appendonly.aof.manifest   (answered y)
+Start checking Multi Part AOF
+Start to check BASE AOF (RDB format).
+RDB preamble is OK, proceeding with AOF tail...
+AOF analyzed: filename=appendonly.aof.1.base.rdb, size=89, ok_up_to=89, ok_up_to_line=1, diff=0
+BASE AOF appendonly.aof.1.base.rdb is valid
+Start to check INCR files.
+AOF appendonly.aof.1.incr.aof format error
+AOF analyzed: filename=appendonly.aof.1.incr.aof, size=26023, ok_up_to=10007, ok_up_to_line=1926, diff=16016
+This will shrink the AOF appendonly.aof.1.incr.aof from 26023 bytes, with 16016 bytes, to 10007 bytes
+Continue? [y/N]: Successfully truncated AOF appendonly.aof.1.incr.aof
+All AOF files and manifest are valid
+$ docker start demo
+$ docker exec demo redis-cli GET writes
+384
+aof-load-corrupt-tail-max-size
+0

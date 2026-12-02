@@ -1,0 +1,8 @@
+$ llama/llama-tokenize -m models/qwen2.5-0.5b-instruct-fp16.gguf -p "The capital of France is"
+0.00.061.429 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.00.078.525 W llama_context: n_ctx_seq (512) > n_ctx_train (0) -- possible training context overflow
+   785 -> 'The'
+  6722 -> ' capital'
+   315 -> ' of'
+  9625 -> ' France'
+   374 -> ' is'

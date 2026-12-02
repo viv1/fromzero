@@ -1,0 +1,37 @@
+$ EXPLAIN_VOLUME=explain-data-2 ./lab setup p0
+  $ mkdir -p sql
+  $ docker volume create --label fromzero.course=pg-explain-in-depth explain-data-2
+explain-data-2
+  $ docker run -d --name explain-db --label fromzero.course=pg-explain-in-depth -e POSTGRES_PASSWORD=explain -e POSTGRES_DB=shop -v explain-data-2:/var/lib/postgresql -v "/tmp/fzv-pg-explain-in-depth/w10/pg-explain/sql:/sql" postgres:19.0
+2b9eacb581e05f644f5d19d7154734bb699085f7e42568acb77b780a0a5a75d6
+  $ until docker exec explain-db pg_isready -h 127.0.0.1 -U postgres -q; do sleep 1; done
+  $ curl -fsS --create-dirs -o sql/shop.sql http://localhost:8800/pg-explain-in-depth/labs/lab-00-your-postgres/shop.sql
+  $ docker exec explain-db psql -U postgres -d shop -f /sql/shop.sql
+Timing is on.
+DROP TABLE
+psql:/sql/shop.sql:7: NOTICE:  table "orders" does not exist, skipping
+Time: 1.689 ms
+psql:/sql/shop.sql:8: NOTICE:  table "customers" does not exist, skipping
+DROP TABLE
+Time: 0.652 ms
+CREATE TABLE
+Time: 15.497 ms
+CREATE TABLE
+Time: 8.641 ms
+ setseed 
+---------
+ 
+(1 row)
+
+Time: 0.953 ms
+INSERT 0 200000
+Time: 2490.543 ms (00:02.491)
+INSERT 0 2000000
+Time: 60380.329 ms (01:00.380)
+VACUUM
+Time: 388.168 ms
+VACUUM
+Time: 925.830 ms
+
+ready for p0. psql in the container:  docker exec -it explain-db psql -U postgres -d shop
+[exit 0]

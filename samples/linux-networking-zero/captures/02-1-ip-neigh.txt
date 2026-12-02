@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m2-lab bash -c 'ip neigh'
+172.17.0.1 dev eth0 lladdr ea:92:21:b2:12:84 REACHABLE 

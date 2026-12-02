@@ -1,0 +1,22 @@
+$ ./lab check p0
+
+checking p0
+  PASS docker is installed
+  PASS a container named cache-nginx exists
+  PASS cache-nginx is running
+  PASS a container named cache-origin exists
+  PASS cache-origin is running
+  PASS nginx passes /health to the origin
+  PASS nginx's config is valid
+  PASS proxy_cache_path: /var/cache/nginx/api, zone api of 10 MB, 10 minutes unasked, 100 MB at most, temp files in place
+  PASS proxy_cache api is used
+  PASS two folder levels: levels=1:2
+  PASS a 200 is kept 60 seconds when the API says nothing
+  PASS the first request for a new URL is a MISS
+  PASS the second request is a HIT with the same answer
+  PASS the origin sends no Set-Cookie with a product
+  PASS the origin sends Cache-Control: max-age=5
+  PASS after 6 seconds the copy has expired and a new answer was computed
+  PASS /health isn't cached
+
+17/17 passed

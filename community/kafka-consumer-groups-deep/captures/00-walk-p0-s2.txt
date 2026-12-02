@@ -1,0 +1,12 @@
+$ NAME=s2 ./run Watcher.java watchers-static s2 group.instance.id=s2
+06:53:04.045 s2 read 0 from []
+06:53:04.202 s2 assigned [2, 3]  now [2, 3]
+06:53:05.005 s2 read 515 from [2, 3]
+06:53:06.017 s2 read 33 from [2, 3]
+06:53:07.039 s2 read 34 from [2, 3]
+06:53:08.009 s2 read 33 from [2, 3]
+06:53:09.012 s2 read 33 from [2, 3]
+06:53:10.033 s2 read 34 from [2, 3]
+06:53:11.004 s2 read 33 from [2, 3]
+06:53:12.019 s2 read 33 from [2, 3]
+06:53:13.032 s2 read 34 from [2, 3]

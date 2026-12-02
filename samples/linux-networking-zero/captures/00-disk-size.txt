@@ -1,0 +1,2 @@
+$ docker ps -s --filter name=fzv-linux-networking-zero-q3 --format '{{.Size}}'
+126MB (virtual 263MB)

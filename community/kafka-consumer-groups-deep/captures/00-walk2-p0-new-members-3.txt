@@ -1,0 +1,6 @@
+$ ./kafka kafka-consumer-groups --describe --group watchers-new --members --verbose
+
+GROUP           CONSUMER-ID            HOST            CLIENT-ID       #PARTITIONS     CURRENT-EPOCH   CURRENT-ASSIGNMENT   TARGET-EPOCH    TARGET-ASSIGNMENT   
+watchers-new    Rvf_tvDXQFyIais_d0H1tA /172.18.0.7     n3              2               16              orders:2,5           16              orders:2,5          
+watchers-new    2QHbUJ_eScmYMPdoLalNqw /172.18.0.6     n2              2               16              orders:3,4           16              orders:3,4          
+watchers-new    Rcec46o4TfirnMzHI8kSLA /172.18.0.5     n1              2               16              orders:0,1           16              orders:0,1          

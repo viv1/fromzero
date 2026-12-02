@@ -1,0 +1,11 @@
+$ python3 drive.py coop r3-sc-1 02-r3-sc-1 slow 5.2 5.2 30
+05:20:19.393 driver start s2
+05:20:29.624 driver s2 reads; random wait a = 3.246 s
+05:20:32.874 driver start w1
+05:21:05.070 driver w1 has partitions
+05:21:13.078 driver random wait b = 1.214 s
+05:21:14.293 driver w3 start requested
+05:21:14.293 driver start w3
+05:21:14.293 driver T3 05:21:14.293
+05:21:44.323 driver stop all
+05:21:45.755 driver done; all-members-had-partitions-before-w3 = True

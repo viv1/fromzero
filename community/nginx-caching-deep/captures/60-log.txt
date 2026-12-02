@@ -1,0 +1,15 @@
+$ ~/fromzero/my-guides/nginx-caching-deep/tools/measure/scripts/l5-log.sh lg3
+GET /micro/p status=200 cache=MISS time=0.052 origin=0.051
+GET /micro/p status=200 cache=HIT time=0.000 origin=-
+GET /micro/p status=200 cache=HIT time=0.000 origin=-
+GET /micro/p status=200 cache=EXPIRED time=0.052 origin=0.053
+GET /micro/p status=200 cache=HIT time=0.000 origin=-
+POST /micro/p status=200 cache=- time=0.052 origin=0.051
+GET /micro/q1 status=200 cache=MISS time=0.003 origin=0.002
+GET /micro/q1 status=200 cache=HIT time=0.000 origin=-
+--- hit ratio
+HIT      4 (50%)
+EXPIRED  1 (12%)
+MISS     2 (25%)
+-        1 (12%)
+total 8

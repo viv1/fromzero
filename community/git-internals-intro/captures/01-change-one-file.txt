@@ -1,0 +1,13 @@
+$ git cat-file -p HEAD
+tree 775a696365fafef5a130b705449553d27676044d
+parent e3c5d4b559168bba58ab389b4b3a9d2df3d80cfa
+author Ada <ada@example.com> 1767261600 +0000
+committer Ada <ada@example.com> 1767261600 +0000
+
+Change greeting
+$ git cat-file -p HEAD^{tree}
+100644 blob ce013625030ba8dba906f756967f9e9ca394464a	copy.txt
+100644 blob 3b18e512dba79e4c8300dd08aeb37f8e728b8dad	greeting.txt
+$ git cat-file -p HEAD~1^{tree}
+100644 blob ce013625030ba8dba906f756967f9e9ca394464a	copy.txt
+100644 blob ce013625030ba8dba906f756967f9e9ca394464a	greeting.txt

@@ -1,0 +1,13 @@
+$ docker run --rm --entrypoint redis-server redis:8.10.3 --check-system
+[slow-clocksource]...OK
+[xen-clocksource]...OK
+[overcommit]...OK
+[THP]...WARNING:
+You have Transparent Huge Pages (THP) support enabled in your kernel. This will create latency and memory usage issues with Redis. To fix this issue run the command 'echo madvise > /sys/kernel/mm/transparent_hugepage/enabled' as root, and add it to your /etc/rc.local in order to retain the setting after a reboot. Redis must be restarted after THP is disabled (set to 'madvise' or 'never').
+[slow-clocksource]...OK
+[xen-clocksource]...OK
+[overcommit]...OK
+[THP]...WARNING:
+You have Transparent Huge Pages (THP) support enabled in your kernel. This will create latency and memory usage issues with Redis. To fix this issue run the command 'echo madvise > /sys/kernel/mm/transparent_hugepage/enabled' as root, and add it to your /etc/rc.local in order to retain the setting after a reboot. Redis must be restarted after THP is disabled (set to 'madvise' or 'never').
+[madvise-free-fork-bug]...OK
+[exit 1]

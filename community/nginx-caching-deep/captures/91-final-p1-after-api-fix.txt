@@ -1,0 +1,7 @@
+$ docker restart -t 1 fzv-nginx-caching-deep-final0-origin
+fzv-nginx-caching-deep-final0-origin
+$ until curl -sf http://localhost:18590/health; do sleep 1; done
+ok
+$ curl -si -b session=bob http://localhost:18590/account | grep -E 'X-Cache|user'
+X-Cache-Status: HIT
+{"page": "account", "user": "alice", "made_at": "12:11:39"}

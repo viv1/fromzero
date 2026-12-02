@@ -1,0 +1,3 @@
+$ docker exec fzv-linux-networking-zero-m2-lab bash -c 'ip netns exec blue ss -tln'
+State  Recv-Q Send-Q Local Address:Port Peer Address:Port
+LISTEN 0      1            0.0.0.0:8080      0.0.0.0:*   

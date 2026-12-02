@@ -1,0 +1,261 @@
+$ ~/fromzero/.fz/scratch/nginx-caching-deep/measure-1/run.sh good 1.3 60 probe
+# load leak.conf
+17:04:32
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/11/30 11:34:32 [notice] 246#246: signal process started
+# wait 1.3 s, then alice
+17:04:35
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:34:35 GMT
+Content-Type: application/json
+Content-Length: 73
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: BYPASS
+
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 59}
+17:04:35
+# load good.conf
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/11/30 11:34:36 [notice] 270#270: signal process started
+## request 0 at +0.0 s
+17:04:37
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:34:37 GMT
+Content-Type: application/json
+Content-Length: 73
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: HIT
+
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 59}
+17:04:37
+## probe count-1
+{"path": "/products/count-good-1", "host": "localhost", "user": "nobody", "answer": 60}
+## request 1 at +4.0 s
+17:04:41
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:34:41 GMT
+Content-Type: application/json
+Content-Length: 73
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: HIT
+
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 59}
+17:04:41
+## probe count-2
+{"path": "/products/count-good-2", "host": "localhost", "user": "nobody", "answer": 61}
+## request 2 at +8.0 s
+17:04:45
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:34:45 GMT
+Content-Type: application/json
+Content-Length: 73
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: HIT
+
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 59}
+17:04:45
+## probe count-3
+{"path": "/products/count-good-3", "host": "localhost", "user": "nobody", "answer": 62}
+## request 3 at +12.0 s
+17:04:49
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:34:49 GMT
+Content-Type: application/json
+Content-Length: 73
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: STALE
+
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 59}
+17:04:49
+## probe count-4
+{"path": "/products/count-good-4", "host": "localhost", "user": "nobody", "answer": 64}
+## request 4 at +16.0 s
+17:04:53
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:34:53 GMT
+Content-Type: application/json
+Content-Length: 73
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: STALE
+
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 59}
+17:04:53
+## probe count-5
+{"path": "/products/count-good-5", "host": "localhost", "user": "nobody", "answer": 66}
+## request 5 at +20.0 s
+17:04:57
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:34:57 GMT
+Content-Type: application/json
+Content-Length: 73
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: STALE
+
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 59}
+17:04:57
+## probe count-6
+{"path": "/products/count-good-6", "host": "localhost", "user": "nobody", "answer": 68}
+## request 6 at +24.0 s
+17:05:01
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:35:01 GMT
+Content-Type: application/json
+Content-Length: 73
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: STALE
+
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 59}
+17:05:01
+## probe count-7
+{"path": "/products/count-good-7", "host": "localhost", "user": "nobody", "answer": 70}
+## request 7 at +28.0 s
+17:05:05
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:35:05 GMT
+Content-Type: application/json
+Content-Length: 73
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: STALE
+
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 59}
+17:05:05
+## probe count-8
+{"path": "/products/count-good-8", "host": "localhost", "user": "nobody", "answer": 72}
+## request 8 at +32.0 s
+17:05:09
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:35:09 GMT
+Content-Type: application/json
+Content-Length: 73
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: STALE
+
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 59}
+17:05:09
+## probe count-9
+{"path": "/products/count-good-9", "host": "localhost", "user": "nobody", "answer": 74}
+## request 9 at +36.0 s
+17:05:13
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:35:13 GMT
+Content-Type: application/json
+Content-Length: 73
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: STALE
+
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 59}
+17:05:13
+## probe count-10
+{"path": "/products/count-good-10", "host": "localhost", "user": "nobody", "answer": 76}
+## request 10 at +40.0 s
+17:05:17
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:35:18 GMT
+Content-Type: application/json
+Content-Length: 73
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: STALE
+
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 59}
+17:05:18
+## probe count-11
+{"path": "/products/count-good-11", "host": "localhost", "user": "nobody", "answer": 78}
+## request 11 at +44.1 s
+17:05:21
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:35:22 GMT
+Content-Type: application/json
+Content-Length: 73
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: STALE
+
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 59}
+17:05:22
+## probe count-12
+{"path": "/products/count-good-12", "host": "localhost", "user": "nobody", "answer": 80}
+## request 12 at +48.0 s
+17:05:25
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:35:25 GMT
+Content-Type: application/json
+Content-Length: 73
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: STALE
+
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 59}
+17:05:25
+## probe count-13
+{"path": "/products/count-good-13", "host": "localhost", "user": "nobody", "answer": 82}
+## request 13 at +52.0 s
+17:05:29
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:35:29 GMT
+Content-Type: application/json
+Content-Length: 73
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: STALE
+
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 59}
+17:05:29
+## probe count-14
+{"path": "/products/count-good-14", "host": "localhost", "user": "nobody", "answer": 84}
+## request 14 at +56.0 s
+17:05:33
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:35:33 GMT
+Content-Type: application/json
+Content-Length: 73
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: STALE
+
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 59}
+17:05:33
+## probe count-15
+{"path": "/products/count-good-15", "host": "localhost", "user": "nobody", "answer": 86}
+## request 15 at +60.0 s
+17:05:37
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:35:37 GMT
+Content-Type: application/json
+Content-Length: 73
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: STALE
+
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 59}
+17:05:37
+## probe count-16
+{"path": "/products/count-good-16", "host": "localhost", "user": "nobody", "answer": 88}

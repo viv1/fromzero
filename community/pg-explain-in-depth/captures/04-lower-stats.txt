@@ -1,0 +1,16 @@
+$ docker exec fzv-pg-explain-in-depth-l4b psql -U postgres -d shop -c "CREATE STATISTICS orders_lower_status_stats ON (lower(status)) FROM orders" -c "SET max_parallel_workers_per_gather = 0" -c "EXPLAIN SELECT * FROM orders WHERE lower(status) = 'pending'" -c "ANALYZE orders" -c "EXPLAIN SELECT * FROM orders WHERE lower(status) = 'pending'"
+CREATE STATISTICS
+SET
+                          QUERY PLAN                           
+---------------------------------------------------------------
+ Seq Scan on orders  (cost=0.00..46667.00 rows=10000 width=37)
+   Filter: (lower(status) = 'pending'::text)
+(2 rows)
+
+ANALYZE
+                          QUERY PLAN                           
+---------------------------------------------------------------
+ Seq Scan on orders  (cost=0.00..46667.00 rows=56933 width=37)
+   Filter: (lower(status) = 'pending'::text)
+(2 rows)
+

@@ -1,0 +1,31 @@
+$ NAME=st-s2 ./run Committer.java st s2 after /work/st-s2.out work.ms=10 auto.offset.reset=earliest  </dev/null
+07:35:13.026 s2 processed 0
+07:35:14.055 s2 processed 0
+07:35:15.061 s2 processed 0
+07:35:16.066 s2 processed 0
+07:35:17.073 s2 processed 0
+07:35:18.077 s2 processed 0
+07:35:19.054 s2 assigned [0, 1, 2]  committed {0=none, 1=none, 2=none}
+07:35:19.101 s2 processed 0
+07:35:19.213 s2 polled 500
+07:35:24.405 s2 committed {1=500} in 8 ms
+07:35:24.406 s2 processed 500
+07:35:24.414 s2 polled 500
+07:35:29.547 s2 committed {1=1000} in 8 ms
+07:35:29.547 s2 processed 500
+07:35:29.550 s2 revoked  [0, 1, 2]
+07:35:29.576 s2 assigned [0, 1]  committed {0=none, 1=1000}
+07:35:29.608 s2 polled 500
+07:35:34.753 s2 committed {0=500} in 4 ms
+07:35:34.754 s2 processed 500
+07:35:34.755 s2 polled 500
+07:35:39.917 s2 committed {0=1000} in 4 ms
+07:35:39.917 s2 processed 500
+07:35:39.920 s2 polled 500
+07:35:45.063 s2 committed {0=1500} in 5 ms
+07:35:45.064 s2 processed 500
+07:35:45.064 s2 revoked  [0, 1]
+07:35:45.089 s2 assigned [0, 1, 2]  committed {0=1500, 1=1000, 2=17405}
+07:35:45.184 s2 polled 500
+07:35:50.346 s2 leaving the group
+07:35:50.351 s2 revoked  [0, 1, 2]

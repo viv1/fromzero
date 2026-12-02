@@ -1,0 +1,14 @@
+$ ./lab setup p2
+  $ until docker exec fzv-pg-explain-in-depth-w6 pg_isready -h 127.0.0.1 -U postgres -q; do sleep 1; done
+  $ curl -fsS --create-dirs -o sql/cities.sql http://localhost:8800/pg-explain-in-depth/labs/lab-02-when-the-planner-guesses-wrong/cities.sql
+  $ docker exec fzv-pg-explain-in-depth-w6 psql -U postgres -d shop -f /sql/cities.sql
+Timing is on.
+ALTER TABLE
+Time: 4.177 ms
+UPDATE 200000
+Time: 5743.149 ms (00:05.743)
+VACUUM
+Time: 1476.757 ms (00:01.477)
+
+ready for p2
+[exit 0]

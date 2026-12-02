@@ -1,0 +1,4 @@
+$ python3 timing.py
+linear scan (-1 in a): best 30.499 ms per call
+search(a, -1): best 6.342 us per call
+ratio linear/binary: 4809x

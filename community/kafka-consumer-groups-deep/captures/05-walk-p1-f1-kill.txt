@@ -1,0 +1,1 @@
+killed at 08:15:47.454 (docker kill fzv-kafka-consumer-groups-deep-walk1-run-f1); last total seen 4000

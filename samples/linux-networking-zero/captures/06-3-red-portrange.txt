@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m6-lab bash -c 'ip netns exec red sysctl net.ipv4.ip_local_port_range'
+net.ipv4.ip_local_port_range = 32768	60999

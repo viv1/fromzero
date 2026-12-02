@@ -1,0 +1,5 @@
+$ git update-ref refs/heads/main 1d8b58e4e63e2655e41601fde989c38c13f9d498
+$ git log --oneline
+1d8b58e Built by hand
+$ git status --short
+ D greeting.txt

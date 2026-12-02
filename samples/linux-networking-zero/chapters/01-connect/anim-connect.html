@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What happens when you connect</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+const q = (id, y, label, line, tone) => ({ id, kind: "obj", x: 360, y, w: 240, h: 48, label, lines: [line], tone });
+Stage.run({
+  title: "One connection, six questions",
+  w: 960, h: 500,
+  prompt: "root@red:/#",
+  steps: [
+    { caption: "Two machines joined by a cable: <b>red</b> (10.0.0.1) and <b>blue</b> (10.0.0.2). On blue, a web server waits on port 8080. On red, you type one command.",
+      cmd: "curl http://web:8080/",
+      add: [{ id: "red", kind: "node", x: 30, y: 40, w: 260, h: 455, label: "red", sub: "10.0.0.1" },
+            { id: "blue", kind: "node", x: 670, y: 40, w: 260, h: 455, label: "blue", sub: "10.0.0.2", tone: "svc" },
+            { id: "curl", kind: "container", x: 70, y: 120, w: 180, h: 40, label: "curl", tone: "deploy" },
+            { id: "srv", kind: "container", x: 710, y: 385, w: 180, h: 40, label: "web server :8080", tone: "svc" },
+            { id: "nr", kind: "container", x: 70, y: 450, w: 180, h: 36, label: "veth-red", tone: "deploy" },
+            { id: "nb", kind: "container", x: 710, y: 450, w: 180, h: 36, label: "veth-blue", tone: "svc" },
+            { id: "wire", kind: "arrow", from: "nr", to: "nb", label: "cable" }] },
+    { caption: "<b>1. Which address is <code>web</code>?</b> Machines talk in numbers, so the name must become an IP address first (DNS, or a file of names). No answer: <code>Could not resolve host</code>.",
+      add: [q("q1", 60, "1 · name → address", "web = 10.0.0.2", "cm")], pulse: ["q1"] },
+    { caption: "<b>2. Which way out?</b> Red's routing table says which interface leads to 10.0.0.2. No route: <code>Network is unreachable</code>, at once.",
+      add: [q("q2", 125, "2 · route", "10.0.0.0/24 → veth-red", "deploy")] },
+    { caption: "<b>3. Who on the cable has 10.0.0.2?</b> Red shouts \"who has 10.0.0.2?\" (ARP) and blue answers with its hardware address. Nobody answers: <code>No route to host</code>, after about 3 s.",
+      add: [q("q3", 190, "3 · neighbour (ARP)", "10.0.0.2 is-at 1a:b5:...", "secret")],
+      flows: [{ from: "red", to: "blue", n: 1, color: "secret" }, { from: "blue", to: "red", n: 1, color: "secret" }] },
+    { caption: "<b>4. Does the packet get through?</b> A firewall on the way, or on blue, can drop it silently. Then nothing comes back and curl waits until its time limit: <code>Connection timed out</code>.",
+      add: [q("q4", 255, "4 · firewall", "allow tcp 8080?", "warn"),
+            { id: "fw", kind: "svc", x: 710, y: 300, w: 180, h: 44, label: "firewall", tone: "warn" }] },
+    { caption: "<b>5. Is anyone listening on port 8080?</b> Red sends a SYN (\"can we talk?\"). If no program listens there, blue's kernel answers \"no\" at once: <code>Connection refused</code>.",
+      add: [q("q5", 320, "5 · port (TCP)", "SYN → SYN-ACK → ACK", "svc")],
+      flows: [{ from: "curl", to: "srv", n: 1, color: "deploy" }, { from: "srv", to: "curl", n: 1, color: "svc" }, { from: "curl", to: "srv", n: 1, color: "deploy" }] },
+    { caption: "<b>6. Does it answer?</b> With the connection open, curl sends <code>GET /</code> and the server replies <code>200 OK</code> and <code>hello</code>. That's the application: HTTP here.",
+      add: [q("q6", 385, "6 · application", "GET / → 200 OK, hello", "rs")],
+      flows: [{ from: "curl", to: "srv", n: 2, color: "deploy" }, { from: "srv", to: "curl", n: 2, color: "rs" }] },
+    { caption: "The whole exchange took <b>12 packets</b> on the cable, in this order: 2 for ARP, 3 to open the connection, 4 for the request and the reply with their acknowledgements, and 3 to close it.",
+      add: [{ id: "pk", kind: "obj", x: 40, y: 200, w: 240, h: 165, label: "on the cable (tcpdump)", tone: "pvc",
+              lines: ["ARP who-has / is-at", "SYN  SYN-ACK  ACK", "GET /", "HTTP/1.1 200 OK", "FIN  FIN  ACK"] }] },
+    { caption: "The model for this course: <b>a connection is six questions in a fixed order</b>. Each failure stops at one of them, and each has its own message and timing. Find the first \"no\" and you've found the problem.",
+      focus: ["q1", "q2", "q3", "q4", "q5", "q6"] },
+  ],
+});
+</script></body></html>

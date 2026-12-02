@@ -1,0 +1,2 @@
+$ docker exec fzv-pg-explain-in-depth-l4b psql -U postgres -d shop -c "CREATE STATISTICS orders_day_stats ON (date_trunc('day', created_at)) FROM orders"
+CREATE STATISTICS

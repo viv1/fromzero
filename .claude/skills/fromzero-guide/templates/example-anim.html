@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deployments</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script src="../_shared/helpers.js"></script><script>
+const P = K.pod;
+Stage.run({
+  title: "Deployments: keep N pods running, and replace them safely",
+  w: 960, h: 500,
+  steps: [
+    { caption: "You write a <b>Deployment</b>: \"run 3 copies of <code>web</code>, image version 1\". The cluster's worker nodes are empty.",
+      add: [...K.nodes(),
+            { id: "dep", kind: "obj", x: 40, y: 30, w: 220, h: 86, label: "Deployment web", tone: "deploy", lines: ["replicas: 3", "image: web:v1"] }] },
+    { caption: "The Deployment doesn't create pods itself. It creates a <b>ReplicaSet</b>, whose only job is to keep <b>exactly 3</b> matching pods alive.",
+      add: [{ id: "rs1", kind: "obj", x: 330, y: 30, w: 210, h: 86, label: "ReplicaSet web-v1", tone: "rs", lines: ["want 3", "have 0"] },
+            { id: "a1", kind: "arrow", from: "dep", to: "rs1", label: "owns" }] },
+    { caption: "The ReplicaSet creates 3 pods. The scheduler spreads them over the nodes.",
+      add: [P("p1", 1, 0, "web-a", K.V1), P("p2", 2, 0, "web-b", K.V1), P("p3", 3, 0, "web-c", K.V1)],
+      update: [{ id: "rs1", lines: ["want 3", "have 3 ✓"] }],
+      flows: [{ from: "rs1", to: "n1", n: 1, color: "rs" }, { from: "rs1", to: "n2", n: 1, color: "rs" }, { from: "rs1", to: "n3", n: 1, color: "rs" }] },
+    { caption: "A pod dies (its node had a problem, or someone deleted it). The ReplicaSet notices: <b>have 2, want 3</b>.",
+      update: [{ id: "p2", state: "term", opacity: 0.4 }, { id: "rs1", lines: ["want 3", "have 2 ✕"] }],
+      pulse: ["rs1"] },
+    { caption: "It creates a <b>replacement</b>, a brand-new pod with a new name and IP, wherever there's room. This is <b>self-healing</b>. Nobody was paged.",
+      remove: ["p2"],
+      add: [P("p4", 1, 1, "web-d", K.V1)],
+      update: [{ id: "rs1", lines: ["want 3", "have 3 ✓"] }], pulse: ["p4"] },
+    { caption: "Busy day? Change one number: <code>replicas: 5</code>. The ReplicaSet adds two more pods. (Scaling down removes pods the same way.)",
+      update: [{ id: "dep", lines: ["replicas: 5", "image: web:v1"] }, { id: "rs1", lines: ["want 5", "have 5 ✓"] }],
+      add: [P("p5", 2, 0, "web-e", K.V1), P("p6", 3, 1, "web-f", K.V1)] },
+    { caption: "New version! You change the image to <code>web:v2</code>. The Deployment creates a <b>second ReplicaSet</b> for v2 and starts a <b>rolling update</b>: a few new pods first...",
+      update: [{ id: "dep", lines: ["replicas: 5", "image: web:v2"] }],
+      add: [{ id: "rs2", kind: "obj", x: 330, y: 150, w: 210, h: 86, label: "ReplicaSet web-v2", tone: "#a371f7", lines: ["want 2", "have 2"] },
+            { id: "a2", kind: "arrow", from: "dep", to: "rs2", label: "owns" },
+            P("q1", 2, 1, "web-v2-a", K.V2), P("q2", 1, 2, "web-v2-b", K.V2)],
+      },
+    { caption: "...then, once they're <b>ready</b>, old pods are removed and more new ones are added, step by step. At every moment enough pods are serving, so users never see an outage.",
+      remove: ["p1", "p4", "p5"],
+      add: [P("q3", 3, 2, "web-v2-c", K.V2), P("q4", 2, 2, "web-v2-d", K.V2)],
+      update: [{ id: "rs1", lines: ["want 1", "have 1"] }, { id: "rs2", lines: ["want 4", "have 4"] }] },
+    { caption: "Done: 5 pods of v2. The old ReplicaSet is kept at <b>0 pods</b>, the recipe for v1, so <code>kubectl rollout undo</code> can roll back in seconds if v2 is bad.",
+      remove: ["p3", "p6"],
+      add: [P("q5", 1, 0, "web-v2-e", K.V2)],
+      update: [{ id: "rs1", lines: ["want 0", "kept for rollback"], opacity: 0.5 }, { id: "rs2", lines: ["want 5", "have 5 ✓"] }] },
+  ],
+});
+</script></body></html>

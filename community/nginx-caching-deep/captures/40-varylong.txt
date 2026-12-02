@@ -1,0 +1,53 @@
+$ bash tools/measure/scripts/l3-varylong.sh
+# long Vary value: 220 characters; middle: 103 characters
+$ curl -si 'http://localhost:18093/plain/account?case=varylong&ms=10&h=Vary:X-Made-Up-01,X-Made-Up-02,X-Made-Up-03,X-Made-Up-04,X-Made-Up-05,X-Made-Up-06,X-Made-Up-07,X-Made-Up-08,X-Made-Up-09,X-Made-Up-10,X-Made-Up-11,X-Made-Up-12,X-Made-Up-13,X-Made-Up-14,X-Made-Up-15,X-Made-Up-16,X-Made-Up-17'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:45 GMT
+Content-Type: application/json
+Content-Length: 97
+Connection: keep-alive
+Vary: X-Made-Up-01,X-Made-Up-02,X-Made-Up-03,X-Made-Up-04,X-Made-Up-05,X-Made-Up-06,X-Made-Up-07,X-Made-Up-08,X-Made-Up-09,X-Made-Up-10,X-Made-Up-11,X-Made-Up-12,X-Made-Up-13,X-Made-Up-14,X-Made-Up-15,X-Made-Up-16,X-Made-Up-17
+X-Cache-Status: MISS
+
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 71, "made_at": "10:39:45"}
+
+$ curl -si 'http://localhost:18093/plain/account?case=varylong&ms=10&h=Vary:X-Made-Up-01,X-Made-Up-02,X-Made-Up-03,X-Made-Up-04,X-Made-Up-05,X-Made-Up-06,X-Made-Up-07,X-Made-Up-08,X-Made-Up-09,X-Made-Up-10,X-Made-Up-11,X-Made-Up-12,X-Made-Up-13,X-Made-Up-14,X-Made-Up-15,X-Made-Up-16,X-Made-Up-17'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:45 GMT
+Content-Type: application/json
+Content-Length: 97
+Connection: keep-alive
+Vary: X-Made-Up-01,X-Made-Up-02,X-Made-Up-03,X-Made-Up-04,X-Made-Up-05,X-Made-Up-06,X-Made-Up-07,X-Made-Up-08,X-Made-Up-09,X-Made-Up-10,X-Made-Up-11,X-Made-Up-12,X-Made-Up-13,X-Made-Up-14,X-Made-Up-15,X-Made-Up-16,X-Made-Up-17
+X-Cache-Status: MISS
+
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 72, "made_at": "10:39:45"}
+
+$ curl -si 'http://localhost:18093/plain/account?case=varymid&ms=10&h=Vary:X-Made-Up-01,X-Made-Up-02,X-Made-Up-03,X-Made-Up-04,X-Made-Up-05,X-Made-Up-06,X-Made-Up-07,X-Made-Up-08'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:45 GMT
+Content-Type: application/json
+Content-Length: 97
+Connection: keep-alive
+Vary: X-Made-Up-01,X-Made-Up-02,X-Made-Up-03,X-Made-Up-04,X-Made-Up-05,X-Made-Up-06,X-Made-Up-07,X-Made-Up-08
+X-Cache-Status: MISS
+
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 73, "made_at": "10:39:45"}
+
+$ curl -si 'http://localhost:18093/plain/account?case=varymid&ms=10&h=Vary:X-Made-Up-01,X-Made-Up-02,X-Made-Up-03,X-Made-Up-04,X-Made-Up-05,X-Made-Up-06,X-Made-Up-07,X-Made-Up-08'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:45 GMT
+Content-Type: application/json
+Content-Length: 97
+Connection: keep-alive
+Vary: X-Made-Up-01,X-Made-Up-02,X-Made-Up-03,X-Made-Up-04,X-Made-Up-05,X-Made-Up-06,X-Made-Up-07,X-Made-Up-08
+X-Cache-Status: HIT
+
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 73, "made_at": "10:39:45"}
+
+$ docker exec fzv-nginx-caching-deep-m3-nginx sh -c 'find /var/cache/nginx/api -type f | wc -l'
+16
+

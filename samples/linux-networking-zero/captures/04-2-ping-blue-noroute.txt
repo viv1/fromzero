@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m4-lab bash -c 'ip netns exec red ping -c1 -W1 10.0.2.2'
+ping: connect: Network is unreachable

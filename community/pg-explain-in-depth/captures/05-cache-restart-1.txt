@@ -1,0 +1,86 @@
+$ docker exec fzv-pg-explain-in-depth-p2 psql -U postgres -d shop -c "CHECKPOINT;"
+$ docker restart fzv-pg-explain-in-depth-p2
+$ docker exec -i fzv-pg-explain-in-depth-p2 psql -U postgres -d shop <<'SQL'
+SET track_io_timing = on;
+EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM orders WHERE customer_id = 4242;
+EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM orders WHERE customer_id = 4242;
+EXPLAIN (ANALYZE, BUFFERS) SELECT sum(total_cents) FROM orders;
+EXPLAIN (ANALYZE, BUFFERS) SELECT sum(total_cents) FROM orders;
+SQL
+SET
+                                                            QUERY PLAN                                                             
+-----------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on orders  (cost=4.51..47.81 rows=11 width=37) (actual time=0.351..0.557 rows=7.00 loops=1)
+   Recheck Cond: (customer_id = 4242)
+   Heap Blocks: exact=7
+   Buffers: shared hit=3 read=10
+   I/O Timings: shared read=0.357
+   ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..4.51 rows=11 width=0) (actual time=0.147..0.148 rows=7.00 loops=1)
+         Index Cond: (customer_id = 4242)
+         Index Searches: 1
+         Buffers: shared hit=3 read=3
+         I/O Timings: shared read=0.076
+ Planning:
+   Buffers: shared hit=86 read=25
+   I/O Timings: shared read=0.741
+ Planning Time: 1.910 ms
+ Execution Time: 0.820 ms
+(15 rows)
+
+                                                            QUERY PLAN                                                             
+-----------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on orders  (cost=4.51..47.81 rows=11 width=37) (actual time=0.076..0.090 rows=7.00 loops=1)
+   Recheck Cond: (customer_id = 4242)
+   Heap Blocks: exact=7
+   Buffers: shared hit=10
+   ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..4.51 rows=11 width=0) (actual time=0.041..0.042 rows=7.00 loops=1)
+         Index Cond: (customer_id = 4242)
+         Index Searches: 1
+         Buffers: shared hit=3
+ Planning Time: 0.218 ms
+ Execution Time: 0.142 ms
+(10 rows)
+
+                                                                  QUERY PLAN                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=28578.88..28578.89 rows=1 width=8) (actual time=320.559..326.792 rows=1.00 loops=1)
+   Buffers: shared hit=7 read=17155
+   I/O Timings: shared read=24.331
+   ->  Gather  (cost=28578.67..28578.88 rows=2 width=8) (actual time=317.599..326.762 rows=3.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=7 read=17155
+         I/O Timings: shared read=24.331
+         ->  Partial Aggregate  (cost=27578.67..27578.68 rows=1 width=8) (actual time=307.923..307.925 rows=1.00 loops=3)
+               Buffers: shared hit=7 read=17155
+               I/O Timings: shared read=24.331
+               ->  Parallel Seq Scan on orders  (cost=0.00..25495.33 rows=833333 width=4) (actual time=0.414..155.640 rows=666666.67 loops=3)
+                     Buffers: shared hit=7 read=17155
+                     I/O Timings: shared read=24.331
+ Planning:
+   Buffers: shared hit=5 read=1
+   I/O Timings: shared read=0.031
+ Planning Time: 0.225 ms
+ Execution Time: 326.910 ms
+(19 rows)
+
+                                                                  QUERY PLAN                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=28578.88..28578.89 rows=1 width=8) (actual time=323.706..329.877 rows=1.00 loops=1)
+   Buffers: shared hit=289 read=16873
+   I/O Timings: shared read=16.450
+   ->  Gather  (cost=28578.67..28578.88 rows=2 width=8) (actual time=323.679..329.857 rows=3.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=289 read=16873
+         I/O Timings: shared read=16.450
+         ->  Partial Aggregate  (cost=27578.67..27578.68 rows=1 width=8) (actual time=314.593..314.595 rows=1.00 loops=3)
+               Buffers: shared hit=289 read=16873
+               I/O Timings: shared read=16.450
+               ->  Parallel Seq Scan on orders  (cost=0.00..25495.33 rows=833333 width=4) (actual time=0.237..155.819 rows=666666.67 loops=3)
+                     Buffers: shared hit=289 read=16873
+                     I/O Timings: shared read=16.450
+ Planning Time: 0.189 ms
+ Execution Time: 329.992 ms
+(16 rows)
+

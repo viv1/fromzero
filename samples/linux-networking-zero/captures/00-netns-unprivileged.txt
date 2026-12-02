@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-q2 ip netns add red
+mount --make-shared /run/netns failed: Operation not permitted

@@ -1,0 +1,8 @@
+$ cat rb-manual-2-m1.txt rb-manual-2-m2.txt > rb-manual-2-all.txt; python3 count.py rb-manual-2-all.txt
+partition 0: 795 lines, offsets 41727-42392, 129 duplicates, 0 missing
+partition 1: 800 lines, offsets 41727-42393, 133 duplicates, 0 missing
+partition 2: 801 lines, offsets 41727-42393, 134 duplicates, 0 missing
+partition 3: 726 lines, offsets 41727-42393, 59 duplicates, 0 missing
+partition 4: 726 lines, offsets 41726-42392, 59 duplicates, 0 missing
+partition 5: 727 lines, offsets 41725-42392, 59 duplicates, 0 missing
+total: 4575 lines, 573 duplicates, 0 missing

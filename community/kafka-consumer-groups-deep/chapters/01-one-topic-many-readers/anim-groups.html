@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One topic, many readers</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+const part = (i, label, tone) => ({ id: "p" + i, kind: "container", x: 160, y: 88 + i * 50, w: 250, h: 36, label, tone });
+const B1 = "#1f6feb", B2 = "#a371f7", B3 = "#d29922";
+Stage.run({
+  title: "One topic, many readers: what a consumer group adds",
+  w: 960, h: 500,
+  steps: [
+    { caption: "Your shop writes every order to the topic <b>orders</b>, 200 a second. The topic is split into <b>6 partitions</b>: six ordered logs, each record numbered by its <b>offset</b>.",
+      add: [{ id: "app", kind: "actor", x: 30, y: 200, w: 90, label: "shop app", tone: "user" },
+            { id: "topic", kind: "zone", x: 140, y: 40, w: 290, h: 360, label: "topic orders", sub: "6 partitions" },
+            part(0, "partition 0"), part(1, "partition 1"), part(2, "partition 2"),
+            part(3, "partition 3"), part(4, "partition 4"), part(5, "partition 5")],
+      flows: [{ from: "app", to: "topic", n: 4, color: "deploy" }] },
+    { caption: "One billing consumer reads all six. At 10 ms an order it manages about 100 a second, so it falls behind: <b>2,259</b> orders after 20 s, <b>9,313</b> after 80 s.",
+      add: [{ id: "billing", kind: "zone", x: 540, y: 40, w: 390, h: 250, label: "billing" },
+            { id: "b1", kind: "svc", x: 560, y: 90, w: 140, h: 46, label: "b1", tone: B1 },
+            { id: "lag", kind: "bars", x: 730, y: 76, w: 185, h: 200, label: "orders behind", values: [2259, 4771, 6800, 9313],
+              labels: ["20 s", "40 s", "60 s", "80 s"], max: 9500, tone: "bad" }],
+      flows: [{ from: "topic", to: "b1", n: 3, color: B1 }] },
+    { caption: "Start a second copy as a plain consumer and it reads <b>every</b> order too: each customer is charged twice, and neither copy is faster.",
+      add: [{ id: "b2", kind: "svc", x: 560, y: 160, w: 140, h: 46, label: "b2 (on its own)", tone: "bad" }],
+      flows: [{ from: "topic", to: "b1", n: 3, color: B1 }, { from: "topic", to: "b2", n: 3, color: "bad" }] },
+    { caption: "Give both the same <code>group.id=billing</code>. Now they are a <b>consumer group</b>: Kafka gives each partition to exactly one member. b1 owns 0-2, b2 owns 3-5.",
+      update: [{ id: "b2", label: "b2", tone: B2 },
+               { id: "p0", label: "partition 0 → b1", tone: B1 }, { id: "p1", label: "partition 1 → b1", tone: B1 },
+               { id: "p2", label: "partition 2 → b1", tone: B1 }, { id: "p3", label: "partition 3 → b2", tone: B2 },
+               { id: "p4", label: "partition 4 → b2", tone: B2 }, { id: "p5", label: "partition 5 → b2", tone: B2 }] },
+    { caption: "A third member, and each has two partitions: a third of the orders, on average about 67 a second, under its limit. The same slow consumer, as three members, stayed <b>under 900</b> behind.",
+      add: [{ id: "b3", kind: "svc", x: 560, y: 230, w: 140, h: 46, label: "b3", tone: B3 }],
+      update: [{ id: "p0", label: "partition 0 → b1" }, { id: "p1", label: "partition 1 → b1" },
+               { id: "p2", label: "partition 2 → b2", tone: B2 }, { id: "p3", label: "partition 3 → b2" },
+               { id: "p4", label: "partition 4 → b3", tone: B3 }, { id: "p5", label: "partition 5 → b3", tone: B3 },
+               { id: "lag", values: [899, 393, 716, 888], tone: "ok" }] },
+    { caption: "The shipping team needs every order too. A <b>second group</b> gets its own share-out of the same six partitions: groups don't take records from each other.",
+      add: [{ id: "shipping", kind: "zone", x: 540, y: 305, w: 390, h: 85, label: "shipping" },
+            { id: "s1", kind: "svc", x: 560, y: 335, w: 140, h: 46, label: "s1: all 6", tone: "ok" }],
+      flows: [{ from: "topic", to: "s1", n: 3, color: "ok" }] },
+    { caption: "Each group keeps a <b>bookmark</b> per partition: the offset of the next record to read, its <b>committed offset</b>. The coordinator stores them in the topic <code>__consumer_offsets</code>.",
+      add: [{ id: "marks", kind: "obj", x: 140, y: 415, w: 790, h: 72, label: "__consumer_offsets (bookmarks)", tone: "cm",
+              lines: ["billing:  orders-1 → 296   orders-4 → 296   orders-5 → 8   (0, 2, 3: 0)", "shipping: a bookmark of its own for each partition"] }] },
+    { caption: "All of billing stops, and a member starts again: it reads from the bookmarks, so <b>0</b> records, since it had read everything. A member of a <b>new</b> group has no bookmark and read all <b>600</b>.",
+      update: [{ id: "b1", label: "b1 stopped", opacity: 0.4 }, { id: "b2", label: "b2 stopped", opacity: 0.4 },
+               { id: "b3", label: "new member: 0", tone: B3 }],
+      pulse: ["marks"] },
+    { caption: "The model: <b>a group shares out partitions, one owner each; every group reads everything; bookmarks let a group carry on</b>. Who decides the share-out, and what happens when members come and go, is lesson 2.",
+      update: [{ id: "b1", label: "b1", opacity: 1 }, { id: "b2", label: "b2", opacity: 1 }, { id: "b3", label: "b3" }],
+      focus: ["topic", "billing", "shipping", "marks"] },
+  ],
+});
+</script></body></html>

@@ -1,0 +1,19 @@
+$ bash tools/measure/scripts/l4-anyorder.sh 1
+== /any6/ (200 2s, then any 10s, use_stale http_500)
+$ curl -s -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/any6/x?case=anysix162229r1
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 1, "made_at": "10:52:30"}
+code=200 status=MISS time=0.505030
+$ docker exec fzv-nginx-caching-deep-m4-origin wget -qO- 'http://127.0.0.1:9000/ctl?code=500'
+code 500 ms 0
+$ curl -s -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/any6/x?case=anysix162229r1
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 1, "made_at": "10:52:30"}
+code=200 status=STALE time=0.503695
+$ curl -s -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/any6/x?case=anysix162229r1
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 1, "made_at": "10:52:30"}
+code=200 status=STALE time=0.504881
+$ docker exec fzv-nginx-caching-deep-m4-origin wget -qO- 'http://127.0.0.1:9000/ctl'
+code 0 ms 0
+# origin normal again:
+$ curl -s -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/any6/x?case=anysix162229r1
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 4, "made_at": "10:52:35"}
+code=200 status=EXPIRED time=0.504448

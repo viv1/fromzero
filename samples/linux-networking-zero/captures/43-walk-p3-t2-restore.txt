@@ -1,0 +1,2 @@
+$ ./on bash p3.sh
+net.ipv4.ip_forward = 1

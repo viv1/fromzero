@@ -1,0 +1,23 @@
+$ ./lab check p0
+
+checking p0
+  PASS docker is installed
+  PASS a container named fzv-nginx-caching-deep-walk0c-nginx exists
+  PASS fzv-nginx-caching-deep-walk0c-nginx is running
+  PASS a container named fzv-nginx-caching-deep-walk0c-origin exists
+  PASS fzv-nginx-caching-deep-walk0c-origin is running
+  PASS nginx passes /health to the origin
+  PASS nginx's config is valid
+  PASS proxy_cache_path keeps the cache in /var/cache/nginx/api, zone api
+  PASS proxy_cache api is used
+  PASS two folder levels: levels=1:2
+  PASS a 200 is kept 60 seconds when the API says nothing
+  PASS the first request for a new URL is a MISS
+  FAIL the second request is a HIT with the same answer
+       X-Cache-Status: MISS. MISS again? Look for a response header that stops caching: curl -si http://localhost:18093/products/1
+  FAIL the origin sends no Set-Cookie with a product
+       task 5: remove it from origin/main.go, docker restart fzv-nginx-caching-deep-walk0c-origin
+  PASS the origin sends Cache-Control: max-age=5
+  PASS /health isn't cached
+
+14/16 passed

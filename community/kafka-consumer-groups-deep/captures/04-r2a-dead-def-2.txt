@@ -1,0 +1,19 @@
+$ ./dead.sh se-def-2 60
+all read, last lines before kill:
+03:43:27.032 w1 read 34 from [0, 1]
+03:43:27.002 w2 read 33 from [2, 3]
+03:43:27.012 w3 read 32 from [4, 5]
+03:43:27.633
+fzv-kafka-consumer-groups-deep-m6-run-se-def-2-w2
+--- assigned/revoked lines of all members:
+6:03:43:20.318 w2 assigned [2, 3]  now [2, 3]
+8:03:43:20.321 w1 assigned [0, 1]  now [0, 1]
+6:03:43:20.325 w3 assigned [4, 5]  now [4, 5]
+58:03:44:11.293 w3 revoked  [4, 5]  now []
+60:03:44:11.297 w1 revoked  [0, 1]  now []
+61:03:44:11.308 w1 assigned [0, 1, 2]  now [0, 1, 2]
+59:03:44:11.310 w3 assigned [3, 4, 5]  now [3, 4, 5]
+77:03:44:27.863 w3 revoked  [3, 4, 5]  now []
+79:03:44:27.873 w1 revoked  [0, 1, 2]  now []
+--- w2's partitions before kill:
+03:43:27.002 w2 read 33 from [2, 3]

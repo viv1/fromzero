@@ -1,0 +1,3 @@
+$ docker exec fzv-linux-networking-zero-m4-lab bash -c 'ip -n router route'
+10.0.1.0/24 dev r-red proto kernel scope link src 10.0.1.1 
+10.0.2.0/24 dev r-blue proto kernel scope link src 10.0.2.1 

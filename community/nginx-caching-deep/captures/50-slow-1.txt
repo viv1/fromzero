@@ -1,0 +1,16 @@
+$ bash tools/measure/scripts/l4-slow.sh 1
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/err/x?case=slowerr161733r1
+code=200 status=MISS time=0.504706
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/erronly/x?case=slowerronly161733r1
+code=200 status=MISS time=0.504054
+# random wait 0 s
+$ docker exec fzv-nginx-caching-deep-m4-origin wget -qO- 'http://127.0.0.1:9000/ctl?ms=5000'
+code 0 ms 5000
+== /err/ expired copy, origin takes 5 s, proxy_read_timeout 2s
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/err/x?case=slowerr161733r1
+code=200 status=STALE time=2.004700
+== /erronly/ expired copy, origin takes 5 s, proxy_read_timeout 2s
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/erronly/x?case=slowerronly161733r1
+code=504 status=EXPIRED time=2.006264
+$ docker exec fzv-nginx-caching-deep-m4-origin wget -qO- 'http://127.0.0.1:9000/ctl'
+code 0 ms 0

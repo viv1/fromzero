@@ -1,0 +1,8 @@
+$ ./lab setup p0
+  ✓ conf/redis.conf in your workspace: persistence off
+  starting Redis 8.10.3 (a few seconds; longer the first time, while Docker downloads redis:8.10.3)…
+  ✓ Redis 8.10.3 in a container named fzv-redis-persistence-deep-s, data in the volume fzv-redis-persistence-deep-sdata, port 6393 on this computer (0 s)
+  ✓ Go 1.22.1 (Go fetches the 1.26 toolchain go-redis needs by itself)
+
+ready for p0. redis-cli in the container:  docker exec -it fzv-redis-persistence-deep-s redis-cli
+(every command is in lab.log; ./lab setup p0 -v shows them as they run)

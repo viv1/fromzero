@@ -1,0 +1,8 @@
+$ python3 guess.py
+round 1: lo=0 hi=100 mid=50 a[mid]=50 > 37: keep left half, hi=50
+round 2: lo=0 hi=50 mid=25 a[mid]=25 < 37: keep right half, lo=26
+round 3: lo=26 hi=50 mid=38 a[mid]=38 > 37: keep left half, hi=38
+round 4: lo=26 hi=38 mid=32 a[mid]=32 < 37: keep right half, lo=33
+round 5: lo=33 hi=38 mid=35 a[mid]=35 < 37: keep right half, lo=36
+round 6: lo=36 hi=38 mid=37 a[mid]=37 == 37: found
+result: index 37 after 6 rounds

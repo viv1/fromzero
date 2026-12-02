@@ -1,0 +1,2 @@
+$ ./lab check p1
+this copy of lab doesn't know p1 yet: ./lab update

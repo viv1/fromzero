@@ -1,0 +1,6 @@
+$ docker exec fzv-nginx-caching-deep-final0-nginx nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+$ docker exec fzv-nginx-caching-deep-final0-nginx nginx -s reload
+2026/11/30 12:11:43 [notice] 105#105: signal process started
+$ sleep 1

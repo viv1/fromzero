@@ -1,0 +1,18 @@
+$ NAME=r3-se-4-s2 ./run Slow.java r3-se-4 s2 auto.offset.reset=earliest
+05:14:39.042 s2 read 0 from []
+05:14:40.047 s2 read 0 from []
+05:14:41.053 s2 read 0 from []
+05:14:41.915 s2 assigned [0, 1, 2, 3, 4, 5]  now [0, 1, 2, 3, 4, 5]
+05:14:47.057 s2 read 500 from [1]
+05:14:52.135 s2 read 500 from [1]
+05:14:52.142 s2 revoked  [0, 1, 2, 3, 4, 5]  now []
+05:14:52.157 s2 assigned [0, 1, 2]  now [0, 1, 2]
+05:14:57.253 s2 read 500 from [2]
+05:15:02.308 s2 read 500 from [2]
+05:15:07.388 s2 read 500 from [2]
+05:15:07.391 s2 revoked  [0, 1, 2]  now []
+05:15:07.400 s2 assigned [0, 1]  now [0, 1]
+05:15:12.500 s2 read 500 from [0]
+05:15:17.555 s2 read 500 from [0]
+05:15:17.555 s2 leaving the group
+05:15:17.567 s2 revoked  [0, 1]  now []

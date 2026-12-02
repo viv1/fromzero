@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why consumer groups</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+Stage.run({
+  title: "A billing service that can't keep up, and what a group changes",
+  w: 960, h: 500,
+  steps: [
+    { caption: "Your shop sends 200 orders a second to the topic <b>orders</b>. The billing service takes 10 ms an order: at most about 100 a second.",
+      add: [{ id: "app", kind: "actor", x: 30, y: 60, w: 90, label: "shop", tone: "user" },
+            { id: "topic", kind: "svc", x: 170, y: 70, w: 200, h: 54, label: "orders", sub: "200 a second", tone: "deploy" },
+            { id: "b1", kind: "svc", x: 450, y: 70, w: 160, h: 54, label: "billing", sub: "100 a second", tone: "#1f6feb" }],
+      flows: [{ from: "app", to: "topic", n: 3, color: "deploy" }, { from: "topic", to: "b1", n: 2, color: "#1f6feb" }] },
+    { caption: "It falls further behind every second: <b>9,313</b> orders after 80 seconds.",
+      add: [{ id: "lag", kind: "bars", x: 660, y: 20, w: 270, h: 150, label: "orders behind", values: [2259, 4771, 6800, 9313],
+              labels: ["20 s", "40 s", "60 s", "80 s"], max: 9500, tone: "bad" }] },
+    { caption: "Three copies in one <b>consumer group</b> share out the 6 partitions, two each: <b>under 900</b> behind at each of four checks.",
+      update: [{ id: "b1", label: "billing × 3", sub: "2 partitions each", tone: "ok" },
+               { id: "lag", values: [899, 393, 716, 888], tone: "ok" }] },
+    { caption: "Then a member joins, leaves or restarts, and the group <b>rebalances</b>. By default every member stops: up to <b>4.4 s</b> without an order read (26 runs), waiting for one busy member.",
+      add: [{ id: "reb", kind: "obj", x: 170, y: 220, w: 760, h: 64, label: "rebalance, eager (the default)", tone: "bad",
+              lines: ["every member gives up every partition: up to one slow batch with nothing"] }] },
+    { caption: "Other ways move only what must move: with cooperative or the new protocol the others keep reading; a static member's restart moves <b>nothing</b>. This course has you watch each one.",
+      add: [{ id: "reb2", kind: "obj", x: 170, y: 300, w: 760, h: 100, label: "the other ways", tone: "ok",
+              lines: ["cooperative: the others keep reading; moved partitions wait a heartbeat or more", "new protocol (KIP-848): no barrier; a new member is reading in about 5 s",
+                      "static membership: a restart in time keeps its partitions, nobody else moves"] }] },
+  ],
+});
+</script></body></html>

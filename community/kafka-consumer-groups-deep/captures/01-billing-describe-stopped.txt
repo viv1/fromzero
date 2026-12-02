@@ -1,0 +1,11 @@
+$ ./kafka kafka-consumer-groups --describe --group billing
+
+Consumer group 'billing' has no active members.
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+billing         orders          0          0               0               0               -               -               -
+billing         orders          1          296             296             0               -               -               -
+billing         orders          2          0               0               0               -               -               -
+billing         orders          3          0               0               0               -               -               -
+billing         orders          4          296             296             0               -               -               -
+billing         orders          5          8               8               0               -               -               -

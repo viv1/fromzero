@@ -1,0 +1,7 @@
+$ docker exec fzv-linux-networking-zero-m7-lab bash -c 'ip netns exec blue nft list ruleset'
+table ip filter {
+	chain INPUT {
+		type filter hook input priority filter; policy accept;
+		tcp dport 8080 counter packets 8 bytes 480 drop
+	}
+}

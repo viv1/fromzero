@@ -1,0 +1,6 @@
+$ KCG_PREFIX=fzv-kafka-consumer-groups-deep-walk0-x ./lab reset p0 --yes   (lookalike container fzv-kafka-consumer-groups-deep-walk0-x-1, no label)
+found the container fzv-kafka-consumer-groups-deep-walk0-x-1 without the label fromzero.course=kafka-consumer-groups-deep.
+./lab setup didn't create them, so reset won't remove them. Nothing was changed.
+If they're this course's, made by hand: remove them yourself (docker container rm -f fzv-kafka-consumer-groups-deep-walk0-x-1), then ./lab reset p0 again.
+If they're something else of yours: leave them, and run the lab under other names: KCG_PREFIX=kcg2 ./lab reset p0
+exit 1

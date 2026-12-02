@@ -1,0 +1,6 @@
+$ ./kafka kafka-consumer-groups --describe --group watchers --state
+
+Consumer group 'watchers' has no active members.
+
+GROUP           COORDINATOR (ID)          ASSIGNMENT-STRATEGY  STATE                #MEMBERS
+watchers        kcg-3:9092  (3)           -                    Empty                0

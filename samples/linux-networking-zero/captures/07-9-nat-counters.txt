@@ -1,0 +1,4 @@
+$ docker exec fzv-linux-networking-zero-m7-lab bash -c 'ip netns exec router iptables -t nat -L POSTROUTING -n -v'
+Chain POSTROUTING (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+    3   180 MASQUERADE  all  --  *      r-blue  10.0.1.0/24          0.0.0.0/0           

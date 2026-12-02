@@ -1,0 +1,3 @@
+$ ./lab setup p1
+p1 needs nothing set up: its tasks start from where you are
+[exit 0]

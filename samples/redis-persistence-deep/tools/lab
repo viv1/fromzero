@@ -1,0 +1,483 @@
+#!/usr/bin/env python3
+"""lab: the lab script for "Redis Persistence in Depth".
+
+  ./lab                 the practicals, and what each one needs
+  ./lab setup pN        get what pN needs that isn't its topic (the container, its volume, the starting config);
+                        one line per step, and keeps what you already have
+  ./lab check pN        checks your work for pN; only reads, never changes anything
+  ./lab reset pN        a clean start at pN: removes this course's container and its volume, starts them again;
+                        your files in ~/redis-persistence stay as they are
+  ./lab update          get the newest copy of this script
+
+Every command setup and reset run, with its whole output, goes to lab.log next to this script; add -v to see them
+as they run (./lab setup p0 -v).
+
+It runs on your computer, in ~/redis-persistence, and talks to your container with `docker exec`.
+Port 6390 already taken? REDIS_PORT=<free port> ./lab setup p0  (then REDIS_ADDR=localhost:<port> for your programs)
+Your container has another name? PERSIST_REDIS=<name> ./lab ...  (and PERSIST_VOLUME=<name> for a new one's volume)
+Your book opens at another address than http://localhost:8800? LAB_BOOK=http://<address> ./lab ...
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+
+G, R, Y, D, X = ("\033[32m", "\033[31m", "\033[33m", "\033[2m", "\033[0m") if sys.stdout.isatty() else ("",) * 5
+RS = os.environ.get("PERSIST_REDIS", "redis-persist")
+NEW_VOLUME = os.environ.get("PERSIST_VOLUME", "redis-persist-data")
+PORT = os.environ.get("REDIS_PORT", "6390")
+IMAGE = "redis:8.10.3"
+LABEL = "fromzero.course=redis-persistence-deep"     # on what setup creates; reset removes only what has it
+WS = os.path.dirname(os.path.realpath(__file__))     # the workspace: the lab script lives in ~/redis-persistence
+BOOK = os.environ.get("LAB_BOOK", "http://localhost:8800").rstrip("/") + "/redis-persistence-deep"
+SELF_URL = BOOK + "/tools/lab"                       # where the book serves this file
+VERBOSE = "-v" in sys.argv[1:]
+LOG = os.path.join(WS, "lab.log")
+logging = False                                      # setup, reset and update log every command, probes included
+results = []
+
+
+def check(ok, msg, hint=""):
+    results.append(bool(ok))
+    print(f"  {G + 'PASS' + X if ok else R + 'FAIL' + X} {msg}")
+    if not ok and hint:
+        print(f"       {D}{hint}{X}")
+    return bool(ok)
+
+
+def sh(args, timeout=60):
+    """Run a command that only looks (docker inspect, INFO); during setup and reset it goes to lab.log too."""
+    try:
+        r = subprocess.run(args, capture_output=True, text=True, timeout=timeout, cwd=WS)
+        rc, out = r.returncode, (r.stdout + r.stderr).strip()
+    except subprocess.TimeoutExpired:
+        rc, out = 124, f"no answer after {timeout} s"
+    except FileNotFoundError:
+        rc, out = 127, f"{args[0]}: not found"
+    if logging:
+        with open(LOG, "a") as log:
+            log.write(f"$ {' '.join(args)}\n{out}\n[exit {rc}]\n")
+    return rc, out
+
+
+def cli(*args):
+    """One redis-cli command in the container; its output, or None if it failed."""
+    rc, out = sh(["docker", "exec", RS, "redis-cli", *args])
+    return out if rc == 0 else None
+
+
+def info(section):
+    out = cli("INFO", section) or ""
+    return dict(l.split(":", 1) for l in out.splitlines() if ":" in l and not l.startswith("#"))
+
+
+def inspect():
+    """The container's docker inspect record, or None if there is no such container."""
+    rc, out = sh(["docker", "inspect", "--type", "container", RS])
+    return json.loads(out)[0] if rc == 0 else None
+
+
+def data_volume(record):
+    for m in record.get("Mounts", []):
+        if m["Destination"] == "/data" and m["Type"] == "volume":
+            return m["Name"]
+    return None
+
+
+def container():
+    """The container's docker inspect record, or None after a FAIL."""
+    if not check(shutil.which("docker"), "docker is installed", "see https://docs.docker.com/engine/install/"):
+        return None
+    record = inspect()
+    if not check(record, f"a container named {RS} exists", "./lab setup p0"):
+        return None
+    if not check(record["State"]["Running"], f"{RS} is running", f"docker start {RS}; then docker logs {RS}"):
+        return None
+    return record
+
+
+def step(text):
+    """One plain line for the learner per step of setup or reset."""
+    print(f"  {text}", flush=True)
+
+
+def done(text, start=None):
+    step(f"{G}✓{X} {text}" + (f" ({round(time.monotonic() - start)} s)" if start is not None else ""))
+
+
+def log_header():
+    global logging
+    logging = True
+    with open(LOG, "a") as log:
+        log.write(f"\n==== {time.strftime('%Y-%m-%d %H:%M:%S')}  ./lab {' '.join(sys.argv[1:])}\n")
+
+
+def run(cmd, timeout=600):
+    """Run a command in the workspace quietly: it and its whole output go to lab.log (and to the screen with -v).
+    If it fails, show the command and the last lines of its output, and stop the lab script."""
+    tail = []
+    with open(LOG, "a") as log:
+        log.write(f"$ {cmd}\n")
+        log.flush()
+        if VERBOSE:
+            print(f"  {D}${X} {cmd}", flush=True)
+        p = subprocess.Popen(cmd, shell=True, cwd=WS, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                             start_new_session=True)  # its own process group, so a timeout stops all of it
+
+        def copy():                                  # in a thread, so the timeout holds while nothing is printed
+            for line in p.stdout:
+                log.write(line)
+                tail[:] = (tail + [line.rstrip("\n")])[-8:]
+                if VERBOSE:
+                    print(line, end="", flush=True)
+        reader = threading.Thread(target=copy, daemon=True)
+        reader.start()
+        try:
+            rc = p.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, 9)
+            p.wait()
+            rc = 124
+            tail.append(f"(no answer after {timeout} s, so it was stopped)")
+        reader.join(5)
+        log.write(f"[exit {rc}]\n")
+    if rc != 0:
+        print(f"  {R}failed (exit {rc}){X}: {cmd}")
+        for line in tail:
+            print(f"    {line}")
+        print(f"  the whole run is in {LOG}; fix what it says and run the same ./lab command again")
+        sys.exit(1)
+
+
+def fetch(path, dest):
+    """Download a file the book serves into the workspace. Never overwrites: a file you already have may hold your
+    changes, so it's kept and said so."""
+    if os.path.exists(os.path.join(WS, dest)):
+        step(f"{D}kept your {dest} (delete it first for a fresh copy){X}")
+        return False
+    run(f"curl -fsS --create-dirs -o {dest} {BOOK}/{path}")
+    return True
+
+
+def wait_ready():
+    run(f"until docker exec {RS} redis-cli PING 2>/dev/null | grep -q PONG; do sleep 0.5; done", timeout=60)
+
+
+def port_free(port):
+    import socket
+    with socket.socket() as s:
+        return s.connect_ex(("127.0.0.1", int(port))) != 0
+
+
+def go_version():
+    rc, out = sh(["go", "version"])
+    m = re.search(r"go(\d+)\.(\d+)", out) if rc == 0 else None
+    return (int(m.group(1)), int(m.group(2)), out.split()[2]) if m else None
+
+
+def setup_p0(alone=True):
+    if not shutil.which("docker"):
+        print(f"{R}docker isn't installed{X}: see https://docs.docker.com/engine/install/, then ./lab setup p0 again")
+        sys.exit(1)
+    if fetch("labs/lab-00-your-redis-crashed/redis.conf", "conf/redis.conf"):
+        done("conf/redis.conf in your workspace: persistence off")
+    record = inspect()
+    if record:
+        was = "running" if record["State"]["Running"] else "started again"
+        if not record["State"]["Running"]:
+            run(f"docker start {RS}")
+        wait_ready()
+        done(f"kept your container {RS} ({was}), data in the volume {data_volume(record) or '?'}")
+    else:
+        labels = volume_labels(NEW_VOLUME)
+        if labels is None:                               # docker run -v would make it without the label
+            run(f"docker volume create --label {LABEL} {NEW_VOLUME}")
+        elif not ours(labels):
+            print(f"{R}the volume {NEW_VOLUME} exists without the label {LABEL}{X}: setup won't build a new lab on "
+                  f"data it didn't create.\nRemove it if it's this course's old one: first the container that uses it "
+                  f"(docker ps -a --filter volume={NEW_VOLUME} names it; then docker rm -f <that name>), then "
+                  f"docker volume rm {NEW_VOLUME}; or choose another name: PERSIST_VOLUME={NEW_VOLUME}-2 ./lab setup p0")
+            sys.exit(1)
+        if not port_free(PORT):
+            print(f"{R}something on this computer already listens on port {PORT}{X}: choose a free one, e.g.\n"
+                  f"  REDIS_PORT=6400 ./lab setup p0\nand run your programs with REDIS_ADDR=localhost:6400")
+            sys.exit(1)
+        step(f"starting Redis 8.10.3 (a few seconds; longer the first time, while Docker downloads {IMAGE})…")
+        start = time.monotonic()
+        run(f"docker run -d --name {RS} --label {LABEL} -p 127.0.0.1:{PORT}:6379 -v {NEW_VOLUME}:/data "
+            f'-v "{os.path.join(WS, "conf")}:/usr/local/etc/redis" {IMAGE} redis-server /usr/local/etc/redis/redis.conf')
+        wait_ready()
+        done(f"Redis 8.10.3 in a container named {RS}, data in the volume {NEW_VOLUME}, "
+             f"port {PORT} on this computer", start)
+    v = go_version()
+    if v and v[:2] >= (1, 21):
+        done(f"Go {v[2][2:]} (Go fetches the 1.26 toolchain go-redis needs by itself)" if v[:2] < (1, 26)
+             else f"Go {v[2][2:]}")
+    else:
+        step(f"{Y}!{X} Go 1.21 or newer isn't installed: https://go.dev/dl/ (task 2 needs it)")
+    if alone:
+        ready("p0")
+
+
+def ready(p):
+    print(f"\n{G}ready for {p}{X}. redis-cli in the container:  docker exec -it {RS} redis-cli\n"
+          f"{D}({'all of it is also' if VERBOSE else 'every command is'} in lab.log"
+          f"{'' if VERBOSE else f'; ./lab setup {p} -v shows them as they run'}){X}")
+
+
+def setup_p1(alone=True):
+    if alone:                 # reset runs setup_p0 first by itself
+        setup_p0(alone=False)
+    if alone:
+        ready("p1")
+
+
+SETUP = {"p0": setup_p0, "p1": setup_p1}
+SOLUTIONS = {}            # the solutions are edits to your own files (redis.conf, Go programs): reset never touches those
+FIRST_RESETTABLE = 0      # the container is plumbing in this course, so every practical can be reset
+
+
+def volume_labels(name):
+    """The labels of a volume ({} for none), or None if there is no such volume."""
+    rc, out = sh(["docker", "volume", "inspect", name])
+    return (json.loads(out)[0].get("Labels") or {}) if rc == 0 else None
+
+
+def ours(labels):
+    k, v = LABEL.split("=")
+    return (labels or {}).get(k) == v
+
+
+def refuse_unlabelled(record, volume, p):
+    """Stop before removing anything setup didn't create: a container or volume without this course's label may be
+    the learner's own."""
+    box = record and not ours(record["Config"].get("Labels"))
+    vol = volume and volume_labels(volume) is not None and not ours(volume_labels(volume))
+    if not (box or vol):
+        return
+    found = " and ".join(x for x in (box and f"the container {RS}", vol and f"the volume {volume}") if x)
+    them = "them" if box and vol else "it"
+    print(f"{R}found {found} without the label {LABEL}{X}.\n"
+          f"./lab setup didn't create {them}, so reset won't remove {them}. Nothing was removed.\n"
+          "If it's this course's lab, made by hand:\n"
+          "  - remove it yourself:  " + "; ".join(x for x in (box and f"docker rm -f {RS}", vol and f"docker volume rm {volume}") if x)
+          + f", then ./lab reset {p} again\n"
+          "  - or keep it: " + (f"docker rename {RS} {RS}-old, then " if box else "")
+          + (f"PERSIST_VOLUME={NEW_VOLUME}-2 ./lab setup p0 (a volume can't be renamed, so the new lab needs another)"
+             if vol else "./lab setup p0"))
+    sys.exit(1)
+
+
+def reset(p):
+    global NEW_VOLUME
+    log_header()
+    n = int(p[1:])
+    record = inspect()
+    volume = data_volume(record) if record else NEW_VOLUME
+    refuse_unlabelled(record, volume, p)
+    if record and not volume:
+        print(f"{R}{RS} keeps its data somewhere other than a named volume at /data{X}: "
+              f"remove it yourself if it's this course's, then ./lab reset {p}")
+        sys.exit(1)
+    gone = [f"the container {RS}" if record else None,
+            f"the volume {volume} (all the data in it)" if volume_labels(volume) is not None else None]
+    gone = [g for g in gone if g]
+    print((f"This removes {' and '.join(gone)}, then creates them again" if gone else
+           f"This creates the container {RS} and the volume {volume}") + ".\n"
+          f"Your files in {WS} (redis.conf, your Go programs) stay as they are.")
+    if "--yes" not in sys.argv and input("Go on? [y/N] ").strip().lower() != "y":
+        sys.exit(1)
+    NEW_VOLUME = volume
+    start = time.monotonic()
+    if record:
+        run(f"docker rm -f {RS}")
+    if volume_labels(volume) is not None:
+        run(f"docker volume rm {volume}")
+    if gone:
+        done("removed " + " and ".join(gone))
+    for k in [f"p{i}" for i in range(FIRST_RESETTABLE, n + 1)]:
+        if k in SETUP:
+            SETUP[k](alone=False)
+        for cmd in SOLUTIONS.get(k, []) if k != p else []:
+            run(cmd)
+    s = round(time.monotonic() - start)
+    print(f"\n{G}reset to the start of {p}{X} in {s} s. redis-cli in the container:  docker exec -it {RS} redis-cli")
+
+
+def update():
+    me = os.path.realpath(__file__)
+    log_header()
+    run(f"curl -fsSo {me}.new {SELF_URL}")
+    os.replace(me + ".new", me)
+    os.chmod(me, 0o755)
+    print(f"{G}updated{X}")
+
+
+def conf_file():
+    path = os.path.join(WS, "conf", "redis.conf")
+    return open(path).read() if os.path.exists(path) else None
+
+
+def conf_value(text, name):
+    """The last value a redis.conf gives a directive (the one Redis uses), or None."""
+    val = None
+    for line in (text or "").splitlines():
+        parts = line.strip().split(None, 1)
+        if parts and parts[0].lower() == name:
+            val = parts[1].strip() if len(parts) > 1 else ""
+    return val
+
+
+# ---------------------------------------------------------------------------- checks, one function per practical
+def p0():
+    record = container()
+    if not record:
+        return
+    image = record["Config"]["Image"]
+    check(image == IMAGE, f"the image is {IMAGE} ({image})", "./lab reset p0 starts it again with that image")
+    mounts = {m["Destination"]: m for m in record.get("Mounts", [])}
+    m = mounts.get("/data")
+    check(m and m["Type"] == "volume", "/data (where Redis writes its files) is a named volume",
+          "so the files survive docker rm: ./lab reset p0 starts the container again with one")
+    c = mounts.get("/usr/local/etc/redis")
+    src = (c or {}).get("Source", "")
+    src = src[len("/host_mnt"):] if src.startswith("/host_mnt/") else src     # Docker Desktop's name for a Mac path
+    check(c and os.path.realpath(src) == os.path.join(WS, "conf"),
+          "~/redis-persistence/conf is mounted at /usr/local/etc/redis", "run ./lab from ~/redis-persistence; "
+          "./lab reset p0 mounts it")
+    text = conf_file()
+    saved = conf_value(text, "save")
+    live = cli("CONFIG", "GET", "save")
+    live = live.splitlines()[1] if live and len(live.splitlines()) > 1 else ""
+    if check(saved not in (None, '""', "''", ""), f"conf/redis.conf has a save rule ({saved})",
+             'replace save "" with a rule, e.g. save 10 1 (task 4)'):
+        check(live == " ".join(saved.split()), f"Redis runs with that rule (live: {live or 'none'})",
+              f"after changing redis.conf: docker restart {RS}")
+    check(info("persistence").get("rdb_last_bgsave_status") == "ok", "the last snapshot succeeded",
+          f"a Break it still in place? docker exec -u root {RS} chmod 755 /data  (then docker logs {RS})")
+    rc, out = sh(["docker", "exec", RS, "ls", "/data"])
+    check("dump.rdb" in out.split(), "a snapshot file /data/dump.rdb exists", "Redis writes one 10 s after a write "
+          f"(with save 10 1): run your writer, or docker exec {RS} redis-cli BGSAVE")
+    gomod = os.path.join(WS, "writer", "go.mod")
+    if check(os.path.exists(gomod), "~/redis-persistence/writer is a Go module", "cd writer && go mod init writer"):
+        check("github.com/redis/go-redis/v9" in open(gomod).read(), "it uses go-redis v9",
+              "cd writer && go get github.com/redis/go-redis/v9@v9.23.0")
+        rc, out = sh(["sh", "-c", f"cd writer && go build -o {os.devnull} ."], timeout=300)
+        check(rc == 0, "your writer builds", (out.splitlines() or [""])[-1])
+    n = cli("GET", "writes")
+    check(n and n.isdigit() and int(n) > 0, f"the counter 'writes' exists ({n or 'missing'})",
+          "run your writer (task 4)")
+    loaded = info("persistence").get("rdb_last_load_keys_loaded", "0")
+    check(loaded.isdigit() and int(loaded) > 0, f"the last start loaded keys from a snapshot ({loaded})",
+          f"with save 10 1 in place: run the writer for over 10 s, then docker kill {RS} && docker start {RS} (task 4)")
+
+
+def live(name):
+    out = cli("CONFIG", "GET", name)
+    return out.splitlines()[1] if out and len(out.splitlines()) > 1 else None
+
+
+def choice_setting(line):
+    """What a choice: line asks for, from the setting as it's written in redis.conf, in the part before the reason
+    (" because", ":", ";", "("): "snapshots" for appendonly no, or the appendfsync policy of an append-only file
+    ("always", "everysec", "no"; appendonly yes alone is Redis's default, everysec). None when the line doesn't name
+    the setting that way: free text ("no AOF", "AOF off") can be read either way, so it isn't guessed."""
+    text = re.sub(r"^\s*choice:\s*", "", line.lower())
+    setting = re.split(r"\bbecause\b|\bsince\b|[:;(]| - | \u2014 ", text, maxsplit=1)[0]
+    on = re.search(r"\bappendonly\s*=?\s*(yes|no)\b", setting)
+    fsync = re.search(r"\bappendfsync\s*=?\s*(always|everysec|no)\b", setting)
+    if on and on.group(1) == "no":
+        return None if fsync else "snapshots"
+    if fsync:
+        return fsync.group(1)
+    return "everysec" if on else None
+
+
+def p1():
+    record = container()
+    if not record:
+        return
+    text = conf_file()
+    aof = (conf_value(text, "appendonly") or "no").lower()
+    fsync = (conf_value(text, "appendfsync") or "everysec").lower()
+    check(live("appendonly") == aof, f"Redis runs with conf/redis.conf's appendonly ({aof}; live: {live('appendonly')})",
+          f"after changing redis.conf: docker restart {RS}")
+    check(live("appendfsync") == fsync, f"... and its appendfsync ({fsync}; live: {live('appendfsync')})",
+          f"after changing redis.conf: docker restart {RS}")
+    p = info("persistence")
+    if aof == "yes":
+        check(p.get("aof_last_write_status") == "ok", "Redis can write its AOF (aof_last_write_status:ok)",
+              f"docker logs {RS} says why")
+    n = cli("DBSIZE")
+    check(n and n.isdigit() and int(n) >= 100000, f"a dataset of at least 100,000 keys ({n or '?'})",
+          f"task 1: docker exec {RS} redis-benchmark -q -t set -n 3000000 -r 3000000 -d 100 -P 50")
+    gomod = os.path.join(WS, "crashtest", "go.mod")
+    if check(os.path.exists(gomod), "~/redis-persistence/crashtest is a Go module", "cd crashtest && go mod init crashtest"):
+        check("github.com/redis/go-redis/v9" in open(gomod).read(), "it uses go-redis v9",
+              "cd crashtest && go get github.com/redis/go-redis/v9@v9.23.0")
+        rc, out = sh(["sh", "-c", f"cd crashtest && go build -o {os.devnull} ."], timeout=300)
+        check(rc == 0, "your crash harness builds", (out.splitlines() or [""])[-1])
+    res = os.path.join(WS, "results.md")
+    body = open(res).read() if os.path.exists(res) else ""
+    if not check(body, "~/redis-persistence/results.md exists", "task 6"):
+        return
+    low = body.lower()
+    check(all(w in low for w in ("save", "everysec", "always")), "it has a row for snapshots, everysec and always",
+          "task 6: one row per setting you measured")
+    choice = next((l.lower() for l in body.splitlines() if l.strip().lower().startswith("choice:")), None)
+    if not check(choice, "it has a line starting with choice:", "task 6: choice: <setting>, because <your numbers>"):
+        return
+    want = choice_setting(choice)
+    if not check(want, "your choice: line names the setting as in redis.conf",
+                 "task 6: choice: appendonly no, because ... (snapshots only), or choice: appendonly yes, "
+                 "appendfsync everysec (or always, or no), because ..."):
+        return
+    print(f"  {D}your choice reads as: {dict(snapshots='snapshots only (appendonly no)').get(want, 'appendonly yes, appendfsync ' + want)}{X}")
+    if want in ("always", "everysec", "no"):
+        ok = aof == "yes" and fsync == want and live("appendonly") == "yes"
+        check(ok, f"Redis runs your choice (appendonly yes, appendfsync {want})",
+              f"put it in conf/redis.conf, then docker restart {RS}")
+    else:
+        check(aof == "no", "Redis runs your choice (snapshots, appendonly no)",
+              f"put it in conf/redis.conf, then docker restart {RS}")
+
+
+CHECKS = {"p0": p0, "p1": p1}
+
+
+def listing():
+    print(__doc__)
+    for k in sorted(CHECKS, key=lambda k: int(k[1:])):
+        does = ["check"] + (["setup"] if k in SETUP else []) + (["reset"] if int(k[1:]) >= FIRST_RESETTABLE else [])
+        print(f"  {k:4} {' · '.join(does)}")
+
+
+def main():
+    verb, p = (sys.argv[1:3] + ["", ""])[:2]
+    if verb == "update":
+        return update()
+    if verb not in ("setup", "check", "reset") or not re.fullmatch(r"p\d+", p):
+        listing()
+        sys.exit(2)
+    if p not in CHECKS:            # a copy from before this practical was written
+        print(f"this copy of lab doesn't know {p} yet: ./lab update")
+        sys.exit(2)
+    if verb == "setup":
+        log_header()
+        (SETUP.get(p) or (lambda: print(f"{p} needs nothing set up: its tasks start from where you are")))()
+        return
+    if verb == "reset":
+        return reset(p)
+    print(f"\nchecking {p}")
+    CHECKS[p]()
+    passed = sum(results)
+    print(f"\n{G if passed == len(results) else Y}{passed}/{len(results)} passed{X}")
+    sys.exit(0 if passed == len(results) else 1)
+
+
+if __name__ == "__main__":
+    main()

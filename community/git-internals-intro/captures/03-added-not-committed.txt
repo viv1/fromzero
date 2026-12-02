@@ -1,0 +1,13 @@
+$ git add notes.txt
+$ git reset --hard
+HEAD is now at 3411c6e three
+$ ls
+a.txt
+$ git fsck --lost-found
+dangling blob 1e60a8aaab0441e0d37da0add56720cbf0ef1782
+$ ls .git/lost-found/*
+1e60a8aaab0441e0d37da0add56720cbf0ef1782
+$ cat .git/lost-found/other/1e60a8aaab0441e0d37da0add56720cbf0ef1782
+important notes
+$ git fsck --no-reflogs
+dangling blob 1e60a8aaab0441e0d37da0add56720cbf0ef1782

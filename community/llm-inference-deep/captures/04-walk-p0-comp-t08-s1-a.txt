@@ -1,0 +1,3 @@
+$ llama/llama-completion -m models/qwen2.5-0.5b-instruct-fp16.gguf -p "Once upon a time" -n 30 -no-cnv --no-display-prompt --temp 0.8 --seed 1 2>/dev/null
+ in 16th century, the main player in the game was a mouse. The main objective of the game was to collect the food. The
+

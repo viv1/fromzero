@@ -1,0 +1,3 @@
+$ docker exec fzv-linux-networking-zero-m7-lab bash -c 'ip netns exec blue iptables -L INPUT -n -v'
+Chain INPUT (policy ACCEPT 2 packets, 168 bytes)
+ pkts bytes target     prot opt in     out     source               destination         

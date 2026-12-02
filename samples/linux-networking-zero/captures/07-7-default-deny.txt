@@ -1,0 +1,1 @@
+$ docker exec fzv-linux-networking-zero-m7-lab bash -c 'ip netns exec blue iptables -A INPUT -i lo -j ACCEPT; ip netns exec blue iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT; ip netns exec blue iptables -A INPUT -p tcp --dport 8080 -j ACCEPT; ip netns exec blue iptables -P INPUT DROP'

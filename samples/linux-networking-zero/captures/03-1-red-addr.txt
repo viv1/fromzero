@@ -1,0 +1,7 @@
+$ docker exec fzv-linux-networking-zero-m3-lab bash -c 'ip -n red addr show veth-red'
+4: veth-red@if3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
+    link/ether 12:72:61:bf:03:3b brd ff:ff:ff:ff:ff:ff link-netns blue
+    inet 10.0.0.1/24 scope global veth-red
+       valid_lft forever preferred_lft forever
+    inet6 fe80::1072:61ff:febf:33b/64 scope link tentative proto kernel_ll 
+       valid_lft forever preferred_lft forever

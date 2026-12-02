@@ -1,0 +1,7 @@
+$ ./lab setup p2
+  giving every customer a city with sql/cities.sql (a few seconds)…
+  ✓ every customer has a city: 8,333 in Berlin (6 s)
+
+ready for p2. psql in the container:  docker exec -it explain-db psql -U postgres -d shop
+(every command is in lab.log; ./lab setup p2 -v shows them as they run)
+[exit 0]

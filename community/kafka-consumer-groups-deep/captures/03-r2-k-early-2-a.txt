@@ -1,0 +1,26 @@
+$ NAME=k-early-2-a ./run Committer.java k-early-2 m1 auto k-early-2.txt work.ms=10 session.timeout.ms=10000
+04:16:48.178 m1 processed 0
+04:16:49.096 m1 processed 0
+04:16:50.002 m1 processed 0
+04:16:51.009 m1 processed 0
+04:16:51.379 m1 assigned [0, 1, 2, 3, 4, 5]  committed {0=none, 1=none, 2=none, 3=none, 4=none, 5=none}
+04:16:51.456 m1 polled 1
+04:16:51.473 m1 polled 1
+04:16:51.491 m1 polled 5
+04:16:51.548 m1 polled 3
+04:16:51.582 m1 polled 3
+04:16:51.622 m1 polled 4
+04:16:51.668 m1 polled 4
+04:16:51.714 m1 polled 5
+04:16:51.768 m1 polled 5
+04:16:51.830 m1 polled 5
+04:16:51.888 m1 polled 6
+04:16:51.954 m1 polled 6
+04:16:52.016 m1 processed 48
+04:16:52.021 m1 polled 6
+04:16:52.087 m1 polled 7
+04:16:52.162 m1 polled 7
+04:16:52.238 m1 polled 7
+04:16:52.314 m1 polled 8
+04:16:52.402 m1 polled 7
+04:16:52.480 m1 polled 9

@@ -1,0 +1,9 @@
+$ docker exec -i fzv-pg-explain-in-depth-w0 psql -U postgres -d shop -c '\dt+'
+                                       List of tables
+ Schema |   Name    | Type  |  Owner   | Persistence | Access method |  Size  | Description 
+--------+-----------+-------+----------+-------------+---------------+--------+-------------
+ public | customers | table | postgres | permanent   | heap          | 15 MB  | 
+ public | orders    | table | postgres | permanent   | heap          | 130 MB | 
+(2 rows)
+
+[exit 0]

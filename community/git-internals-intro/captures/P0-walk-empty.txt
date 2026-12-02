@@ -1,0 +1,4 @@
+$ find .git/objects -type f
+$ ls .git/refs/heads
+$ cat .git/HEAD
+ref: refs/heads/main

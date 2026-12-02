@@ -1,0 +1,18 @@
+#!/bin/sh
+# Runs fz-hook.py with the Python ./fz uses (.fz/venv first). On a Mac without Apple's developer tools,
+# /usr/bin/python3 only opens an installer dialog, so it's never used; with no Python the hooks do nothing.
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+if [ -x "$ROOT/.fz/venv/bin/python" ]; then
+  PY="$ROOT/.fz/venv/bin/python"
+else
+  PY=$(command -v python3 || true)
+  if [ "$PY" = /usr/bin/python3 ] && [ "$(uname)" = Darwin ] && ! xcode-select -p >/dev/null 2>&1; then
+    PY=
+  fi
+fi
+[ -n "$PY" ] || exit 0
+# Before the kit's packages are installed (./fz doctor or ./fz serve), an older Python can't read guide.toml:
+# do nothing rather than check against the wrong facts.
+"$PY" -c 'import sys
+if sys.version_info < (3, 11): import tomli' 2>/dev/null || exit 0
+exec "$PY" "$ROOT/.claude/hooks/fz-hook.py" "$@"

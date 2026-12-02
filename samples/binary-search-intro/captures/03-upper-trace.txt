@@ -1,0 +1,7 @@
+$ python3 -c "import bounds_trace; D = [2, 8, 8, 8, 12, 16, 23, 38, 56, 72]; print(bounds_trace.upper_bound(D, 8))"
+lo=0 hi=10 mid=5 a[mid]=16  16 > 8: hi = mid
+lo=0 hi=5 mid=2 a[mid]=8  8 <= 8: lo = mid + 1
+lo=3 hi=5 mid=4 a[mid]=12  12 > 8: hi = mid
+lo=3 hi=4 mid=3 a[mid]=8  8 <= 8: lo = mid + 1
+final window: lo=4 hi=4
+4

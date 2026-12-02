@@ -1,0 +1,6 @@
+$ cp .git/lost-found/other/1e60a8aaab0441e0d37da0add56720cbf0ef1782 notes.txt
+git add notes.txt
+git commit -m 'Recover notes'
+[main 41c53ce] Recover notes
+ 1 file changed, 1 insertion(+)
+ create mode 100644 notes.txt

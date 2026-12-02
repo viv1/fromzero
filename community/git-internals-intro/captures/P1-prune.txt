@@ -1,0 +1,2 @@
+$ git gc --prune=now && git cat-file -t $(cat ../doomed-id)
+fatal: git cat-file: could not get object info

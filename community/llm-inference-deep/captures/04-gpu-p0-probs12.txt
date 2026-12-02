@@ -1,0 +1,13 @@
+$ python3 probs.py "The capital of France is" 12
+ 1  chose ' Paris'     ' Paris' 0.395 | ' ______' 0.096 | ':\n' 0.058 | ':\n\n' 0.047 | ' __' 0.047
+ 2  chose '.'          '.' 0.531 | ',' 0.251 | '.\n' 0.070 | ' and' 0.057 | '.\n\n' 0.052
+ 3  chose ' It'        ' It' 0.200 | ' The' 0.131 | ' Paris' 0.092 | ' Which' 0.048 | ' In' 0.041
+ 4  chose ' is'        ' is' 0.614 | ' has' 0.101 | ' was' 0.100 | "'s" 0.059 | '’s' 0.033
+ 5  chose ' the'       ' the' 0.292 | ' located' 0.207 | ' a' 0.163 | ' in' 0.043 | ' situated' 0.041
+ 6  chose ' largest'   ' largest' 0.370 | ' most' 0.132 | ' capital' 0.075 | ' oldest' 0.065 | ' seat' 0.062
+ 7  chose ' city'      ' city' 0.732 | ' and' 0.171 | ',' 0.029 | ' metropolitan' 0.024 | ' French' 0.007
+ 8  chose ' in'        ' in' 0.792 | ' of' 0.087 | ' and' 0.061 | ' by' 0.032 | ',' 0.009
+ 9  chose ' Europe'    ' Europe' 0.403 | ' France' 0.270 | ' the' 0.257 | ' both' 0.017 | ' western' 0.009
+10  chose ' and'       ' and' 0.436 | ',' 0.230 | '.' 0.205 | ' by' 0.066 | '.\n' 0.017
+11  chose ' the'       ' the' 0.527 | ' one' 0.100 | ' is' 0.089 | ' has' 0.044 | ' a' 0.037
+12  chose ' second'    ' second' 0.224 | ' third' 0.214 | ' fifth' 0.077 | ' largest' 0.075 | ' most' 0.058

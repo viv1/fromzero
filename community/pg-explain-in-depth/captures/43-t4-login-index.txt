@@ -1,0 +1,36 @@
+$ docker exec -i fzv-pg-explain-in-depth-w3 psql -U postgres -d shop <<'SQL'
+CREATE INDEX customers_lower_email_idx ON customers (lower(email));
+EXPLAIN (ANALYZE, BUFFERS) SELECT id, country FROM customers WHERE lower(email) = lower('User' || 22756 || '@Example.com');
+EXPLAIN (ANALYZE, BUFFERS) SELECT id, country FROM customers WHERE lower(email) = lower('User' || 22756 || '@Example.com');
+SQL
+CREATE INDEX
+                                                               QUERY PLAN                                                                
+-----------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on customers  (cost=28.17..2337.75 rows=1000 width=11) (actual time=0.133..0.135 rows=1.00 loops=1)
+   Recheck Cond: (lower(email) = 'user22756@example.com'::text)
+   Heap Blocks: exact=1
+   Buffers: shared hit=1 read=3
+   ->  Bitmap Index Scan on customers_lower_email_idx  (cost=0.00..27.92 rows=1000 width=0) (actual time=0.106..0.106 rows=1.00 loops=1)
+         Index Cond: (lower(email) = 'user22756@example.com'::text)
+         Index Searches: 1
+         Buffers: shared read=3
+ Planning:
+   Buffers: shared hit=66 read=1
+ Planning Time: 0.927 ms
+ Execution Time: 0.233 ms
+(12 rows)
+
+                                                               QUERY PLAN                                                                
+-----------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on customers  (cost=28.17..2337.75 rows=1000 width=11) (actual time=0.076..0.078 rows=1.00 loops=1)
+   Recheck Cond: (lower(email) = 'user22756@example.com'::text)
+   Heap Blocks: exact=1
+   Buffers: shared hit=4
+   ->  Bitmap Index Scan on customers_lower_email_idx  (cost=0.00..27.92 rows=1000 width=0) (actual time=0.048..0.048 rows=1.00 loops=1)
+         Index Cond: (lower(email) = 'user22756@example.com'::text)
+         Index Searches: 1
+         Buffers: shared hit=3
+ Planning Time: 0.324 ms
+ Execution Time: 0.120 ms
+(10 rows)
+

@@ -1,0 +1,20 @@
+$ ./on ip netns exec green timeout 6 tcpdump -n -e -c 5 -i veth-green arp or icmp & sleep 1; ip netns exec red ping -c3 10.0.0.2; wait
+bridge -n switch fdb show br br0 | grep -v permanent
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on veth-green, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+PING 10.0.0.2 (10.0.0.2) 56(84) bytes of data.
+64 bytes from 10.0.0.2: icmp_seq=1 ttl=64 time=0.086 ms
+64 bytes from 10.0.0.2: icmp_seq=2 ttl=64 time=0.044 ms
+64 bytes from 10.0.0.2: icmp_seq=3 ttl=64 time=0.053 ms
+
+--- 10.0.0.2 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2058ms
+rtt min/avg/max/mdev = 0.044/0.061/0.086/0.018 ms
+15:54:38.449071 06:78:94:f3:5a:b7 > ff:ff:ff:ff:ff:ff, ethertype ARP (0x0806), length 42: Request who-has 10.0.0.2 tell 10.0.0.1, length 28
+
+1 packet captured
+1 packet received by filter
+0 packets dropped by kernel
+06:78:94:f3:5a:b7 dev sw-red master br0 
+7a:b0:f0:18:01:8f dev sw-blue master br0 
+7e:64:7b:e5:54:2f dev sw-green master br0 

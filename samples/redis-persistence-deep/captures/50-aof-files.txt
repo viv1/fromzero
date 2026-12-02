@@ -1,0 +1,42 @@
+$ docker run -d --name demo -v demo-data:/data redis:8.10.3 redis-server --appendonly yes --save ""
+$ docker exec demo redis-cli CONFIG GET appendfsync
+appendfsync
+everysec
+$ docker exec demo redis-cli SET order:1 paid; INCR writes; INCR writes
+OK
+1
+2
+$ docker exec demo ls -l /data/appendonlydir
+total 12
+-rw------- 1 redis redis  89 Nov 26 10:38 appendonly.aof.1.base.rdb
+-rw------- 1 redis redis 111 Nov 26 10:39 appendonly.aof.1.incr.aof
+-rw------- 1 redis redis 102 Nov 26 10:38 appendonly.aof.manifest
+$ docker exec demo cat /data/appendonlydir/appendonly.aof.manifest
+file appendonly.aof.1.base.rdb seq 1 type b
+file appendonly.aof.1.incr.aof seq 1 type i startoffset 0
+$ docker exec demo cat /data/appendonlydir/appendonly.aof.1.incr.aof
+*2
+$6
+SELECT
+$1
+0
+*3
+$3
+SET
+$7
+order:1
+$4
+paid
+*2
+$4
+INCR
+$6
+writes
+*2
+$4
+INCR
+$6
+writes
+$ docker logs demo (AOF lines)
+1:M 26 Nov 2026 10:38:59.010 * Creating AOF base file appendonly.aof.1.base.rdb on server start
+1:M 26 Nov 2026 10:38:59.012 * Creating AOF incr file appendonly.aof.1.incr.aof on server start

@@ -1,0 +1,4 @@
+$ cat sink/slow-*.txt | wc -l
+12500
+$ cut -d' ' -f1 sink/slow-*.txt | sort -u | wc -l
+12000

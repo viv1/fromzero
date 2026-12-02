@@ -1,0 +1,2 @@
+$ llama/llama-tokenize -m models/qwen2.5-0.5b-instruct-fp16.gguf -f prompt.txt --show-count --log-disable | grep 'Total number'
+Total number of tokens: 487

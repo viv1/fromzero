@@ -1,0 +1,12 @@
+$ bash tools/measure/scripts/l4-all.sh 1
+$ rate 'http://127.0.0.1:18094/all/x?case=all162239r1&ms=500' 20 30   (in the background)
+# 8 s:
+$ docker exec fzv-nginx-caching-deep-m4-origin wget -qO- 'http://127.0.0.1:9000/ctl?code=500'
+code 500 ms 0
+# 16 s:
+$ docker exec fzv-nginx-caching-deep-m4-origin sh -c 'touch /tmp/stop; kill $(pidof o)'
+# 24 s:
+$ docker exec fzv-nginx-caching-deep-m4-origin rm /tmp/stop
+600 requests in 30.0 s: median 1.4 ms, slowest 504.4 ms, codes map[200:600], cache map[HIT:234 MISS:1 STALE:191 UPDATING:174]
+$ docker logs fzv-nginx-caching-deep-m4-origin 2>&1 | grep -cE 'case=all162239r1[ &]'
+20

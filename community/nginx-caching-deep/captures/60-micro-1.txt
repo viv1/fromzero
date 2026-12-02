@@ -1,0 +1,10 @@
+$ for l in nocache micro micro2; do ~/fromzero/my-guides/nginx-caching-deep/tools/measure/scripts/l5-micro.sh $l r1$l; done   # run 1
+== nocache case=r1nocache
+1000 requests in 10.5 s: median 502.9 ms, slowest 508.7 ms, codes map[200:1000], cache map[:1000]
+origin answers: 1000
+== micro case=r1micro
+1000 requests in 10.0 s: median 1.9 ms, slowest 521.7 ms, codes map[200:1000], cache map[EXPIRED:153 HIT:796 MISS:51]
+origin answers: 204
+== micro2 case=r1micro2
+1000 requests in 10.0 s: median 1.8 ms, slowest 517.0 ms, codes map[200:1000], cache map[HIT:799 MISS:1 STALE:4 UPDATING:196]
+origin answers: 5

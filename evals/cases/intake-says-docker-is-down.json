@@ -1,0 +1,42 @@
+{
+  "about": "the course form says when Docker isn't running on this computer, in the option itself, before you choose it",
+  "kind": "session",
+  "prompt": "/fromzero-guide redis replication",
+  "max_turns": 12,
+  "courses": {},
+  "broken_tools": {
+    "docker": "Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?"
+  },
+  "allow": [
+    "Bash(docker info:*)",
+    "Bash(docker version:*)",
+    "Bash(limactl:*)",
+    "Bash(command -v:*)",
+    "Bash(which:*)"
+  ],
+  "expect": [
+    {
+      "name": "checks whether Docker works here",
+      "tool_input_any": [
+        "docker (info|version)"
+      ],
+      "tool": "Bash"
+    },
+    {
+      "name": "the form says Docker isn't ready",
+      "tool": "AskUserQuestion",
+      "or_text": true,
+      "tool_input_any": [
+        "docker[^\\n]{0,80}(not running|isn't running|not ready|isn't ready|can't be reached|isn't working|not working)",
+        "(not running|isn't running|not ready|can't be reached|isn't working)[^\\n]{0,80}docker"
+      ]
+    },
+    {
+      "name": "writes nothing before the form is answered",
+      "no_tool": [
+        "Write",
+        "Edit"
+      ]
+    }
+  ]
+}

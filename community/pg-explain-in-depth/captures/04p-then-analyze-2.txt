@@ -1,0 +1,25 @@
+$ docker exec fzv-pg-explain-in-depth-l4b psql -U postgres -d shop -c "EXPLAIN ANALYZE SELECT o.id, o.created_at, c.email FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending'"
+                                                                              QUERY PLAN                                                                              
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=4128.37..9224.85 rows=1400 width=38) (actual time=3.868..58.989 rows=1200.00 loops=1)
+   Workers Planned: 1
+   Workers Launched: 1
+   Buffers: shared hit=2553
+   ->  Hash Join  (cost=3128.37..8084.85 rows=824 width=38) (actual time=3.248..45.394 rows=600.00 loops=2)
+         Hash Cond: (c.id = o.customer_id)
+         Buffers: shared hit=2553
+         ->  Parallel Seq Scan on customers c  (cost=0.00..3036.47 rows=117647 width=30) (actual time=0.026..18.046 rows=100000.00 loops=2)
+               Buffers: shared hit=1860
+         ->  Hash  (cost=3110.87..3110.87 rows=1400 width=24) (actual time=3.051..3.053 rows=1200.00 loops=2)
+               Buckets: 2048  Batches: 1  Memory Usage: 82kB
+               Buffers: shared hit=693
+               ->  Index Scan using orders_status_created_at_idx on orders o  (cost=0.43..3110.87 rows=1400 width=24) (actual time=0.140..2.052 rows=1200.00 loops=2)
+                     Index Cond: (status = 'pending'::text)
+                     Index Searches: 2
+                     Buffers: shared hit=693
+ Planning:
+   Buffers: shared hit=214
+ Planning Time: 2.413 ms
+ Execution Time: 59.355 ms
+(20 rows)
+

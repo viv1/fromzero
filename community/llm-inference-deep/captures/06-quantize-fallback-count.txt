@@ -1,0 +1,3 @@
+$ llama/llama-quantize models/qwen2.5-0.5b-instruct-fp16.gguf requant/q4_k_m.gguf Q4_K_M 2>&1 | grep 'falling back' | sed -E 's/.*ncols +([0-9]+).*falling back to +([a-z0-9_]+)/ncols \1 -> \2/' | sort | uniq -c
+ 133 ncols 896 -> q5_0
+  12 ncols 896 -> q8_0

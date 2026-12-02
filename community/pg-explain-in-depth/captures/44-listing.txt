@@ -1,0 +1,20 @@
+$ ./lab
+lab: the lab script for "Postgres: Reading EXPLAIN in Depth".
+
+  ./lab                 the practicals, and what each one needs
+  ./lab setup pN        get what pN needs that isn't its topic (the container, the data, given files);
+                        prints every command before running it, and keeps what you already have
+  ./lab check pN        checks your work for pN; only reads, never changes anything
+  ./lab reset pN        a clean start at pN: removes this course's container and its volume, starts them again,
+                        and replays the solutions of the practicals before pN; your files in ~/pg-explain stay
+  ./lab update          get the newest copy of this script
+
+It runs on your computer, in ~/pg-explain, and talks to your container with `docker exec`.
+Your container has another name? EXPLAIN_DB=<name> ./lab ...  (and EXPLAIN_VOLUME=<name> for a new one's volume)
+Your book opens at another address than http://localhost:8800? LAB_BOOK=http://<address> ./lab ...
+
+  p0   setup · check · reset
+  p1   check · reset
+  p2   setup · check · reset
+  p3   setup · check · reset
+[exit 2]

@@ -1,0 +1,5 @@
+$ llama/llama-tokenize -m models/qwen2.5-0.5b-instruct-fp16.gguf -p " The apprentice looked at" --log-disable
+   576 -> ' The'
+ 82199 -> ' apprentice'
+  6966 -> ' looked'
+   518 -> ' at'

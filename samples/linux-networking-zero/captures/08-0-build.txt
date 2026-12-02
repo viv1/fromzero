@@ -1,0 +1,23 @@
+$ docker exec fzv-linux-networking-zero-m8-lab bash -c 'ip netns add switch
+ip netns exec switch ip link add br0 type bridge
+ip netns exec switch ip link set br0 up
+i=1
+for c in red blue green; do
+  ip netns add $c
+  ip link add veth-$c type veth peer name sw-$c
+  ip link set veth-$c netns $c
+  ip link set sw-$c netns switch
+  ip netns exec switch ip link set sw-$c master br0
+  ip netns exec switch ip link set sw-$c up
+  ip -n $c addr add 10.0.0.$i/24 dev veth-$c
+  ip -n $c link set veth-$c up
+  ip -n $c link set lo up
+  i=$((i+1))
+done
+ip -n red -br addr; ip -n blue -br addr; ip -n green -br addr'
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+veth-red@if3     UP             10.0.0.1/24 fe80::301d:79ff:fe9b:2b83/64 
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+veth-blue@if5    UP             10.0.0.2/24 fe80::48ef:faff:fe45:62f5/64 
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+veth-green@if7   UP             10.0.0.3/24 fe80::803d:76ff:fe53:5e58/64 

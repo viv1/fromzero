@@ -1,0 +1,16 @@
+$ sh tools/measure/scripts/e5.sh
+$ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:18088/products/91
+200
+origin log lines before the 10 HITs: 3096
+$ for i in 1 2 3 4 5 6 7 8 9 10; do curl -s -o /dev/null -D - http://localhost:18088/products/91 | grep X-Cache-Status; done
+X-Cache-Status: HIT
+X-Cache-Status: HIT
+X-Cache-Status: HIT
+X-Cache-Status: HIT
+X-Cache-Status: HIT
+X-Cache-Status: HIT
+X-Cache-Status: HIT
+X-Cache-Status: HIT
+X-Cache-Status: HIT
+X-Cache-Status: HIT
+origin log lines after: 3096

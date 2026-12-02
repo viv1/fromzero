@@ -1,0 +1,17 @@
+$ docker logs demo 2>&1 | grep WARNING   (this start)
+1:M 26 Nov 2026 10:54:15.252 # WARNING: Redis does not require authentication and is not protected by network restrictions. Redis will accept connections from any IP address on any network interface.
+$ docker exec demo cat /proc/sys/vm/overcommit_memory /sys/kernel/mm/transparent_hugepage/enabled /proc/sys/vm/dirty_expire_centisecs /proc/sys/vm/dirty_writeback_centisecs
+1
+[always] madvise never
+3000
+1500
+$ docker exec demo uname -r
+6.6.12-linuxkit
+$ docker exec demo redis-cli INFO persistence | grep -E "^aof_(delayed_fsync|last_write_status|last_cow_size|rewrites)"
+aof_rewrites:0
+aof_rewrites_consecutive_failures:0
+aof_last_write_status:ok
+aof_last_cow_size:0
+aof_delayed_fsync:0
+$ docker exec demo redis-cli INFO stats | grep latest_fork_usec
+latest_fork_usec:0

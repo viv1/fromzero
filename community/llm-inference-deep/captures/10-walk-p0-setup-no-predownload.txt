@@ -1,0 +1,12 @@
+$ LAB_MODEL_URL=file://<model> LAB_LLAMA_URL=file://<tarball> ./lab setup p0
+  ✓ macOS on Apple Silicon (arm64)
+  downloading llama.cpp b12774 for macOS arm64 (17 MB)
+  ✓ llama.cpp 1.1.0-dev (build 12774) in llama/ (checksum matches the release)
+  downloading Qwen/Qwen2.5-0.5B-Instruct-GGUF (1.27 GB, licence Apache-2.0); a run that stops can be started again and carries on
+  checking its SHA-256 (a few seconds)
+  ✓ models/qwen2.5-0.5b-instruct-fp16.gguf: 1.27 GB, checksum matches
+
+ready for p0. Next: task 2, then ./lab check p0
+
+$ ls downloads
+llama-b12774-bin-macos-arm64.tar.gz

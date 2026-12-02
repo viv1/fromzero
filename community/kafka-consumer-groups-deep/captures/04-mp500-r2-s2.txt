@@ -1,0 +1,28 @@
+$ NAME=mp500-r2-s2 ./run Committer.java mp500 s2 after /work/mp500-r2-s2.out work.ms=10 auto.offset.reset=earliest  </dev/null
+07:38:58.074 s2 processed 0
+07:38:59.078 s2 processed 0
+07:39:00.082 s2 processed 0
+07:39:01.087 s2 processed 0
+07:39:02.093 s2 processed 0
+07:39:03.096 s2 processed 0
+07:39:03.412 s2 assigned [0, 1, 2]  committed {0=none, 1=none, 2=none}
+07:39:03.483 s2 polled 500
+07:39:08.587 s2 committed {2=500} in 6 ms
+07:39:08.588 s2 processed 500
+07:39:08.591 s2 polled 500
+07:39:13.713 s2 committed {2=1000} in 3 ms
+07:39:13.713 s2 processed 500
+07:39:13.715 s2 revoked  [0, 1, 2]
+07:39:13.726 s2 assigned [0, 1]  committed {0=none, 1=none}
+07:39:13.762 s2 polled 500
+07:39:18.827 s2 committed {0=500} in 2 ms
+07:39:18.827 s2 processed 500
+07:39:18.829 s2 polled 500
+07:39:23.891 s2 committed {0=1000} in 2 ms
+07:39:23.891 s2 processed 500
+07:39:23.892 s2 polled 500
+07:39:28.968 s2 committed {0=1500} in 2 ms
+07:39:28.968 s2 processed 500
+07:39:28.969 s2 polled 500
+07:39:34.034 s2 leaving the group
+07:39:34.038 s2 revoked  [0, 1]

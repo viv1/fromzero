@@ -1,0 +1,9 @@
+$ docker exec fzv-linux-networking-zero-fix-lab bash -c 'ip netns exec b3 sysctl net.ipv4.conf.all.rp_filter net.ipv4.conf.v-b3.rp_filter; ip netns exec r3 ping -c3 -W1 10.0.1.2; ip -n r3 neigh'
+net.ipv4.conf.all.rp_filter = 2
+net.ipv4.conf.v-b3.rp_filter = 2
+PING 10.0.1.2 (10.0.1.2) 56(84) bytes of data.
+
+--- 10.0.1.2 ping statistics ---
+3 packets transmitted, 0 received, 100% packet loss, time 2050ms
+
+10.0.1.2 dev v-r3 INCOMPLETE 

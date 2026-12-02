@@ -1,0 +1,13 @@
+$ docker exec -i fzv-pg-explain-in-depth-w2 psql -U postgres -d shop -c "SELECT relname, n_mod_since_analyze, n_dead_tup, last_analyze, last_autoanalyze, last_autovacuum FROM pg_stat_user_tables ORDER BY relname" -c 'SHOW autovacuum_naptime'
+  relname  | n_mod_since_analyze | n_dead_tup |         last_analyze          |       last_autoanalyze        |        last_autovacuum        
+-----------+---------------------+------------+-------------------------------+-------------------------------+-------------------------------
+ customers |                   0 |          0 | 2026-11-25 04:21:03.146204+00 | 2026-11-25 04:20:08.073438+00 | 2026-11-25 04:20:07.638485+00
+ orders    |                   0 |          0 | 2026-11-25 04:20:42.745567+00 |                               | 
+(2 rows)
+
+ autovacuum_naptime 
+--------------------
+ 1min
+(1 row)
+
+[exit 0]

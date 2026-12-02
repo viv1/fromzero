@@ -1,0 +1,4 @@
+$ docker exec fzv-pg-explain-in-depth-db psql -U postgres -d shop -c "\timing on" -c "CREATE INDEX orders_customer_id_idx ON orders (customer_id)"
+Timing is on.
+CREATE INDEX
+Time: 2469.116 ms (00:02.469)

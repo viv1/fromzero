@@ -1,0 +1,11 @@
+$ ./lab reset p1 --yes
+This moves your byhand, rescue into a new folder before-reset-<date>/ (nothing is deleted), then replays p0's solution.
+Your other files in ~/fromzero/.fz/scratch/git-internals-intro/walk-p1 stay as they are.
+  [32m✓[0m moved your byhand, rescue, doomed-id into before-reset-20261126-205700/
+  [32m✓[0m git version 2.39.3 (Apple Git-146) (2.28 or newer)
+  [32m✓[0m workspace ~/fromzero/.fz/scratch/git-internals-intro/walk-p1
+  [32m✓[0m p0's solution from its page
+  [32m✓[0m git version 2.39.3 (Apple Git-146) (2.28 or newer)
+  [32m✓[0m workspace ~/fromzero/.fz/scratch/git-internals-intro/walk-p1
+
+[32mreset to the start of p1[0m. Next: task 1 of p1, then ./lab check p1

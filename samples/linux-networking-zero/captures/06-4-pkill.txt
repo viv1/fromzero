@@ -1,0 +1,1 @@
+$ docker exec fzv-linux-networking-zero-m6-lab bash -c 'ip netns exec blue pkill -f "nc -lk 8080"; echo pkill-exit $?'

@@ -1,0 +1,19 @@
+$ llama/llama-completion -m models/qwen2.5-0.5b-instruct-q4_k_m.gguf -p Hi -n 1 -no-cnv -c 32768 -v 2>&1 | grep -E 'kv_cache: size|n_ctx_seq|memory_breakdown|Host \||warn|WARN|rror|flash|V cache'
+0.00.087.446 I llama_context: n_ctx_seq             = 32768
+0.00.087.446 I llama_context: flash_attn            = auto
+0.00.087.448 W llama_context: n_ctx_seq (32768) > n_ctx_train (8192) -- possible training context overflow
+0.00.087.714 I llama_kv_cache: size =  384.00 MiB ( 32768 cells,  24 layers,  1/1 seqs), K (f16):  192.00 MiB, V (f16):  192.00 MiB
+0.00.091.426 I common_memory_breakdown_print: | memory breakdown [MiB]  | total    free    self   model   context   compute    unaccounted |
+0.00.091.427 I common_memory_breakdown_print: |   - MTL0 (Apple M4 Pro) | 45000 = 44999 + (1093 =   373 +     384 +     335) +       -1093 |
+0.00.091.427 I common_memory_breakdown_print: |   - Host                |                   167 =    89 +       0 +      78                |
+0.00.166.080 I llama_context: n_ctx_seq             = 32768
+0.00.166.081 I llama_context: flash_attn            = auto
+0.00.166.083 W llama_context: n_ctx_seq (32768) > n_ctx_train (8192) -- possible training context overflow
+0.00.184.031 I llama_kv_cache: size =  384.00 MiB ( 32768 cells,  24 layers,  1/1 seqs), K (f16):  192.00 MiB, V (f16):  192.00 MiB
+0.00.195.388 D ggml_metal_library_compile_pipeline: compiling pipeline: base = 'kernel_flash_attn_ext_vec_f16_dk64_dv64', name = 'kernel_flash_attn_ext_vec_f16_dk64_dv64_mask=1_sink=0_bias=0_scap=0_kvpad=0_sparse=0_rows=0_ns10=128_ns20=128_nsg=1_nwg=32'
+0.00.195.450 D ggml_metal_library_compile_pipeline: loaded kernel_flash_attn_ext_vec_f16_dk64_dv64_mask=1_sink=0_bias=0_scap=0_kvpad=0_sparse=0_rows=0_ns10=128_ns20=128_nsg=1_nwg=32      0x746850000 | th_max = 1024 | th_width =   32
+0.00.195.454 D ggml_metal_library_compile_pipeline: compiling pipeline: base = 'kernel_flash_attn_ext_vec_reduce', name = 'kernel_flash_attn_ext_vec_reduce_dv=64_nwg=32'
+0.00.195.488 D ggml_metal_library_compile_pipeline: loaded kernel_flash_attn_ext_vec_reduce_dv=64_nwg=32      0x746850380 | th_max = 1024 | th_width =   32
+0.00.207.024 I common_memory_breakdown_print: | memory breakdown [MiB]  | total    free    self   model   context   compute    unaccounted |
+0.00.207.025 I common_memory_breakdown_print: |   - MTL0 (Apple M4 Pro) | 45000 = 43905 + (1093 =   373 +     384 +     335) +           0 |
+0.00.207.025 I common_memory_breakdown_print: |   - Host                |                   128 =    89 +       0 +      39                |

@@ -1,0 +1,8 @@
+$ docker exec fzv-linux-networking-zero-fix-lab bash -c 'for gap in 0 1 1.5 2 2.5 3 4; do ip -n b0 link set veth-blue up; sleep 1; ip netns exec r0 ping -c1 -W1 10.0.0.2 >/dev/null; ip -n b0 link set veth-blue down; ip netns exec r0 ping -c1 -W1 10.0.0.2 >/dev/null; sleep $gap; ip -n b0 link set veth-blue up; n=$(ip -n r0 neigh show 10.0.0.2); p=$(ip netns exec r0 ping -c2 10.0.0.2 | grep -E "icmp_seq=1 "); echo "wait ${gap}s after the unplugged ping | neigh before: $n | first ping: $p"; done'
+wait 0s after the unplugged ping | neigh before: 10.0.0.2 dev veth-red INCOMPLETE  | first ping: 64 bytes from 10.0.0.2: icmp_seq=1 ttl=64 time=42.6 ms
+wait 1s after the unplugged ping | neigh before: 10.0.0.2 dev veth-red INCOMPLETE  | first ping: 64 bytes from 10.0.0.2: icmp_seq=1 ttl=64 time=48.7 ms
+wait 1.5s after the unplugged ping | neigh before: 10.0.0.2 dev veth-red INCOMPLETE  | first ping: From 10.0.0.1 icmp_seq=1 Destination Host Unreachable
+wait 2s after the unplugged ping | neigh before: 10.0.0.2 dev veth-red INCOMPLETE  | first ping: From 10.0.0.1 icmp_seq=1 Destination Host Unreachable
+wait 2.5s after the unplugged ping | neigh before: 10.0.0.2 dev veth-red FAILED  | first ping: 64 bytes from 10.0.0.2: icmp_seq=1 ttl=64 time=0.042 ms
+wait 3s after the unplugged ping | neigh before: 10.0.0.2 dev veth-red FAILED  | first ping: 64 bytes from 10.0.0.2: icmp_seq=1 ttl=64 time=0.042 ms
+wait 4s after the unplugged ping | neigh before: 10.0.0.2 dev veth-red FAILED  | first ping: 64 bytes from 10.0.0.2: icmp_seq=1 ttl=64 time=0.040 ms

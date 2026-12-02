@@ -1,0 +1,11 @@
+$ docker exec fzv-pg-explain-in-depth-p1 psql -U postgres -d shop -c "SELECT name, setting FROM pg_settings WHERE name IN ('seq_page_cost', 'random_page_cost', 'cpu_tuple_cost', 'cpu_operator_cost', 'cpu_index_tuple_cost', 'shared_buffers') ORDER BY name"
+         name         | setting 
+----------------------+---------
+ cpu_index_tuple_cost | 0.005
+ cpu_operator_cost    | 0.0025
+ cpu_tuple_cost       | 0.01
+ random_page_cost     | 4
+ seq_page_cost        | 1
+ shared_buffers       | 16384
+(6 rows)
+

@@ -1,0 +1,35 @@
+$ docker exec redis-persist redis-benchmark -q -t set -n 3000000 -r 3000000 -d 100 -P 50
+SET: 2130681.75 requests per second, p50=1.007 msec
+$ docker exec redis-persist redis-cli DBSIZE
+1896042
+$ docker exec redis-persist redis-cli INFO memory | grep used_memory_human
+used_memory_human:302.21M
+== config A: save 10 1, appendonly no
+$ go run .
+key: crashtest:1795690741, keys before the kill: 1896044
+acknowledged: 10069
+after restart: 3
+lost: 10066
+restart: 1.08 s (docker start to the first answer)
+$ go run .
+key: crashtest:1795690756, keys before the kill: 1896045
+acknowledged: 9991
+after restart: 5441
+lost: 4550
+restart: 1.01 s (docker start to the first answer)
+$ go run .
+key: crashtest:1795690771, keys before the kill: 1896046
+acknowledged: 10063
+after restart: 5260
+lost: 4803
+restart: 0.94 s (docker start to the first answer)
+$ docker logs redis-persist 2>&1 | grep -E "Saving|terminated|DB loaded" | tail -9
+1:M 26 Nov 2026 10:59:01.105 * 1 changes in 10 seconds. Saving...
+1:M 26 Nov 2026 10:59:02.330 * Background saving terminated with success
+1:M 26 Nov 2026 10:59:12.432 * DB loaded from disk: 0.890 seconds
+1:M 26 Nov 2026 10:59:22.030 * 1 changes in 10 seconds. Saving...
+1:M 26 Nov 2026 10:59:23.252 * Background saving terminated with success
+1:M 26 Nov 2026 10:59:27.729 * DB loaded from disk: 0.837 seconds
+1:M 26 Nov 2026 10:59:37.083 * 1 changes in 10 seconds. Saving...
+1:M 26 Nov 2026 10:59:38.194 * Background saving terminated with success
+1:M 26 Nov 2026 10:59:42.942 * DB loaded from disk: 0.766 seconds

@@ -1,0 +1,8 @@
+$ git cat-file -t HEAD
+commit
+$ git cat-file -p HEAD
+tree 57e9529754dc514a3ec10db2ff882018fbe1fcbf
+author Ada <ada@example.com> 1767261600 +0000
+committer Ada <ada@example.com> 1767261600 +0000
+
+First commit

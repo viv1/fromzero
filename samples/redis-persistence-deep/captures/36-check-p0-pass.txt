@@ -1,0 +1,20 @@
+$ ./lab check p0
+
+checking p0
+  PASS docker is installed
+  PASS a container named fzv-redis-persistence-deep-s exists
+  PASS fzv-redis-persistence-deep-s is running
+  PASS the image is redis:8.10.3 (redis:8.10.3)
+  PASS /data (where Redis writes its files) is a named volume
+  PASS ~/redis-persistence/conf is mounted at /usr/local/etc/redis
+  PASS conf/redis.conf has a save rule (10 1)
+  PASS Redis runs with that rule (live: 10 1)
+  PASS the last snapshot succeeded
+  PASS a snapshot file /data/dump.rdb exists
+  PASS ~/redis-persistence/writer is a Go module
+  PASS it uses go-redis v9
+  PASS your writer builds
+  PASS the counter 'writes' exists (1005)
+  PASS the last start loaded keys from a snapshot (1)
+
+15/15 passed

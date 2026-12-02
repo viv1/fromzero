@@ -1,0 +1,6 @@
+$ time docker stop fzv-linux-networking-zero-m2-lab
+fzv-linux-networking-zero-m2-lab
+
+real	0m0.156s
+user	0m0.008s
+sys	0m0.009s

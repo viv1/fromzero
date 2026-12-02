@@ -1,0 +1,5 @@
+. "$(dirname "$0")/l3-lib.sh"
+U="$B/plain/account?case=xaccel&ms=10&h=X-Accel-Expires:30"
+r -b session=alice "$U"; r -b session=bob "$U"
+U="$B/plain/account?case=xaccelpriv&ms=10&h=X-Accel-Expires:30&h=Cache-Control:private"
+r -b session=alice "$U"; r -b session=bob "$U"

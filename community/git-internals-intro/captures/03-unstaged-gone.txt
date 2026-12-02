@@ -1,0 +1,30 @@
+$ git count-objects -v
+count: 9
+size: 36
+in-pack: 0
+packs: 0
+size-pack: 0
+prune-packable: 0
+garbage: 0
+size-garbage: 0
+$ git status --short
+ M a.txt
+$ git count-objects -v
+count: 9
+size: 36
+in-pack: 0
+packs: 0
+size-pack: 0
+prune-packable: 0
+garbage: 0
+size-garbage: 0
+$ git reset --hard
+HEAD is now at 3411c6e three
+$ cat a.txt
+one
+two
+three
+$ git fsck --lost-found
+$ ls .git/lost-found 2>&1
+ls: .git/lost-found: No such file or directory
+$ git fsck --no-reflogs

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>It can't connect</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+const cause = (id, x, label, a, b) => ({ id, kind: "obj", x, y: 200, w: 280, h: 74, label, lines: [a, b], tone: "bad" });
+const qq = (id, i, label) => ({ id, kind: "svc", x: 40 + i * 150, y: 320, w: 136, h: 44, label, tone: "deploy" });
+Stage.run({
+  title: "It can't connect: which part is broken?",
+  w: 960, h: 400,
+  steps: [
+    { caption: "Your app calls another service and gets one line back: <b>Could not connect to server</b>.",
+      add: [{ id: "app", kind: "node", x: 40, y: 30, w: 220, h: 130, label: "your app", sub: "curl http://10.0.0.9:8080/" },
+            { id: "svc", kind: "node", x: 700, y: 30, w: 220, h: 130, label: "the service", sub: ":8080", tone: "svc" },
+            { id: "err", kind: "obj", x: 300, y: 60, w: 360, h: 54, label: "curl: (7) Failed to connect", lines: ["... Could not connect to server"], tone: "bad" },
+            { id: "a", kind: "arrow", from: "app", to: "svc", dashed: true, tone: "bad" }] },
+    { caption: "That same line comes from three different problems: nothing listening, no route, or nobody on the link with that address. The only clue is the time: <b>0 ms, 0 ms, 3076 ms</b>.",
+      add: [cause("c1", 20, "nothing listens on 8080", "after 0 ms", "-v: Connection refused"),
+            cause("c2", 340, "no route to the network", "after 0 ms", "-v: Network is unreachable"),
+            cause("c3", 660, "nobody has 10.0.0.9", "after 3076 ms", "-v: No route to host")] },
+    { caption: "Every connection asks <b>six questions in the same order</b>: name, route, neighbour, firewall, port, answer.",
+      remove: ["c1", "c2", "c3"],
+      add: [qq("q1", 0, "name"), qq("q2", 1, "route"), qq("q3", 2, "neighbour"), qq("q4", 3, "firewall"), qq("q5", 4, "port"), qq("q6", 5, "answer")] },
+    { caption: "Ask them one by one, in order: the name is fine, the route is fine...",
+      update: [{ id: "q1", label: "name ✓", tone: "svc" }, { id: "q2", label: "route ✓", tone: "svc" }] },
+    { caption: "...and the <b>neighbour</b> question says no: nobody on the link answers for 10.0.0.9. That's the problem, found in a minute instead of guessed at for an afternoon.",
+      update: [{ id: "q3", label: "neighbour ✕", tone: "bad" }], pulse: ["q3"] },
+    { caption: "Fix that one thing (here, the right address) and the same command answers <b>hello</b>.",
+      update: [{ id: "q3", label: "neighbour ✓", tone: "svc" }, { id: "q4", label: "firewall ✓", tone: "svc" }, { id: "q5", label: "port ✓", tone: "svc" }, { id: "q6", label: "answer ✓", tone: "svc" },
+               { id: "err", label: "hello", lines: ["HTTP/1.1 200 OK"], tone: "svc" }, { id: "a", dashed: false, tone: "svc" },
+               { id: "app", sub: "curl http://10.0.0.2:8080/" }] },
+  ],
+});
+</script></body></html>

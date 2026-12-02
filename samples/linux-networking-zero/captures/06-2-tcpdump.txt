@@ -1,0 +1,15 @@
+$ docker exec fzv-linux-networking-zero-m6-lab bash -c 'ip netns exec blue timeout 8 tcpdump -n -c 12 -i veth-blue tcp port 8080'
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on veth-blue, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+8 packets captured
+8 packets received by filter
+0 packets dropped by kernel
+15:42:07.090971 IP 10.0.0.1.55578 > 10.0.0.2.8080: Flags [S], seq 2026845857, win 64240, options [mss 1460,sackOK,TS val 3869477919 ecr 0,nop,wscale 7], length 0
+15:42:07.090990 IP 10.0.0.2.8080 > 10.0.0.1.55578: Flags [S.], seq 2307351405, ack 2026845858, win 65160, options [mss 1460,sackOK,TS val 2207320625 ecr 3869477919,nop,wscale 7], length 0
+15:42:07.091005 IP 10.0.0.1.55578 > 10.0.0.2.8080: Flags [.], ack 1, win 502, options [nop,nop,TS val 3869477919 ecr 2207320625], length 0
+15:42:07.091117 IP 10.0.0.1.55578 > 10.0.0.2.8080: Flags [P.], seq 1:7, ack 1, win 502, options [nop,nop,TS val 3869477920 ecr 2207320625], length 6: HTTP
+15:42:07.091126 IP 10.0.0.2.8080 > 10.0.0.1.55578: Flags [.], ack 7, win 510, options [nop,nop,TS val 2207320626 ecr 3869477920], length 0
+15:42:07.091134 IP 10.0.0.1.55578 > 10.0.0.2.8080: Flags [F.], seq 7, ack 1, win 502, options [nop,nop,TS val 3869477920 ecr 2207320626], length 0
+15:42:07.091166 IP 10.0.0.2.8080 > 10.0.0.1.55578: Flags [F.], seq 1, ack 8, win 510, options [nop,nop,TS val 2207320626 ecr 3869477920], length 0
+15:42:07.091194 IP 10.0.0.1.55578 > 10.0.0.2.8080: Flags [.], ack 2, win 502, options [nop,nop,TS val 3869477920 ecr 2207320626], length 0
+

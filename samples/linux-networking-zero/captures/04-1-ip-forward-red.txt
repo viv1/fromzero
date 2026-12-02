@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m4-lab bash -c 'ip netns exec red sysctl net.ipv4.ip_forward'
+net.ipv4.ip_forward = 1

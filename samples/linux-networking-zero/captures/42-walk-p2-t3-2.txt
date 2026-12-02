@@ -1,0 +1,6 @@
+$ ./on time ip netns exec red nc -zv -w2 10.0.0.2 8080
+nc: connect to 10.0.0.2 port 8080 (tcp) failed: Connection refused
+
+real	0m0.003s
+user	0m0.002s
+sys	0m0.001s

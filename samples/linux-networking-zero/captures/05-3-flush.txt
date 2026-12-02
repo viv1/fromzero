@@ -1,0 +1,2 @@
+$ docker exec fzv-linux-networking-zero-m5-lab bash -c 'ip -n red neigh flush all; ip -n blue neigh flush all; echo flushed'
+flushed

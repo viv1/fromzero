@@ -1,0 +1,2 @@
+$ bridge link show master docker0
+845: vethbc0bbc6@enp0s6: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 master docker0 state forwarding priority 32 cost 2 

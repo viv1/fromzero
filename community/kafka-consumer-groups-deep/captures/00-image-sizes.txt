@@ -1,0 +1,7 @@
+$ docker image ls apache/kafka:4.4.0; docker image ls eclipse-temurin:25.0.5.1_2-jdk
+WARNING: This output is designed for human readability. For machine-readable output, please use --format.
+IMAGE                ID             DISK USAGE   CONTENT SIZE   EXTRA
+apache/kafka:4.4.0   833b867a9585        707MB          240MB        
+WARNING: This output is designed for human readability. For machine-readable output, please use --format.
+IMAGE                            ID             DISK USAGE   CONTENT SIZE   EXTRA
+eclipse-temurin:25.0.5.1_2-jdk   ce2ef9d2d67a        649MB          160MB        

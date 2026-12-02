@@ -1,0 +1,58 @@
+$ docker exec -i fzv-pg-explain-in-depth-p3 psql -U postgres -d shop <<'SQL'
+EXPLAIN (ANALYZE, BUFFERS) SELECT status, count(*), sum(total_cents) FROM orders WHERE created_at::date = date '2026-11-30' - 19 GROUP BY status;
+EXPLAIN (ANALYZE, BUFFERS) SELECT status, count(*), sum(total_cents) FROM orders WHERE created_at::date = date '2026-11-30' - 19 GROUP BY status;
+SQL
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate  (cost=30912.56..30955.54 rows=4 width=25) (actual time=394.246..405.001 rows=3.00 loops=1)
+   Group Key: status
+   Buffers: shared hit=7613 read=9625
+   ->  Gather Merge  (cost=30912.56..30955.42 rows=10 width=25) (actual time=394.154..404.973 rows=6.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=7613 read=9625
+         ->  Partial GroupAggregate  (cost=29912.54..29954.25 rows=4 width=25) (actual time=383.587..384.001 rows=2.00 loops=3)
+               Group Key: status
+               Buffers: shared hit=7613 read=9625
+               ->  Sort  (cost=29912.54..29922.95 rows=4167 width=13) (actual time=383.567..383.662 rows=612.67 loops=3)
+                     Sort Key: status
+                     Sort Method: quicksort  Memory: 25kB
+                     Buffers: shared hit=7613 read=9625
+                     Worker 0:  Sort Method: quicksort  Memory: 55kB
+                     Worker 1:  Sort Method: quicksort  Memory: 52kB
+                     ->  Parallel Seq Scan on orders  (cost=0.00..29662.00 rows=4167 width=13) (actual time=356.203..381.562 rows=612.67 loops=3)
+                           Filter: ((created_at)::date = '2026-11-11'::date)
+                           Rows Removed by Filter: 666054
+                           Buffers: shared hit=7537 read=9625
+ Planning:
+   Buffers: shared hit=149
+ Planning Time: 1.764 ms
+ Execution Time: 405.389 ms
+(24 rows)
+
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate  (cost=30912.56..30955.54 rows=4 width=25) (actual time=404.016..414.178 rows=3.00 loops=1)
+   Group Key: status
+   Buffers: shared hit=7895 read=9343
+   ->  Gather Merge  (cost=30912.56..30955.42 rows=10 width=25) (actual time=403.466..414.146 rows=6.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=7895 read=9343
+         ->  Partial GroupAggregate  (cost=29912.54..29954.25 rows=4 width=25) (actual time=394.155..394.525 rows=2.00 loops=3)
+               Group Key: status
+               Buffers: shared hit=7895 read=9343
+               ->  Sort  (cost=29912.54..29922.95 rows=4167 width=13) (actual time=394.135..394.236 rows=612.67 loops=3)
+                     Sort Key: status
+                     Sort Method: quicksort  Memory: 53kB
+                     Buffers: shared hit=7895 read=9343
+                     Worker 0:  Sort Method: quicksort  Memory: 54kB
+                     Worker 1:  Sort Method: quicksort  Memory: 25kB
+                     ->  Parallel Seq Scan on orders  (cost=0.00..29662.00 rows=4167 width=13) (actual time=371.531..393.528 rows=612.67 loops=3)
+                           Filter: ((created_at)::date = '2026-11-11'::date)
+                           Rows Removed by Filter: 666054
+                           Buffers: shared hit=7819 read=9343
+ Planning Time: 0.306 ms
+ Execution Time: 414.293 ms
+(22 rows)
+

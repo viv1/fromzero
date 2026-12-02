@@ -1,0 +1,14 @@
+$ ./lab check p0
+
+checking p0
+  PASS Python 3.13.5 (3.9 or newer)
+  PASS bsearch.py is next to lab
+  PASS bsearch.py defines search()
+  FAIL a call never returned within 10 s: an endless loop?
+       last call: search([10], 15)
+  PASS rounds.py is next to bsearch.py
+  PASS python3 rounds.py 1000000 -1 prints a count of reads, at most 2 per round: 40
+  PASS python3 rounds.py 1000000 999999 prints a count of reads, at most 2 per round: 21
+  PASS rounds.py counts every read search makes (-1 and 999999)
+
+7/8 passed

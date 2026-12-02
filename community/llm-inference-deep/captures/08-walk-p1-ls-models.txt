@@ -1,0 +1,5 @@
+$ ls -l models/
+total 4753008
+-rw-r--r--  1 you   staff  1266425696 29 Nov 09:22 qwen2.5-0.5b-instruct-fp16.gguf
+-rw-r--r--  1 you   staff   491400032 29 Nov 09:22 qwen2.5-0.5b-instruct-q4_k_m.gguf
+-rw-r--r--  1 you   staff   675710816 29 Nov 09:22 qwen2.5-0.5b-instruct-q8_0.gguf

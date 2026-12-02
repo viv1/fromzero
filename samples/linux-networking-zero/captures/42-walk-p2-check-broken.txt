@@ -1,0 +1,46 @@
+$ ./lab check p2
+
+checking p2
+  PASS docker is installed
+  PASS Docker is running
+  PASS a container named fzv-linux-networking-zero-walk2-netlab exists
+  PASS fzv-linux-networking-zero-walk2-netlab is running
+  PASS namespace red exists
+  PASS lo is up in red
+  PASS namespace blue exists
+  PASS lo is up in blue
+  PASS namespace green exists
+  PASS lo is up in green
+  PASS veth-red is in red
+  PASS veth-red has 10.0.0.1/24
+  PASS veth-red is up, with its other end up too (LOWER_UP)
+  PASS veth-blue is in blue
+  PASS veth-blue has 10.0.0.2/24
+  PASS veth-blue is up, with its other end up too (LOWER_UP)
+  PASS veth-green is in green
+  PASS veth-green has 10.0.0.3/24
+  PASS veth-green is up, with its other end up too (LOWER_UP)
+  PASS namespace switch exists
+  PASS br0 is in switch
+  PASS br0 is up
+  FAIL br0 has no IP address (a switch doesn't need one)
+       ip -n switch addr flush dev br0
+  PASS sw-red is plugged into br0
+  PASS sw-red is up
+  PASS sw-blue is plugged into br0
+  PASS sw-blue is up
+  PASS sw-green is plugged into br0
+  PASS sw-green is up
+  PASS red can ping blue (10.0.0.2) through the switch
+  PASS red can ping green (10.0.0.3) through the switch
+  PASS something listens on TCP port 8080 in blue
+  FAIL it listens on every address (127.0.0.1:8080)
+       127.0.0.1:8080 only takes connections from blue itself: start nc without 127.0.0.1
+  FAIL red can connect to blue's port 8080
+       nc -zv -w2 10.0.0.2 8080 from red
+  FAIL green can connect to blue's port 8080
+       nc -zv -w2 10.0.0.2 8080 from green
+  PASS p2.sh is in your workspace
+  PASS p2.sh starts clean (set -e, deletes router and switch too), builds the bridge and starts the service
+
+33/37 passed

@@ -1,0 +1,4 @@
+$ echo n | ./lab reset p0
+This stops this course's llama-server if it runs, moves your tokens.sh, probs.py into a new folder before-reset-<date>/ (nothing is deleted).
+llama/, models/ and your other files in ~/fromzero/.fz/scratch/llm-inference-deep/walk-p0/ws stay as they are.
+Go on? [y/N] 

@@ -1,0 +1,4 @@
+$ docker logs --until 2026-11-24T16:38:43.5Z fzv-pg-explain-in-depth-p3 2>&1 | grep duration | grep 'lower(email)' | tail -1
+2026-11-24 16:38:43.411 UTC [58] LOG:  duration: 349.296 ms  statement: SELECT id, country FROM customers WHERE lower(email) = lower('User' || 22756 || '@Example.com');
+$ docker logs --until 2026-11-24T16:38:43.5Z fzv-pg-explain-in-depth-p3 2>&1 | grep duration | grep 'created_at::date' | tail -1
+2026-11-24 16:38:37.646 UTC [58] LOG:  duration: 1099.316 ms  statement: SELECT status, count(*), sum(total_cents) FROM orders WHERE created_at::date = date '2026-11-30' - 19 GROUP BY status;

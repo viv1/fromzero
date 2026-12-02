@@ -1,0 +1,9 @@
+$ ./lab setup p3; head -3 sql/app/daily-report.sql
+  kept your sql/app/login.sql (delete it first for a fresh copy)
+  kept your sql/app/my-orders.sql (delete it first for a fresh copy)
+  kept your sql/app/daily-report.sql (delete it first for a fresh copy)
+
+ready for p3
+-- daily-report.sql: the back office shows one day's orders by status, for a day in November 2026.
+\set d random(0, 29)
+SELECT status, count(*), sum(total_cents) FROM orders WHERE created_at >= date '2026-11-30' - :d AND created_at < date '2026-11-30' - :d + 1 GROUP BY status;

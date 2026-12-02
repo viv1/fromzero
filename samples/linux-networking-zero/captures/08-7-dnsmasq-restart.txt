@@ -1,0 +1,1 @@
+$ docker exec fzv-linux-networking-zero-m8-lab bash -c 'ip netns exec green dnsmasq --no-resolv --no-hosts --address=/web.lab/10.0.0.2 --listen-address=10.0.0.3 --bind-interfaces --pid-file=/run/dnsmasq-green.pid'

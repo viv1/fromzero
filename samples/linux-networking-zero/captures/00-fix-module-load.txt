@@ -1,0 +1,4 @@
+$ docker exec fzv-linux-networking-zero-fix-lab bash -c 'echo "before: $(grep -c "^xt_statistic " /proc/modules)"; ip netns exec b0 iptables -A INPUT -m statistic --mode random --probability 0.5 -j ACCEPT; echo "with the rule in b0: $(grep -c "^xt_statistic " /proc/modules)"; ip netns exec b0 iptables -D INPUT -m statistic --mode random --probability 0.5 -j ACCEPT; ip netns del b0; echo "rule and namespace gone: $(grep -c "^xt_statistic " /proc/modules)"'
+before: 0
+with the rule in b0: 1
+rule and namespace gone: 1

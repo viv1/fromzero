@@ -1,0 +1,6 @@
+$ git branch feature
+$ ls .git/refs/heads
+feature
+main
+$ cat .git/refs/heads/feature
+785c39812d3433a188dc61c2616b1dd81e00dce3

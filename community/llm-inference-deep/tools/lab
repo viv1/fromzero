@@ -1,0 +1,629 @@
+#!/usr/bin/env python3
+"""lab: the lab script for "How LLM Inference Works: a Deep Dive with llama.cpp".
+
+  ./lab                 the practicals, and what each one needs
+  ./lab setup pN        what pN needs that isn't its topic (p0: llama.cpp and the model); one line per step
+  ./lab check pN        checks your work for pN; only reads, never changes your files
+  ./lab stop            stops the llama-server of this course, if one is running (yours, from Practical 0)
+  ./lab reset pN        a clean start at pN: stops the server, moves your files of this course into a new folder
+                        before-reset-<date>/ (nothing is deleted; the downloads stay), and writes the solutions of
+                        the practicals before pN, as their pages give them
+  ./lab update          get the newest copy of this script
+
+  check p0     your tokens.sh and probs.py, run against the course's model
+  setup p1     WikiText-2's test set into data/, for llama-perplexity (4.7 MB)
+  check p1     your quantized files, the measurements in report/ and report/report.py's table
+
+Run it in ~/llm-inference-deep, next to llama/ and models/.
+Every command setup, reset, stop and update run, with its whole output, goes to lab.log next to this script; add -v
+to see them as they run (./lab setup p0 -v).
+Your book opens at another address than http://localhost:8800? LAB_BOOK=http://<address> ./lab ...
+Already have the model file (or the llama.cpp tarball) on disk? LAB_MODEL_URL=file:///path/to/it ./lab setup p0
+(LAB_LLAMA_URL for the tarball): the checksum is still checked.
+"""
+import glob
+import hashlib
+import json
+import os
+import platform
+import re
+import signal
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+
+G, R, Y, D, X = ("\033[32m", "\033[31m", "\033[33m", "\033[2m", "\033[0m") if sys.stdout.isatty() else ("",) * 5
+WS = os.path.dirname(os.path.realpath(__file__))     # the workspace: the lab script lives in ~/llm-inference-deep
+BOOK = os.environ.get("LAB_BOOK", "http://localhost:8800").rstrip("/") + "/llm-inference-deep"
+SELF_URL = BOOK + "/tools/lab"                       # where the book serves this file
+VERBOSE = "-v" in sys.argv[1:]
+LOG = os.path.join(WS, "lab.log")
+results = []
+
+# what Practical 0 downloads: pinned, with the checksums the release pages give
+LLAMA_BUILD = "b12774"                               # llama.cpp v1.1.0's build
+LLAMA_TAR = f"llama-{LLAMA_BUILD}-bin-macos-arm64.tar.gz"
+LLAMA_URL = os.environ.get("LAB_LLAMA_URL",
+                           f"https://github.com/ggml-org/llama.cpp/releases/download/{LLAMA_BUILD}/{LLAMA_TAR}")
+LLAMA_SHA = "70311c4751ed3221e63f47769327dd088d7400f76dcfb81c66ec843db165814d"
+LLAMA = os.path.join(WS, "llama")
+MODEL_REPO = "Qwen/Qwen2.5-0.5B-Instruct-GGUF"
+MODEL_FILE = "qwen2.5-0.5b-instruct-fp16.gguf"
+MODEL_URL = os.environ.get("LAB_MODEL_URL", f"https://huggingface.co/{MODEL_REPO}/resolve/main/{MODEL_FILE}")
+MODEL_SHA = "8e0ae26000627ed62de0e78e41860af70094558b9d2913385c842a6aa06cf3fc"
+MODEL_SIZE = 1266425696
+MODEL = os.path.join(WS, "models", MODEL_FILE)
+PORT = 8811                                          # the port Practical 0 starts llama-server on
+COURSE_FILES = ("tokens.sh", "probs.py", "report")   # what the practicals have you make in your workspace
+QUANTS = {"q8_0": (0.50, 0.56), "q4_k_m": (0.36, 0.42)}   # the capstone's files: size as a share of fp16's
+WIKI_URL = os.environ.get("LAB_WIKI_URL", "https://huggingface.co/datasets/ggml-org/ci/resolve/main/wikitext-2-raw-v1.zip")
+WIKI_SHA = "ef7edb566e3e2b2d31b29c1fdb0c89a4cc683597484c3dc2517919c615435a11"
+WIKI_TEST = os.path.join(WS, "data", "wikitext-2-raw", "wiki.test.raw")
+
+
+def quant_path(name):
+    return os.path.join(WS, "models", f"qwen2.5-0.5b-instruct-{name}.gguf")
+
+
+def check(ok, msg, hint=""):
+    results.append(bool(ok))
+    print(f"  {G + 'PASS' + X if ok else R + 'FAIL' + X} {msg}")
+    if not ok and hint:
+        print(f"       {D}{hint}{X}")
+    return bool(ok)
+
+
+def _log(text):
+    try:
+        with open(LOG, "a") as log:
+            log.write(text)
+    except OSError:
+        pass
+
+
+def log_header():
+    _log(f"\n==== {time.strftime('%Y-%m-%d %H:%M:%S')}  ./lab {' '.join(sys.argv[1:])}\n")
+
+
+def _shell(args, timeout, cwd=WS, env=None):
+    """Run a command in its own process group, so a timeout stops everything it started. Returns (rc, output); on a
+    timeout rc is 124. Logged like every command."""
+    p = subprocess.Popen(args, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                         start_new_session=True, env=env)
+    try:
+        out, _ = p.communicate(timeout=timeout)
+        rc = p.returncode
+    except subprocess.TimeoutExpired:
+        os.killpg(p.pid, signal.SIGKILL)
+        out, _ = p.communicate()
+        rc = 124
+    _log(f"$ {' '.join(args)}\n{out or ''}[exit {rc}]\n")
+    return rc, out or ""
+
+
+# ---- doing things: setup and reset say one line per step; every command and its output go to lab.log ----------
+def step(text):
+    print(f"  {text}", flush=True)
+
+
+def done(text):
+    step(f"{G}✓{X} {text}")
+
+
+def run(cmd, timeout=120):
+    """Run a command in the workspace quietly: it and its whole output go to lab.log (and to the screen with -v).
+    If it fails, show the command and the last lines of its output, and stop the lab script."""
+    tail = []
+    with open(LOG, "a") as log:
+        log.write(f"$ {cmd}\n")
+        log.flush()
+        if VERBOSE:
+            print(f"  {D}${X} {cmd}", flush=True)
+        p = subprocess.Popen(cmd, shell=True, cwd=WS, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                             start_new_session=True)
+
+        def copy():
+            for line in p.stdout:
+                log.write(line)
+                tail[:] = (tail + [line.rstrip("\n")])[-8:]
+                if VERBOSE:
+                    print(line, end="", flush=True)
+        reader = threading.Thread(target=copy, daemon=True)
+        reader.start()
+        try:
+            rc = p.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGKILL)
+            p.wait()
+            rc = 124
+            tail.append(f"(no answer after {timeout} s, so it was stopped)")
+        reader.join(5)
+        log.write(f"[exit {rc}]\n")
+    if rc != 0:
+        print(f"  {R}failed (exit {rc}){X}: {cmd}")
+        for line in tail:
+            print(f"    {line}")
+        print(f"  the whole run is in {LOG}; fix what it says and run the same ./lab command again")
+        sys.exit(1)
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def write(name, text, mode=0o644):
+    """Write a file of the course into the workspace (reset's replay of a solution): logged in full, shown with -v."""
+    path = os.path.join(WS, name)
+    with open(path, "w") as f:
+        f.write(text)
+    os.chmod(path, mode)
+    _log(f"# wrote {name}:\n{text}")
+    if VERBOSE:
+        print(f"  {D}wrote {name}:{X}\n" + "\n".join("    " + line for line in text.splitlines()), flush=True)
+
+
+def ready(p, nxt):
+    print(f"\n{G}ready for {p}{X}. Next: {nxt}")
+
+
+def llama_version():
+    exe = os.path.join(LLAMA, "llama-cli")
+    if not os.access(exe, os.X_OK):
+        return ""
+    rc, out = _shell([exe, "--version"], 30)
+    m = re.search(r"version: (\S+) \(build (\d+)", out)
+    return f"{m.group(1)} (build {m.group(2)})" if rc == 0 and m else ""
+
+
+_p0_done = []
+
+
+def setup_p0(alone=True):
+    if _p0_done:
+        return
+    _p0_done.append(True)
+    if platform.system() != "Darwin" or platform.machine() != "arm64":
+        print(f"  {R}this course's llama.cpp is the macOS Apple Silicon (arm64) build{X}: run it on that Mac")
+        sys.exit(1)
+    done(f"macOS on Apple Silicon ({platform.machine()})")
+    # llama.cpp: the official prebuilt release, unpacked into llama/ (no install anywhere else)
+    have = llama_version()
+    if have.endswith(f"build {LLAMA_BUILD[1:]})"):
+        done(f"llama.cpp {have} is already in llama/: kept as it is")
+    else:
+        os.makedirs(os.path.join(WS, "downloads"), exist_ok=True)
+        tar = os.path.join("downloads", LLAMA_TAR)
+        step(f"downloading llama.cpp {LLAMA_BUILD} for macOS arm64 (17 MB)")
+        run(f"curl -fL --retry 3 -o {tar} {LLAMA_URL}", timeout=900)
+        if sha256(os.path.join(WS, tar)) != LLAMA_SHA:
+            print(f"  {R}{tar} doesn't match the release's checksum{X}: delete it and run ./lab setup p0 again")
+            sys.exit(1)
+        run(f"rm -rf downloads/llama-{LLAMA_BUILD} && tar -xzf {tar} -C downloads")
+        if os.path.isdir(LLAMA):
+            old = f"llama-before-{time.strftime('%Y%m%d-%H%M%S')}"
+            run(f"mv llama downloads/{old}")
+            step(f"{D}your earlier llama/ is now downloads/{old}{X}")
+        run(f"mv downloads/llama-{LLAMA_BUILD} llama")
+        have = llama_version()
+        if not have:
+            print(f"  {R}llama/llama-cli doesn't run{X}: see the end of lab.log")
+            sys.exit(1)
+        done(f"llama.cpp {have} in llama/ (checksum matches the release)")
+    # the model: one GGUF file from Hugging Face, resumable, checked against its published SHA-256
+    os.makedirs(os.path.join(WS, "models"), exist_ok=True)
+    if os.path.isfile(MODEL) and os.path.getsize(MODEL) == MODEL_SIZE:
+        step(f"models/{MODEL_FILE} is already there: checking its SHA-256 (a few seconds)")
+        if sha256(MODEL) != MODEL_SHA:
+            print(f"  {R}models/{MODEL_FILE} doesn't match the checksum Hugging Face publishes{X}: delete it and run"
+                  " ./lab setup p0 again")
+            sys.exit(1)
+        done(f"models/{MODEL_FILE}: {MODEL_SIZE / 1e9:.2f} GB, checksum matches, kept as it is")
+    else:
+        step(f"downloading {MODEL_REPO} ({MODEL_SIZE / 1e9:.2f} GB, licence Apache-2.0); a run that stops can be"
+             " started again and carries on")
+        run(f"curl -fL --retry 5 -C - -o models/{MODEL_FILE} {MODEL_URL}", timeout=8 * 3600)
+        step("checking its SHA-256 (a few seconds)")
+        if sha256(MODEL) != MODEL_SHA:
+            print(f"  {R}models/{MODEL_FILE} doesn't match the checksum Hugging Face publishes{X}: delete it and run"
+                  " ./lab setup p0 again")
+            sys.exit(1)
+        done(f"models/{MODEL_FILE}: {MODEL_SIZE / 1e9:.2f} GB, checksum matches")
+    if alone:
+        ready("p0", "task 2, then ./lab check p0")
+
+
+def setup_p1(alone=True):
+    if not (llama_version().endswith(f"build {LLAMA_BUILD[1:]})") and os.path.isfile(MODEL)):
+        setup_p0(alone=False)
+    else:
+        done(f"llama.cpp and models/{MODEL_FILE} from Practical 0 are in place")
+    if os.path.isfile(WIKI_TEST):
+        done("data/wikitext-2-raw/wiki.test.raw is already there: kept as it is")
+    else:
+        os.makedirs(os.path.join(WS, "data"), exist_ok=True)
+        step("downloading WikiText-2 (4.7 MB, licence CC BY-SA), the text llama-perplexity scores")
+        run(f"curl -fL --retry 3 -o data/wikitext-2-raw-v1.zip {WIKI_URL}", timeout=900)
+        if sha256(os.path.join(WS, "data", "wikitext-2-raw-v1.zip")) != WIKI_SHA:
+            print(f"  {R}data/wikitext-2-raw-v1.zip doesn't match its checksum{X}: delete it and run ./lab setup p1 again")
+            sys.exit(1)
+        import zipfile
+        with zipfile.ZipFile(os.path.join(WS, "data", "wikitext-2-raw-v1.zip")) as z:
+            z.extract("wikitext-2-raw/wiki.test.raw", os.path.join(WS, "data"))
+        _log("# unzipped wikitext-2-raw/wiki.test.raw into data/\n")
+        done(f"data/wikitext-2-raw/wiki.test.raw: {os.path.getsize(WIKI_TEST):,} bytes (checksum of the zip matches)")
+    if alone:
+        ready("p1", "task 1 (mkdir report), then ./lab check p1")
+
+
+SETUP = {"p0": setup_p0, "p1": setup_p1}
+
+# What a learner who finished pN has: the files of pN's solutions on its page. reset replays them. Copied from the
+# pages, never a shortcut.
+TOKENS_SH = r'''#!/bin/bash
+# tokens.sh TEXT: prints how many tokens the course's model splits TEXT into
+here="$(cd "$(dirname "$0")" && pwd)"
+"$here/llama/llama-tokenize" -m "$here/models/qwen2.5-0.5b-instruct-fp16.gguf" -p "$1" \
+  --show-count --log-disable | tail -n 1 | awk '{print $NF}'
+'''
+PROBS_PY = r'''# probs.py PROMPT [N] [TEMPERATURE]: N tokens, and the top 5 candidates at each step
+import json
+import math
+import os
+import sys
+import urllib.request
+
+url = os.environ.get("LLAMA_URL", "http://127.0.0.1:8811")
+prompt = sys.argv[1]
+n = int(sys.argv[2]) if len(sys.argv) > 2 else 5
+temperature = float(sys.argv[3]) if len(sys.argv) > 3 else 0.0
+
+body = {"prompt": prompt, "n_predict": n, "n_probs": 5, "temperature": temperature}
+req = urllib.request.Request(url + "/completion", data=json.dumps(body).encode(),
+                             headers={"Content-Type": "application/json"})
+with urllib.request.urlopen(req) as r:
+    answer = json.load(r)
+
+for i, step in enumerate(answer["completion_probabilities"], 1):
+    top = " | ".join(f"{c['token']!r} {math.exp(c['logprob']):.3f}" for c in step["top_logprobs"])
+    print(f"{i:2}  chose {step['token']!r:12} {top}")
+'''
+SOLUTIONS = {
+    "p0": [("tokens.sh", TOKENS_SH, 0o755), ("probs.py", PROBS_PY, 0o644)],
+}
+FIRST_RESETTABLE = 0     # the downloads are plumbing; everything you write can be put back
+
+
+# ---- the server of Practical 0: stop finds it by its program, never by name alone --------------------------------
+def course_servers():
+    """pids of running llama-server processes whose program is this workspace's llama/llama-server."""
+    exe = os.path.realpath(os.path.join(LLAMA, "llama-server"))
+    rc, out = _shell(["pgrep", "-x", "llama-server"], 10)
+    if rc not in (0, 1):                             # 1: none running; anything else: couldn't list processes
+        raise RuntimeError(f"pgrep: {out.strip().splitlines()[-1] if out.strip() else f'exit {rc}'}")
+    pids = []
+    for pid in re.findall(r"^\d+$", out, re.M):
+        rc, txt = _shell(["lsof", "-a", "-p", pid, "-d", "txt", "-Fn"], 10)
+        paths = [line[1:] for line in txt.splitlines() if line.startswith("n")]
+        if paths and os.path.realpath(paths[0]) == exe:
+            pids.append(int(pid))
+    return pids
+
+
+def stop(quiet=False):
+    log_header()
+    try:
+        pids = course_servers()
+    except RuntimeError as e:
+        print(f"  {R}couldn't list the running programs{X} ({e}): stop llama-server yourself, with Ctrl-C in its"
+              " terminal")
+        if quiet:
+            return
+        sys.exit(1)
+    if not pids:
+        if not quiet:
+            print("no llama-server of this course is running")
+        return
+    for pid in pids:
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+    for _ in range(50):
+        if not course_servers():
+            break
+        time.sleep(0.1)
+    for pid in course_servers():
+        os.kill(pid, signal.SIGKILL)
+    done(f"stopped llama-server (pid {', '.join(map(str, pids))})")
+
+
+def teardown():
+    """Move this course's files out of the way, into a new folder in the workspace: only the files the practicals
+    have you make (COURSE_FILES). Nothing is deleted; llama/ and models/ stay."""
+    have = [f for f in COURSE_FILES if os.path.exists(os.path.join(WS, f))]
+    have += [os.path.relpath(p, WS) for p in sorted(glob.glob(quant_path("*"))) if not p.endswith("-fp16.gguf")]
+    if not have:
+        return
+    folder = base = "before-reset-" + time.strftime("%Y%m%d-%H%M%S")
+    i = 1
+    while os.path.exists(os.path.join(WS, folder)):
+        i += 1
+        folder = f"{base}-{i}"
+    run(f"mkdir {folder}")
+    run(f"mv {' '.join(have)} {folder}/")
+    done(f"moved your {', '.join(have)} into {folder}/")
+
+
+def replay(k):
+    for name, text, mode in SOLUTIONS.get(k, []):
+        write(name, text, mode)
+    if SOLUTIONS.get(k):
+        done(f"{k}'s solution from its page: {', '.join(n for n, _, _ in SOLUTIONS[k])}")
+
+
+def reset(p):
+    log_header()
+    n = int(p[1:])
+    have = [f for f in COURSE_FILES if os.path.exists(os.path.join(WS, f))]
+    have += [os.path.relpath(p, WS) for p in sorted(glob.glob(quant_path("*"))) if not p.endswith("-fp16.gguf")]
+    sols = " and ".join(f"p{i}'s solution" for i in range(FIRST_RESETTABLE, n))
+    print("This stops this course's llama-server if it runs, "
+          + (f"moves your {', '.join(have)} into a new folder before-reset-<date>/ (nothing is deleted)"
+             if have else "(you have none of this course's files yet)")
+          + ("" if n == 0 else f", then writes {sols} from the pages")
+          + f".\nllama/, data/, models/{MODEL_FILE} and your other files in {WS} stay as they are.")
+    if "--yes" not in sys.argv and input("Go on? [y/N] ").strip().lower() != "y":
+        sys.exit(1)
+    stop(quiet=True)
+    teardown()
+    for k in [f"p{i}" for i in range(FIRST_RESETTABLE, n)]:
+        if k in SETUP:
+            SETUP[k](alone=False)
+        replay(k)
+    if p in SETUP:
+        SETUP[p](alone=False)
+    print(f"\n{G}reset to the start of {p}{X}. Next: " + ("task 2, then ./lab check p0" if n == 0 else
+                                                          f"task 1, then ./lab check {p}"))
+
+
+def update():
+    me = os.path.realpath(__file__)
+    log_header()
+    run(f"curl -fsSo {me}.new {SELF_URL}")
+    os.replace(me + ".new", me)
+    os.chmod(me, 0o755)
+    print(f"{G}updated{X}")
+
+
+# ---------------------------------------------------------------------------- checks
+def have_lab():
+    ok = check(llama_version().endswith(f"build {LLAMA_BUILD[1:]})"), f"llama.cpp build {LLAMA_BUILD[1:]} in llama/",
+               "./lab setup p0")
+    return check(os.path.isfile(MODEL) and os.path.getsize(MODEL) == MODEL_SIZE, f"models/{MODEL_FILE}",
+                 "./lab setup p0") and ok
+
+
+def true_count(text):
+    rc, out = _shell([os.path.join(LLAMA, "llama-tokenize"), "-m", MODEL, "-p", text, "--ids", "--log-disable"], 60)
+    m = re.search(r"\[[\d, ]*\]", out)
+    return len(json.loads(m.group(0))) if rc == 0 and m else None
+
+
+def check_tokens():
+    path = os.path.join(WS, "tokens.sh")
+    if not check(os.path.isfile(path), "tokens.sh is next to lab", "Practical 0, task 2"):
+        return
+    if not check(os.access(path, os.X_OK), "tokens.sh is executable", "chmod +x tokens.sh"):
+        return
+    for text in ("Hello", "The capital of France is", "unbelievably", "Schadenfreude 12345678 ☕"):
+        want = true_count(text)
+        rc, out = _shell([path, text], 60)
+        lines = out.strip().splitlines()
+        got = lines[-1].strip() if lines else ""
+        if not check(rc == 0 and got == str(want), f"./tokens.sh {json.dumps(text, ensure_ascii=False)} prints {want}"
+                     f" (the count llama-tokenize gives)",
+                     f"it printed {got!r}" + (f" (exit {rc})" if rc else "") + ": the last line must be the count"
+                     " alone"):
+            return
+
+
+def server_up(url):
+    try:
+        with urllib.request.urlopen(url + "/health", timeout=3) as r:
+            return r.status == 200
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def check_probs():
+    path = os.path.join(WS, "probs.py")
+    if not check(os.path.isfile(path), "probs.py is next to lab", "Practical 0, task 4"):
+        return
+    url = f"http://127.0.0.1:{PORT}"
+    own = None
+    if not server_up(url):                           # yours isn't running: start one for the check, on another port
+        port = PORT + 1
+        url = f"http://127.0.0.1:{port}"
+        step(f"{D}no server on port {PORT}: starting one for this check on {port} (stopped afterwards){X}")
+        logf = open(LOG, "a")
+        own = subprocess.Popen([os.path.join(LLAMA, "llama-server"), "-m", MODEL, "--host", "127.0.0.1", "--port",
+                                str(port), "-c", "2048"], cwd=WS, stdout=logf, stderr=subprocess.STDOUT,
+                               start_new_session=True)
+        for _ in range(120):
+            if server_up(url) or own.poll() is not None:
+                break
+            time.sleep(0.5)
+    try:
+        if not check(server_up(url), f"llama-server answers on {url}", "see the end of lab.log"):
+            return
+        env = dict(os.environ, LLAMA_URL=url)
+        rc, out = _shell([sys.executable, path, "The capital of France is", "3"], 60, env=env)
+        lines = [ln for ln in out.strip().splitlines() if ln.strip()]
+        check(rc == 0 and len(lines) == 3, "python3 probs.py \"The capital of France is\" 3 prints 3 lines, one per"
+              " generated token", (lines[-1] if lines else "(it printed nothing)") + (f" (exit {rc})" if rc else ""))
+        if rc != 0 or not lines:
+            return
+        probs = [[float(v) for v in re.findall(r"\b(?:0|1)\.\d+\b", ln)] for ln in lines]
+        check(all(len(p) >= 5 and all(0 <= v <= 1 for v in p) for p in probs),
+              "every line shows at least 5 candidates with a probability between 0 and 1",
+              f"first line: {lines[0]}")
+        check(all(p == sorted(p, reverse=True) for p in probs if p),
+              "the candidates are listed from most to least likely", f"first line: {lines[0]}")
+        check("Paris" in lines[0], "the first token chosen (temperature 0) is ' Paris'", f"first line: {lines[0]}")
+    finally:
+        if own:
+            os.killpg(own.pid, signal.SIGTERM)
+            try:
+                own.wait(10)
+            except subprocess.TimeoutExpired:
+                os.killpg(own.pid, signal.SIGKILL)
+
+
+def check_p0():
+    if not have_lab():
+        return
+    check_tokens()
+    check_probs()
+
+
+def number(pattern, text):
+    m = re.search(pattern, text)
+    try:
+        return float(m.group(1)) if m else None
+    except ValueError:
+        return None
+
+
+def check_p1():
+    if not have_lab():
+        return
+    fp16 = os.path.getsize(MODEL)
+    for name, (lo, hi) in QUANTS.items():
+        path = quant_path(name)
+        ok = os.path.isfile(path)
+        if ok:
+            with open(path, "rb") as f:
+                ok = f.read(4) == b"GGUF"
+        share = os.path.getsize(path) / fp16 if ok else 0
+        check(ok and lo <= share <= hi, f"models/{os.path.basename(path)} is a GGUF file, {lo:.0%}-{hi:.0%} of fp16's size",
+              f"task 1: llama/llama-quantize ... {name.upper()}" + (f" (it is {share:.0%})" if ok else ""))
+    rep = os.path.join(WS, "report")
+    if not check(os.path.isdir(rep), "report/ is next to lab", "task 1: mkdir report"):
+        return
+    speed = {}
+    try:
+        for line in open(os.path.join(rep, "bench.jsonl")):
+            r = json.loads(line)
+            speed[os.path.basename(r["model_filename"]), "pp" if r["n_prompt"] else "tg"] = r["avg_ts"]
+    except (OSError, ValueError, KeyError) as e:
+        speed = {}
+        check(False, "report/bench.jsonl is llama-bench's -o jsonl output", f"task 2 ({e.__class__.__name__}: {e})")
+    names = ["fp16"] + list(QUANTS)
+    if speed:
+        missing = [n for n in names for t in ("pp", "tg") if (f"qwen2.5-0.5b-instruct-{n}.gguf", t) not in speed]
+        check(not missing, "report/bench.jsonl has a prefill and a decode test for fp16, q8_0 and q4_k_m",
+              "task 2: missing " + ", ".join(sorted(set(m for m in missing))) if missing else "")
+    for c, want in ((2048, 24.0), (8192, 96.0), (32768, 384.0)):
+        got = number(r"size =\s*([\d.]+) MiB", open(os.path.join(rep, f"kv-{c}.txt")).read()
+                     if os.path.isfile(os.path.join(rep, f"kv-{c}.txt")) else "")
+        check(got == want, f"report/kv-{c}.txt: the KV cache is {want:.2f} MiB",
+              f"task 3: it says {got} (the llama_kv_cache: size line)" if got is not None else "task 3: no 'llama_kv_cache: size' line")
+    ppl = {}
+    for n in names:
+        path = os.path.join(rep, f"ppl-{n}.txt")
+        ppl[n] = number(r"PPL = ([\d.]+)", open(path).read()) if os.path.isfile(path) else None
+        check(ppl[n] is not None and 10 < ppl[n] < 20, f"report/ppl-{n}.txt has a final perplexity",
+              "task 4: the 'Final estimate: PPL = ...' line" + (f" (it is {ppl[n]})" if ppl[n] else ""))
+    answers = {}
+    for n in names:
+        path = os.path.join(rep, f"answer-{n}.txt")
+        text = answers[n] = open(path).read().strip() if os.path.isfile(path) else ""
+        low = text.lower()
+        echoed = "im_start" in low or "why is the sky blue?" in low
+        check("sky" in low and not echoed and 5 <= len(text.split()) <= 120,
+              f"report/answer-{n}.txt has the answer to the sky question, and only the answer",
+              "task 4: llama-completion ... --no-display-prompt -f report/sky.txt 2>/dev/null > report/answer-" + n + ".txt"
+              + (" (it repeats the prompt)" if echoed else ""))
+    pick = os.path.join(rep, "README.md")
+    said = open(pick).read().lower() if os.path.isfile(pick) else ""
+    picked = re.search(r"^\W*pick:[^\n]*?\b(" + "|".join(map(re.escape, names)) + r")\b", said, re.M)
+    check(picked, "report/README.md names the file you picked",
+          "task 5: write your pick (fp16, q8_0 or q4_k_m) and why in report/README.md, starting with a line pick: <file>")
+    script = os.path.join(rep, "report.py")
+    if not check(os.path.isfile(script), "report/report.py exists", "task 5"):
+        return
+    rc, out = _shell([sys.executable, script], 60)
+    rows = {}
+    for line in out.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 6 and cells[0] in names:
+            rows[cells[0]] = cells
+    if not check(rc == 0 and all(n in rows for n in names), "python3 report/report.py prints a row for fp16, q8_0 and"
+                 " q4_k_m", (out.strip().splitlines() or ["(it printed nothing)"])[-1] + (f" (exit {rc})" if rc else "")):
+        return
+    under = "\n".join(l for l in out.splitlines() if not l.strip().startswith("|"))
+    kv_missing = [str(c) for c, want in ((2048, 24), (8192, 96), (32768, 384))
+                  if not re.search(rf"\b{c}\b.*\b{want}(\.0+)?\s*MiB", under)]
+    check(not kv_missing, "under the table, the KV cache at -c 2048, 8192 and 32768 (24, 96, 384 MiB)",
+          "task 5: missing or wrong for -c " + ", ".join(kv_missing) if kv_missing else "")
+    for n in names:
+        c = rows[n]
+        mb = round((os.path.getsize(MODEL) if n == "fp16" else os.path.getsize(quant_path(n))) / 1e6)
+        pp = speed.get((f"qwen2.5-0.5b-instruct-{n}.gguf", "pp"))
+        tg = speed.get((f"qwen2.5-0.5b-instruct-{n}.gguf", "tg"))
+        same = ("yes" if answers[n] == answers["fp16"] else "no") if answers[n] else "-"
+        ok = (c[1].replace(",", "") == str(mb) and pp is not None and c[2].replace(",", "") == str(round(pp))
+              and tg is not None and c[3].replace(",", "") == str(round(tg))
+              and ppl[n] is not None and number(r"([\d.]+)", c[4]) is not None
+              and abs(number(r"([\d.]+)", c[4]) - ppl[n]) < 0.01 and c[5].lower() == same)
+        check(ok, f"its {n} row: {mb} MB, prefill {round(pp) if pp else '?'} and decode {round(tg) if tg else '?'} t/s,"
+              f" perplexity {ppl[n]}, same answer {same}"
+              " (the file, bench.jsonl, ppl-" + n + ".txt, answer-" + n + ".txt)", "it printed: " + " | ".join(c))
+
+
+CHECKS = {"p0": check_p0, "p1": check_p1}
+
+
+def listing():
+    print(__doc__)
+    for k in sorted(CHECKS, key=lambda k: int(k[1:])):
+        does = (["setup"] if k in SETUP else []) + ["check"] + (["reset"] if int(k[1:]) >= FIRST_RESETTABLE else [])
+        print(f"  {k:4} {' · '.join(does)}")
+
+
+def main():
+    verb, p = ([a for a in sys.argv[1:] if a not in ("-v", "--yes")] + ["", ""])[:2]
+    if verb == "update":
+        return update()
+    if verb == "stop":
+        return stop()
+    if verb not in ("setup", "check", "reset") or not re.fullmatch(r"p\d+", p):
+        listing()
+        sys.exit(2)
+    if p not in CHECKS:            # a copy from before this practical was written
+        print(f"this copy of lab doesn't know {p} yet: ./lab update")
+        sys.exit(2)
+    if verb == "setup":
+        if p not in SETUP:
+            print(f"{p} needs nothing set up: its tasks start from where you are")
+            return
+        log_header()
+        return SETUP[p]()
+    if verb == "reset":
+        return reset(p)
+    log_header()
+    print(f"\nchecking {p}")
+    CHECKS[p]()
+    passed = sum(results)
+    print(f"\n{G if passed == len(results) else Y}{passed}/{len(results)} passed{X}")
+    sys.exit(0 if passed == len(results) else 1)
+
+
+if __name__ == "__main__":
+    main()

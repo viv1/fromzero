@@ -1,0 +1,13 @@
+$ bash tools/measure/scripts/l4-default.sh 1
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/default/x?case=def161640r1
+code=200 status=MISS time=0.504586
+$ docker stop -t 1 fzv-nginx-caching-deep-m4-origin
+== /default/ (connect timeout 60s), expired copy, origin stopped
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' -m 130 http://127.0.0.1:18094/default/x?case=def161640r1
+code=200 status=STALE time=38.574381
+$ docker start fzv-nginx-caching-deep-m4-origin
+== origin back
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/default/x?case=def161640r1
+code=200 status=EXPIRED time=0.507150
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/default/x?case=def161640r1
+code=200 status=HIT time=0.003137

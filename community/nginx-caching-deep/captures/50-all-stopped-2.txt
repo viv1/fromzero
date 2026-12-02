@@ -1,0 +1,27 @@
+$ bash tools/measure/scripts/l4-all-stopped.sh 2
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/all/x?case=asall162323r2
+code=200 status=MISS time=0.504402
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/bg/x?case=asbg162323r2
+code=200 status=MISS time=0.504851
+# random wait 1 s
+$ docker stop -t 1 fzv-nginx-caching-deep-m4-origin
+== /all/ expired copy, origin stopped
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/all/x?case=asall162323r2
+code=200 status=STALE time=0.001870
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/all/x?case=asall162323r2
+code=200 status=UPDATING time=0.001614
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/all/x?case=asall162323r2
+code=200 status=STALE time=0.001497
+== /bg/ expired copy, origin stopped
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/bg/x?case=asbg162323r2
+code=200 status=STALE time=0.001854
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/bg/x?case=asbg162323r2
+code=200 status=UPDATING time=0.001523
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/bg/x?case=asbg162323r2
+code=200 status=STALE time=0.001456
+$ docker start fzv-nginx-caching-deep-m4-origin
+== origin back
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/all/x?case=asall162323r2
+code=200 status=STALE time=0.001514
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/bg/x?case=asbg162323r2
+code=200 status=STALE time=0.001648

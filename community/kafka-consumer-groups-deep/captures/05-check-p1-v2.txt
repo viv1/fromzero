@@ -1,0 +1,34 @@
+$ KCG_PREFIX=fzv-kafka-consumer-groups-deep-m7 ./lab check p1
+
+checking p1
+  PASS docker is installed
+  PASS broker fzv-kafka-consumer-groups-deep-m7-1 is running
+  PASS fzv-kafka-consumer-groups-deep-m7-1 runs apache/kafka:4.4.0
+  PASS broker fzv-kafka-consumer-groups-deep-m7-2 is running
+  PASS fzv-kafka-consumer-groups-deep-m7-2 runs apache/kafka:4.4.0
+  PASS broker fzv-kafka-consumer-groups-deep-m7-3 is running
+  PASS fzv-kafka-consumer-groups-deep-m7-3 runs apache/kafka:4.4.0
+  PASS the 3 controllers agree on a leader (KRaft quorum)
+  PASS topic shop-orders: 6 partitions, 12,000 orders
+  PASS ~/kafka-groups/sink/OrderSink.java exists
+  PASS OrderSink.java compiles
+  PASS you ran the group sink-auto
+  PASS you ran the group sink-after
+  PASS you ran the group sink-slow
+  PASS you ran the group sink-before
+  PASS sink/after-*.txt: your after runs
+  PASS sink/after-1.txt was cut short by a kill, and a restart wrote after-2.txt
+  PASS sink/after-*.txt: every order processed (12,018 lines, 12,000 distinct orders: 18 repeated, 0 missing)
+  PASS sink/auto-*.txt: your auto runs
+  PASS sink/auto-1.txt was cut short by a kill, and a restart wrote auto-2.txt
+  PASS sink/auto-*.txt: every order processed (12,019 lines, 12,000 distinct orders: 19 repeated, 0 missing)
+  PASS sink/slow-*.txt: your slow runs
+  PASS sink/slow-*.txt: every order processed (12,500 lines, 12,000 distinct orders: 500 repeated, 0 missing)
+  PASS sink/before-*.txt: your before runs
+  PASS sink/before-1.txt was cut short by a kill, and a restart wrote before-2.txt
+  info sink/before-*.txt: 11,507 lines, 11,507 distinct orders: 0 repeated, 493 missing
+  running your OrderSink: killed 2 s after its first order, then started again (about a minute)…
+  PASS the first run was killed partway (1,017 orders processed)
+  PASS commit=after, killed and restarted: no order missing (12,017 lines, 17 repeated, 0 missing)
+
+27/27 passed

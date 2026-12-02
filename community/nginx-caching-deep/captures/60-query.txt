@@ -1,0 +1,10 @@
+$ ~/fromzero/my-guides/nginx-caching-deep/tools/measure/scripts/l5-query.sh q1
+== /plain/ (key has the whole URI)
+/plain/p?case=q1&id=1&utm_source=a&ms=10 -> X-Cache-Status: MISS answer: 9458 
+/plain/p?case=q1&id=1&utm_source=b&ms=10 -> X-Cache-Status: MISS answer: 9459 
+/plain/p?case=q1&id=1&ms=10 -> X-Cache-Status: MISS answer: 9460 
+== /argkey/ (key has only arg_page)
+/argkey/p?case=q1&page=1&utm_source=a&ms=10 -> X-Cache-Status: MISS answer: 9461 
+/argkey/p?case=q1&page=1&utm_source=b&ms=10 -> X-Cache-Status: HIT answer: 9461 
+/argkey/p?case=q1&page=1&sort=price&ms=10 -> X-Cache-Status: HIT answer: 9461 
+/argkey/p?case=q1&page=1&sort=name&ms=10 -> X-Cache-Status: HIT answer: 9461 

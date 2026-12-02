@@ -1,0 +1,10 @@
+$ KCG_PREFIX=fzv-kafka-consumer-groups-deep-walk1 ./lab setup p1
+  ✓ kept your 3 brokers fzv-kafka-consumer-groups-deep-walk1-1, fzv-kafka-consumer-groups-deep-walk1-2, fzv-kafka-consumer-groups-deep-walk1-3 (running)
+  ✓ lib/: kafka-clients 4.4.0 and its logger, SHA-256 checked
+  ✓ ./run (your Java programs, in a JDK 25 container) and ./kafka (Kafka's tools, in a broker)
+  loading 12,000 numbered orders (about 10 s)…
+  ✓ topic shop-orders: 6 partitions, orders 1 to 12,000 (2000, 2000, 2000, 2000, 2000, 2000 per partition) (7 s)
+
+ready for p1. Try:  ./kafka kafka-get-offsets --topic shop-orders
+(every command is in lab.log; ./lab setup p1 -v shows them as they run)
+[exit 0]

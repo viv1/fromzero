@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An RDB snapshot</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+const page = (id, i, label, tone) => ({ id, kind: "container", x: 60 + i * 95, y: 390, w: 80, h: 44, label, tone: tone || "rs" });
+Stage.run({
+  title: "BGSAVE: fork, copy-on-write, rename",
+  w: 960, h: 500,
+  steps: [
+    { caption: "Redis's data sits in <b>memory pages</b> (4 KB blocks the kernel hands out). The rule <code>save 10 1</code> means: snapshot once 10 s have passed and at least 1 key changed.",
+      add: [{ id: "parent", kind: "node", x: 40, y: 40, w: 360, h: 150, label: "redis-server (parent)", sub: "serves every client", tone: "deploy" },
+            { id: "pinfo", kind: "obj", x: 60, y: 95, w: 300, h: 70, label: "INFO persistence", tone: "rs", lines: ["rdb_changes_since_last_save:0"] },
+            { id: "mz", kind: "zone", x: 40, y: 340, w: 600, h: 120, label: "memory pages", tone: "ns" },
+            page("pA", 0, "A"), page("pB", 1, "B"), page("pC", 2, "C"), page("pD", 3, "D"), page("pE", 4, "E")] },
+    { caption: "Writes arrive. Each one changes a page and adds 1 to <code>rdb_changes_since_last_save</code>. After 10 s the log says <code>1 changes in 10 seconds. Saving...</code>: the rule's numbers, not the count.",
+      update: [{ id: "pinfo", lines: ["rdb_changes_since_last_save:830"] }],
+      flows: [{ from: "parent", to: "pB", n: 2, color: "deploy" }, { from: "parent", to: "pD", n: 2, color: "deploy" }] },
+    { caption: "Redis calls <b>fork()</b>: a <b>child</b> process appears that sees exactly the same pages. Nothing is copied yet, so the fork is quick: 2.5 ms for a million keys here.",
+      add: [{ id: "child", kind: "node", x: 560, y: 40, w: 360, h: 150, label: "child (pid 73)", sub: "sees memory as it was at the fork", tone: "plane" },
+            { id: "ac", kind: "arrow", from: "child", to: "mz", label: "same pages", dashed: true }],
+      update: [{ id: "pinfo", lines: ["rdb_changes_since_last_save:830", "(830 are in this snapshot)"] }] },
+    { caption: "The child writes every page into <code>temp-73.rdb</code>, compressed. The parent keeps serving clients the whole time.",
+      add: [{ id: "tmp", kind: "disk", x: 760, y: 300, w: 170, h: 100, label: "temp-73.rdb", tone: "warn" }],
+      flows: [{ from: "child", to: "tmp", n: 3, color: "plane" }] },
+    { caption: "A client changes a key on page C. The kernel <b>copies page C first</b> (copy-on-write): the parent now uses the copy C′, and the child still sees the old C.",
+      add: [{ id: "pC2", kind: "container", x: 250, y: 250, w: 80, h: 40, label: "C′ (copy)", tone: "warn" }],
+      update: [{ id: "pinfo", lines: ["rdb_changes_since_last_save:830", "+1 not in this snapshot"] }],
+      flows: [{ from: "parent", to: "pC2", n: 1, color: "warn" }] },
+    { caption: "The child finishes and <b>renames</b> its file to <code>dump.rdb</code>, replacing the old one in one step. Then it exits. A crash mid-save leaves the old <code>dump.rdb</code> whole.",
+      remove: ["tmp", "ac"],
+      add: [{ id: "rdb", kind: "disk", x: 760, y: 300, w: 170, h: 100, label: "dump.rdb", tone: "pvc" }],
+      update: [{ id: "child", opacity: 0.35, sub: "exited" }, { id: "pinfo", lines: ["rdb_changes_since_last_save:1", "rdb_last_bgsave_status:ok"] }] },
+    { caption: "<code>rdb_changes_since_last_save</code> now counts only writes made <b>after</b> the fork. That number is exactly what a kill right now would lose.",
+      pulse: ["pinfo"] },
+    { caption: "Writes that touch many pages during a save make the kernel copy many pages. Here: random writes during a save of about 634 MB of data made the copies reach <b>690 MB</b>. Leave memory for it.",
+      update: [{ id: "pA", tone: "warn" }, { id: "pB", tone: "warn" }, { id: "pD", tone: "warn" }, { id: "pE", tone: "warn" },
+               { id: "mz", label: "memory pages: nearly all copied" }] },
+    { caption: "The model: <b>fork</b> (fast, shares pages) → child writes a <b>temp file</b> → <b>rename</b> to dump.rdb. You lose the writes since the last fork; you pay in fork time and copied pages.",
+      update: [{ id: "pA", tone: "rs" }, { id: "pB", tone: "rs" }, { id: "pD", tone: "rs" }, { id: "pE", tone: "rs" }, { id: "mz", label: "memory pages" }],
+      focus: ["parent", "rdb", "pinfo"] },
+  ],
+});
+</script></body></html>

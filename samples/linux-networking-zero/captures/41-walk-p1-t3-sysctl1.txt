@@ -1,0 +1,2 @@
+$ ./on 'ip netns exec router sysctl -w net.ipv4.ip_forward=1'
+net.ipv4.ip_forward = 1

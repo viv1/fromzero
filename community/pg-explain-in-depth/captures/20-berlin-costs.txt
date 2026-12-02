@@ -1,0 +1,22 @@
+$ docker exec fzv-pg-explain-in-depth-p2 psql -U postgres -d shop -c "SET enable_hashjoin = off" -c "SET enable_mergejoin = off" -c "EXPLAIN SELECT count(*), sum(o.total_cents) FROM customers c JOIN orders o ON o.customer_id = c.id WHERE c.country = 'DE' AND c.city = 'Berlin'" -c "EXPLAIN SELECT * FROM customers WHERE country = 'DE' AND city = 'Berlin'"
+SET
+SET
+                                                    QUERY PLAN                                                    
+------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=41254.12..41254.13 rows=1 width=16)
+   ->  Gather  (cost=41253.90..41254.11 rows=2 width=16)
+         Workers Planned: 2
+         ->  Partial Aggregate  (cost=40253.90..40253.91 rows=1 width=16)
+               ->  Nested Loop  (cost=0.43..40084.46 rows=33888 width=4)
+                     ->  Parallel Seq Scan on customers c  (cost=0.00..5224.00 rows=3389 width=8)
+                           Filter: ((country = 'DE'::text) AND (city = 'Berlin'::text))
+                     ->  Index Scan using orders_customer_id_idx on orders o  (cost=0.43..10.18 rows=11 width=12)
+                           Index Cond: (customer_id = c.id)
+(9 rows)
+
+                           QUERY PLAN                           
+----------------------------------------------------------------
+ Seq Scan on customers  (cost=0.00..6974.00 rows=8133 width=48)
+   Filter: ((country = 'DE'::text) AND (city = 'Berlin'::text))
+(2 rows)
+

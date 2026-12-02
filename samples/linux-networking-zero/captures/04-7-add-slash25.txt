@@ -1,0 +1,1 @@
+$ docker exec fzv-linux-networking-zero-m4-lab bash -c 'ip -n red route add 10.0.2.128/25 dev veth-red'

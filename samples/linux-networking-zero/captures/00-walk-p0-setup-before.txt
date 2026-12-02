@@ -1,0 +1,6 @@
+$ ./lab setup p0
+  [32m✓[0m Docker 29.1.3 is running (linux/aarch64)
+  [32m✓[0m the name fzv-linux-networking-zero-walk0-lab is free for your lab container
+
+[32mready for p0[0m. Next: start your lab container (task 2), then ./lab check p0
+[2m(every command is in lab.log)[0m

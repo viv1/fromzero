@@ -1,0 +1,13 @@
+$ docker stop -t 1 fzv-nginx-caching-deep-m2-api; seq 10 | xargs -P 10 -I{} curl -s -o /dev/null -w '%{http_code} %{time_total}\n' http://localhost:18489/products/down-A-3; docker start fzv-nginx-caching-deep-m2-api
+fzv-nginx-caching-deep-m2-api
+504 2.002562
+504 4.004860
+504 6.013083
+504 7.003974
+504 7.010147
+504 7.005306
+504 7.003939
+504 7.012807
+504 7.012981
+504 7.003615
+fzv-nginx-caching-deep-m2-api

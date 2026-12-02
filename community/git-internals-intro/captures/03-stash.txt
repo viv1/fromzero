@@ -1,0 +1,62 @@
+$ git stash
+Saved working directory and index state WIP on main: 3411c6e three
+# stash id 0fd67c504d8ba74680d7e3ac0837790afad2557e
+$ git stash list
+stash@{0}: WIP on main: 3411c6e three
+$ cat .git/refs/stash
+0fd67c504d8ba74680d7e3ac0837790afad2557e
+$ git cat-file -p stash@{0}
+tree 92658f61eef96067373c3259d382b95911f8d94a
+parent 3411c6e2fdbea8e3d9ecc07e7e8a0701e9f62a28
+parent 5622c56b73c6810a8d0e355ebc0a0808e14c15b2
+author Ada <ada@example.com> 1767261600 +0000
+committer Ada <ada@example.com> 1767261600 +0000
+
+WIP on main: 3411c6e three$ git log --graph --oneline --format='%h %p %s' stash@{0}
+*   0fd67c5 3411c6e 5622c56 WIP on main: 3411c6e three
+|\  
+| * 5622c56 3411c6e index on main: 3411c6e three
+|/  
+* 3411c6e 785785b three
+* 785785b e7488a1 two
+* e7488a1  one
+$ git cat-file -p stash@{0}^2
+tree 481f4caf5bd7e5ef685c93cd7e267c581ad378f4
+parent 3411c6e2fdbea8e3d9ecc07e7e8a0701e9f62a28
+author Ada <ada@example.com> 1767261600 +0000
+committer Ada <ada@example.com> 1767261600 +0000
+
+index on main: 3411c6e three
+$ git stash drop
+Dropped refs/stash@{0} (0fd67c504d8ba74680d7e3ac0837790afad2557e)
+$ git stash list
+$ git fsck --unreachable | grep commit
+unreachable commit 0fd67c504d8ba74680d7e3ac0837790afad2557e
+unreachable commit 5622c56b73c6810a8d0e355ebc0a0808e14c15b2
+$ git fsck --no-reflogs
+dangling commit 0fd67c504d8ba74680d7e3ac0837790afad2557e
+$ git show --stat 0fd67c504d8ba74680d7e3ac0837790afad2557e
+commit 0fd67c504d8ba74680d7e3ac0837790afad2557e
+Merge: 3411c6e 5622c56
+Author: Ada <ada@example.com>
+Date:   Thu Jan 1 10:00:00 2026 +0000
+
+    WIP on main: 3411c6e three
+
+ a.txt | 1 +
+ b.txt | 1 +
+ 2 files changed, 2 insertions(+)
+$ git stash apply 0fd67c504d8ba74680d7e3ac0837790afad2557e
+On branch main
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	new file:   b.txt
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   a.txt
+
+$ git status --short
+ M a.txt
+A  b.txt

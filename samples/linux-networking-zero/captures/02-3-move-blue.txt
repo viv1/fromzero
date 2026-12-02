@@ -1,0 +1,1 @@
+$ docker exec fzv-linux-networking-zero-m2-lab bash -c 'ip link set veth-blue netns blue'

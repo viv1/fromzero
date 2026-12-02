@@ -1,0 +1,1 @@
+$ docker exec -d fzv-linux-networking-zero-m6-lab bash -c 'sleep 6 | ip netns exec red nc 10.0.0.2 8080'

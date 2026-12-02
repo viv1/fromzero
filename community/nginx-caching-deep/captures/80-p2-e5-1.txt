@@ -1,0 +1,56 @@
+$ ~/fromzero/.fz/scratch/nginx-caching-deep/measure-1/run.sh e5 0 0
+# load leak.conf
+17:10:03
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/11/30 11:40:03 [notice] 581#581: signal process started
+# wait 0 s, then alice
+17:10:05
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:40:05 GMT
+Content-Type: application/json
+Content-Length: 74
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: BYPASS
+
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 167}
+17:10:05
+# load e5.conf
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/11/30 11:40:05 [notice] 605#605: signal process started
+136:# configuration file /etc/nginx/conf.d/api.conf:
+137:proxy_cache_path /var/cache/nginx/shop levels=1:2 keys_zone=shop:10m
+159:    proxy_cache shop;
+160:    proxy_cache_key "$scheme://$host$request_uri";
+161:    proxy_cache_valid 200 1s;
+162:    proxy_cache_bypass $logged_in $refresh;
+167:    proxy_cache_lock on;
+168:    proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;
+169:    proxy_cache_background_update on;
+178:        proxy_cache off;
+17:10:18
+# X-Refresh anonymous
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:40:19 GMT
+Content-Type: application/json
+Content-Length: 75
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: BYPASS
+
+{"path": "/account", "host": "localhost", "user": "nobody", "answer": 168}
+17:10:19
+# normal anonymous
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 11:40:19 GMT
+Content-Type: application/json
+Content-Length: 74
+Connection: keep-alive
+Cache-Control: private
+X-Cache-Status: STALE
+
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 167}
+17:10:19

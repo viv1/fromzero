@@ -1,0 +1,9 @@
+$ NAME=mx3 ./run Watcher.java mixed w3 partition.assignment.strategy=org.apache.kafka.clients.consumer.RoundRobinAssignor
+06:23:00.024 w3 read 0 from []
+[main] ERROR org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=w3, groupId=mixed] JoinGroup failed due to fatal error: The group member's supported protocols are incompatible with those of existing members or first group member tried to join with empty protocol type or empty protocol list.
+Exception in thread "main" java.lang.IllegalArgumentException: 0 > -5
+	at java.base/java.util.Arrays.copyOfRange(Arrays.java:3804)
+	at java.base/java.util.Arrays.copyOfRange(Arrays.java:3764)
+	at jdk.compiler/com.sun.tools.javac.launcher.SourceLauncher.execute(SourceLauncher.java:267)
+	at jdk.compiler/com.sun.tools.javac.launcher.SourceLauncher.run(SourceLauncher.java:138)
+	at jdk.compiler/com.sun.tools.javac.launcher.SourceLauncher.main(SourceLauncher.java:76)

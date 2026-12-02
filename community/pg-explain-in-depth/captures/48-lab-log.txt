@@ -1,0 +1,23 @@
+$ grep "^\$\|^====" lab.log
+==== 2026-11-25 15:52:39  ./lab setup p0
+$ mkdir -p sql
+$ docker inspect --type container explain-db
+$ docker volume inspect explain-data
+$ docker volume create --label fromzero.course=pg-explain-in-depth explain-data
+$ docker run -d --name explain-db --label fromzero.course=pg-explain-in-depth -e POSTGRES_PASSWORD=explain -e POSTGRES_DB=shop -v explain-data:/var/lib/postgresql -v "/tmp/fzv-pg-explain-in-depth/d0/sql:/sql" postgres:19.0
+$ until docker exec explain-db pg_isready -h 127.0.0.1 -U postgres -q; do sleep 1; done
+$ curl -fsS --create-dirs -o sql/shop.sql http://localhost:8800/pg-explain-in-depth/labs/lab-00-your-postgres/shop.sql
+$ docker exec explain-db psql -U postgres -d shop -XAtq -c SELECT to_regclass('orders') IS NOT NULL AND to_regclass('customers') IS NOT NULL
+$ docker exec explain-db psql -U postgres -d shop -f /sql/shop.sql
+$ docker exec explain-db psql -U postgres -d shop -XAtq -c SELECT (SELECT count(*) FROM customers) || ' ' || (SELECT count(*) FROM orders)
+==== 2026-11-25 15:53:49  ./lab setup p2
+$ docker inspect --type container explain-db
+$ until docker exec explain-db pg_isready -h 127.0.0.1 -U postgres -q; do sleep 1; done
+$ curl -fsS --create-dirs -o sql/cities.sql http://localhost:8800/pg-explain-in-depth/labs/lab-02-when-the-planner-guesses-wrong/cities.sql
+$ docker exec explain-db psql -U postgres -d shop -XAtq -c SELECT count(*) FROM information_schema.columns WHERE table_name = 'customers' AND column_name = 'city'
+$ docker exec explain-db psql -U postgres -d shop -f /sql/cities.sql
+$ docker exec explain-db psql -U postgres -d shop -XAtq -c SELECT count(*) FROM customers WHERE country = 'DE' AND city = 'Berlin'
+==== 2026-11-25 15:53:56  ./lab setup p3
+$ curl -fsS --create-dirs -o sql/app/login.sql http://localhost:8800/pg-explain-in-depth/labs/lab-03-capstone-slow-query-hunt/app/login.sql
+$ curl -fsS --create-dirs -o sql/app/my-orders.sql http://localhost:8800/pg-explain-in-depth/labs/lab-03-capstone-slow-query-hunt/app/my-orders.sql
+$ curl -fsS --create-dirs -o sql/app/daily-report.sql http://localhost:8800/pg-explain-in-depth/labs/lab-03-capstone-slow-query-hunt/app/daily-report.sql

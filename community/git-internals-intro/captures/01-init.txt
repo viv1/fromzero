@@ -1,0 +1,2 @@
+$ git init -b main demo
+Initialized empty Git repository in ~/fromzero/.fz/scratch/git-internals-intro/l1/demo/.git/

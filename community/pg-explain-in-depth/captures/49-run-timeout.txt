@@ -1,0 +1,11 @@
+$ (timeout test) run("sleep 30", timeout=3), a command that prints nothing
+  failed (exit 124): sleep 30
+    (no answer after 3 s, so it was stopped)
+  the whole run is in /tmp/fzv-pg-explain-in-depth/q3/lab.log; fix what it says and run the same ./lab command again
+
+real	0m3.155s
+user	0m0.140s
+sys	0m0.020s
+[exit 1]
+$ (again with sleep 31, then) pgrep -ax sleep || echo "no sleep left"
+no sleep left

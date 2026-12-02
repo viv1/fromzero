@@ -1,0 +1,10 @@
+$ ./kafka kafka-consumer-groups --describe --group seven --members
+
+GROUP           CONSUMER-ID                             HOST            CLIENT-ID       #PARTITIONS     
+seven           w6-19b53152-e383-40f2-bdf0-cb1fc4ead593 /172.19.0.6     w6              1               
+seven           w4-9d86431e-eb76-4393-8e0a-909a89f9d3c0 /172.19.0.7     w4              1               
+seven           w1-cc81d121-6825-4b58-9afc-3e7627de493d /172.19.0.8     w1              1               
+seven           w3-f05e7d7d-ee62-4728-a9f4-90a3c1d285d5 /172.19.0.10    w3              1               
+seven           w2-4b8c662c-1ee1-4478-8c73-49ca7ac38cea /172.19.0.5     w2              1               
+seven           w5-09488f9c-3a20-4338-91a6-eec872367244 /172.19.0.11    w5              1               
+seven           w7-5322199d-ec5a-4905-8086-c6fd02504668 /172.19.0.9     w7              0               

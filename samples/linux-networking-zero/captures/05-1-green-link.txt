@@ -1,0 +1,3 @@
+$ docker exec fzv-linux-networking-zero-m5-lab bash -c 'ip -n green -br link'
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+veth-green@if7   UP             6e:fd:8f:a0:41:5f <BROADCAST,MULTICAST,UP,LOWER_UP> 

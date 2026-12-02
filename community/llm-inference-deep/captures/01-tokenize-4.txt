@@ -1,0 +1,18 @@
+$ llama/llama-tokenize -m models/qwen2.5-0.5b-instruct-fp16.gguf -p "Schadenfreude 12345678 â˜•"
+0.00.061.214 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.00.077.325 W llama_context: n_ctx_seq (512) > n_ctx_train (0) -- possible training context overflow
+ 30124 -> 'Sch'
+ 21140 -> 'aden'
+ 24716 -> 'fre'
+   793 -> 'ude'
+   220 -> ' '
+    16 -> '1'
+    17 -> '2'
+    18 -> '3'
+    19 -> '4'
+    20 -> '5'
+    21 -> '6'
+    22 -> '7'
+    23 -> '8'
+ 25125 -> ' â˜'
+   243 -> '•'

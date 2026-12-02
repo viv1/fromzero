@@ -1,0 +1,1 @@
+$ docker exec fzv-linux-networking-zero-m1-lab bash -c 'ip netns exec blue iptables -A INPUT -p tcp --dport 8080 -j DROP'

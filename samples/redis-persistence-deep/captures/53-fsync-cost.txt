@@ -1,0 +1,16 @@
+== appendonly/appendfsync: off; redis-benchmark -q -t set -n 100000 -c 1
+SET: 26975.99 requests per second, p50=0.039 msec
+== appendonly/appendfsync: off; redis-benchmark -q -t set -n 100000 -c 50
+SET: 342465.75 requests per second, p50=0.079 msec
+== appendonly/appendfsync: always; redis-benchmark -q -t set -n 100000 -c 1
+SET: 3295.65 requests per second, p50=0.303 msec
+== appendonly/appendfsync: always; redis-benchmark -q -t set -n 100000 -c 50
+SET: 77881.62 requests per second, p50=0.631 msec
+== appendonly/appendfsync: everysec; redis-benchmark -q -t set -n 100000 -c 1
+SET: 26116.48 requests per second, p50=0.039 msec
+== appendonly/appendfsync: everysec; redis-benchmark -q -t set -n 100000 -c 50
+SET: 318471.31 requests per second, p50=0.079 msec
+== appendonly/appendfsync: no; redis-benchmark -q -t set -n 100000 -c 1
+SET: 25813.11 requests per second, p50=0.039 msec
+== appendonly/appendfsync: no; redis-benchmark -q -t set -n 100000 -c 50
+SET: 341296.91 requests per second, p50=0.079 msec

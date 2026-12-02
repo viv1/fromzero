@@ -1,0 +1,45 @@
+$ git count-objects -v
+count: 9
+size: 36
+in-pack: 0
+packs: 0
+size-pack: 0
+prune-packable: 0
+garbage: 0
+size-garbage: 0
+$ git gc
+$ git count-objects -v
+count: 6
+size: 24
+in-pack: 3
+packs: 1
+size-pack: 1
+prune-packable: 0
+garbage: 0
+size-garbage: 0
+$ ls .git/objects/pack
+pack-c9698d50ca6fdf4bd833809c0b8950d2f9a82740.idx
+pack-c9698d50ca6fdf4bd833809c0b8950d2f9a82740.pack
+$ git cat-file -t 3411c6e2fdbea8e3d9ecc07e7e8a0701e9f62a28
+commit
+$ git reflog
+$ git reflog expire --expire-unreachable=now --all
+$ git reflog
+$ git gc
+$ git cat-file -t 3411c6e2fdbea8e3d9ecc07e7e8a0701e9f62a28; echo "exit $?"
+commit
+exit 0
+$ git count-objects -v
+count: 6
+size: 24
+in-pack: 3
+packs: 1
+size-pack: 1
+prune-packable: 0
+garbage: 0
+size-garbage: 0
+$ ls .git/objects/34/
+11c6e2fdbea8e3d9ecc07e7e8a0701e9f62a28
+$ ls .git/objects/pack
+pack-c9698d50ca6fdf4bd833809c0b8950d2f9a82740.idx
+pack-c9698d50ca6fdf4bd833809c0b8950d2f9a82740.pack

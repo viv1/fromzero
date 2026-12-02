@@ -1,0 +1,9 @@
+author = "Vivek Sahu"
+github = "viv1"
+language = "Java"
+licence = "CC-BY-4.0"
+tested = ["Apache Kafka 4.4.0 (apache/kafka:4.4.0, 3 KRaft nodes)", "kafka-clients 4.4.0", "Eclipse Temurin JDK 25.0.5 (eclipse-temurin:25.0.5.1_2-jdk)", "Docker Engine 29.1.3"]
+machine = "Ubuntu 22.04.4 LTS host (Linux 6.8), 4-core Arm Neoverse-N1 (aarch64), 23 GB RAM; Docker Engine 29.1.3"
+date = "2026-11-30"
+shape = "deep dive"
+starting_point = "used it a bit"

@@ -1,0 +1,16 @@
+$ docker exec -i fzv-pg-explain-in-depth-w3 psql -U postgres -d shop <<'SQL'
+SELECT count(*) FROM pg_stat_statements;
+ALTER SYSTEM SET log_min_duration_statement = '250ms';
+SELECT pg_reload_conf();
+SQL
+ count 
+-------
+     0
+(1 row)
+
+ALTER SYSTEM
+ pg_reload_conf 
+----------------
+ t
+(1 row)
+

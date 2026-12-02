@@ -1,0 +1,6 @@
+$ grep main .git/packed-refs
+8de11ef710973cb3b8a3e5f0e24fb4379ebb64e3 refs/heads/main
+$ cat .git/refs/heads/main
+785c39812d3433a188dc61c2616b1dd81e00dce3
+$ git rev-parse main
+785c39812d3433a188dc61c2616b1dd81e00dce3

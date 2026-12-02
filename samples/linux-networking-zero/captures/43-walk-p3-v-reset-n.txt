@@ -1,0 +1,4 @@
+$ echo n | ./lab reset p3
+This deletes every network namespace in fzv-linux-networking-zero-walk3-lab, then rebuilds what p0, p1, p2 built.
+Your files in ~/fromzero/.fz/scratch/linux-networking-zero/walk-p3 stay as they are.
+Go on? [y/N] 

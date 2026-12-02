@@ -1,0 +1,23 @@
+$ EXPLAIN_DB=fzv-pg-explain-in-depth-p2 ./explaincheck p2
+
+checking p2
+  PASS docker is installed
+  PASS a container named fzv-pg-explain-in-depth-p2 exists
+  PASS fzv-pg-explain-in-depth-p2 is running
+  PASS Postgres in it answers, and a database named shop exists
+  FAIL the backlog is shipped: 211 pending orders left (59606)
+       UPDATE orders SET status = 'shipped' WHERE status = 'pending' AND created_at < '2026-12-20';  (task 1)
+  PASS orders has fresh statistics (0 rows changed since the last ANALYZE)
+  FAIL the pending orders with their emails: a Nested Loop over the index, not a Bitmap scan and a Hash Join
+       EXPLAIN SELECT o.id, o.created_at, c.email FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'pending';  (still a Hash Join? VACUUM ANALYZE orders;)
+  FAIL customers have cities: 8,333 in Berlin (no city column)
+       docker exec explain-db psql -U postgres -d shop -f /sql/cities.sql  (task 2)
+  FAIL extended statistics of kind dependencies on customers (country, city)
+       CREATE STATISTICS customers_country_city_stats (dependencies) ON country, city FROM customers;
+  FAIL and ANALYZE has filled them
+       ANALYZE customers;
+  FAIL the planner now expects about 8,333 Berlin customers (None)
+       EXPLAIN SELECT * FROM customers WHERE country = 'DE' AND city = 'Berlin';
+  PASS work_mem is still 4MB for everyone else (4MB)
+
+6/12 passed

@@ -1,0 +1,4 @@
+$ cat sink/auto-*.txt | wc -l
+12019
+$ cut -d' ' -f1 sink/auto-*.txt | sort -u | wc -l
+12000

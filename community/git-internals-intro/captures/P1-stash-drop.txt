@@ -1,0 +1,2 @@
+$ git stash drop
+Dropped refs/stash@{0} (a017ee4dd5858879a25d79f0228c05b37bf9c614)

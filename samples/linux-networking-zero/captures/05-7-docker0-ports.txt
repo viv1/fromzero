@@ -1,0 +1,2 @@
+$ ip -br link show master docker0
+vethbc0bbc6@if2  UP             4e:17:e1:f8:8f:1a <BROADCAST,MULTICAST,UP,LOWER_UP> 

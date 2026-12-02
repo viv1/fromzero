@@ -1,0 +1,249 @@
+$ LOG=info NAME=pi-1-m1 timeout -s INT 60 ./run-ts Committer.java pi-1 m1 after /work/pi-1-m1.out work.ms=30 max.poll.interval.ms=10000 auto.offset.reset=earliest 
+03:44:59.899 [main] INFO org.apache.kafka.common.config.AbstractConfig - ConsumerConfig values: 
+	allow.auto.create.topics = true
+	auto.commit.interval.ms = 5000
+	auto.offset.reset = earliest
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [kcg-1:9092, kcg-2:9092, kcg-3:9092]
+	check.crcs = true
+	client.dns.lookup = use_all_dns_ips
+	client.id = m1
+	client.rack = 
+	config.providers = []
+	connections.max.idle.ms = 540000
+	default.api.timeout.ms = 60000
+	enable.auto.commit = false
+	enable.metrics.push = true
+	exclude.internal.topics = true
+	fetch.max.bytes = 52428800
+	fetch.max.wait.ms = 500
+	fetch.min.bytes = 1
+	group.id = pi-1
+	group.instance.id = null
+	group.protocol = classic
+	group.remote.assignor = null
+	heartbeat.interval.ms = 3000
+	interceptor.classes = []
+	internal.throw.on.fetch.stable.offset.unsupported = false
+	isolation.level = read_uncommitted
+	key.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+	max.partition.fetch.bytes = 1048576
+	max.poll.interval.ms = 10000
+	max.poll.records = 500
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	session.timeout.ms = 45000
+	share.acknowledgement.mode = implicit
+	share.acquire.mode = BATCH_OPTIMIZED
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	value.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+
+03:44:59.958 [main] INFO org.apache.kafka.common.telemetry.internals.KafkaMetricsCollector - initializing Kafka metrics collector
+03:45:00.285 [main] INFO org.apache.kafka.clients.consumer.internals.ClassicKafkaConsumer - [Consumer clientId=m1, groupId=pi-1] 
+****************************************************************
+* The consumer rebalance protocol (KIP-848) is production-ready!
+* Set the consumer configuration group.protocol=consumer to try it out.
+* See https://kafka.apache.org/documentation/#consumer_rebalance_protocol
+****************************************************************
+03:45:00.327 [main] INFO org.apache.kafka.common.utils.internals.AppInfoParser - Kafka version: 4.4.0
+03:45:00.328 [main] INFO org.apache.kafka.common.utils.internals.AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+03:45:00.328 [main] INFO org.apache.kafka.common.utils.internals.AppInfoParser - Kafka startTimeMs: 1796010300323
+03:45:00.335 [main] INFO org.apache.kafka.clients.consumer.internals.ClassicKafkaConsumer - [Consumer clientId=m1, groupId=pi-1] Subscribed to topic(s): orders
+03:45:00.836 [main] INFO org.apache.kafka.clients.Metadata - [Consumer clientId=m1, groupId=pi-1] Cluster ID: myPFqhtHRHKBYqpvMr9MrA
+03:45:00.848 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=m1, groupId=pi-1] Discovered group coordinator kcg-3:9092 (id: +3 rack: null isFenced: false)
+03:45:00.853 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=m1, groupId=pi-1] (Re-)joining group
+03:45:00.876 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=m1, groupId=pi-1] Request joining group due to: need to re-join with the given member-id: m1-bbd87a92-9692-48dd-b862-d8b49c189bf8
+03:45:00.879 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=m1, groupId=pi-1] (Re-)joining group
+03:45:01.028 m1 processed 0
+03:45:02.038 m1 processed 0
+03:45:03.043 m1 processed 0
+03:45:03.888 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=m1, groupId=pi-1] Successfully joined group with generation Generation{generationId=4, memberId='m1-bbd87a92-9692-48dd-b862-d8b49c189bf8', protocol='range'}
+03:45:03.902 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=m1, groupId=pi-1] Finished assignment for group at generation 4: {m1-bbd87a92-9692-48dd-b862-d8b49c189bf8=Assignment(partitions=[orders-0, orders-1, orders-2, orders-3, orders-4, orders-5])}
+03:45:03.911 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=m1, groupId=pi-1] Successfully synced group in generation Generation{generationId=4, memberId='m1-bbd87a92-9692-48dd-b862-d8b49c189bf8', protocol='range'}
+03:45:03.911 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=m1, groupId=pi-1] Notifying assignor about the new Assignment(partitions=[orders-0, orders-1, orders-2, orders-3, orders-4, orders-5])
+03:45:03.913 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerRebalanceListenerInvoker - [Consumer clientId=m1, groupId=pi-1] Adding newly assigned partitions: [orders-0, orders-1, orders-2, orders-3, orders-4, orders-5]
+03:45:03.923 m1 assigned [0, 1, 2, 3, 4, 5]  committed {0=10000, 1=10000, 2=10000, 3=10000, 4=10000, 5=10000}
+03:45:03.936 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerUtils - Setting offset for partition orders-0 to the committed offset FetchPosition{offset=10000, offsetEpoch=Optional[0], currentLeader=LeaderAndEpoch{leader=Optional[kcg-3:9092 (id: 3 rack: null isFenced: false)], epoch=0}}
+03:45:03.936 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerUtils - Setting offset for partition orders-1 to the committed offset FetchPosition{offset=10000, offsetEpoch=Optional[0], currentLeader=LeaderAndEpoch{leader=Optional[kcg-1:9092 (id: 1 rack: null isFenced: false)], epoch=0}}
+03:45:03.936 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerUtils - Setting offset for partition orders-2 to the committed offset FetchPosition{offset=10000, offsetEpoch=Optional[0], currentLeader=LeaderAndEpoch{leader=Optional[kcg-2:9092 (id: 2 rack: null isFenced: false)], epoch=0}}
+03:45:03.936 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerUtils - Setting offset for partition orders-3 to the committed offset FetchPosition{offset=10000, offsetEpoch=Optional[0], currentLeader=LeaderAndEpoch{leader=Optional[kcg-3:9092 (id: 3 rack: null isFenced: false)], epoch=0}}
+03:45:03.936 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerUtils - Setting offset for partition orders-4 to the committed offset FetchPosition{offset=10000, offsetEpoch=Optional[0], currentLeader=LeaderAndEpoch{leader=Optional[kcg-2:9092 (id: 2 rack: null isFenced: false)], epoch=0}}
+03:45:03.937 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerUtils - Setting offset for partition orders-5 to the committed offset FetchPosition{offset=10000, offsetEpoch=Optional[0], currentLeader=LeaderAndEpoch{leader=Optional[kcg-1:9092 (id: 1 rack: null isFenced: false)], epoch=0}}
+03:45:04.053 m1 processed 0
+03:45:05.063 m1 processed 0
+03:45:06.071 m1 processed 0
+03:45:07.087 m1 processed 0
+03:45:08.006 m1 processed 0
+03:45:09.014 m1 processed 0
+03:45:09.889 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=m1, groupId=pi-1] Request joining group due to: group is already rebalancing
+03:45:09.890 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerRebalanceListenerInvoker - [Consumer clientId=m1, groupId=pi-1] Revoke previously assigned partitions [orders-0, orders-1, orders-2, orders-3, orders-4, orders-5]
+03:45:09.891 m1 revoked  [0, 1, 2, 3, 4, 5]
+03:45:09.891 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=m1, groupId=pi-1] (Re-)joining group
+03:45:09.902 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=m1, groupId=pi-1] Successfully joined group with generation Generation{generationId=5, memberId='m1-bbd87a92-9692-48dd-b862-d8b49c189bf8', protocol='range'}
+03:45:09.903 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=m1, groupId=pi-1] Finished assignment for group at generation 5: {m1-bbd87a92-9692-48dd-b862-d8b49c189bf8=Assignment(partitions=[orders-0, orders-1, orders-2]), m2-46ac55bb-656e-4726-b76f-ae8fce4e39cb=Assignment(partitions=[orders-3, orders-4, orders-5])}
+03:45:09.914 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=m1, groupId=pi-1] Successfully synced group in generation Generation{generationId=5, memberId='m1-bbd87a92-9692-48dd-b862-d8b49c189bf8', protocol='range'}
+03:45:09.914 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=m1, groupId=pi-1] Notifying assignor about the new Assignment(partitions=[orders-0, orders-1, orders-2])
+03:45:09.914 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerRebalanceListenerInvoker - [Consumer clientId=m1, groupId=pi-1] Adding newly assigned partitions: [orders-0, orders-1, orders-2]
+03:45:09.916 m1 assigned [0, 1, 2]  committed {0=10000, 1=10000, 2=10000}
+03:45:09.920 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerUtils - Setting offset for partition orders-0 to the committed offset FetchPosition{offset=10000, offsetEpoch=Optional[0], currentLeader=LeaderAndEpoch{leader=Optional[kcg-3:9092 (id: 3 rack: null isFenced: false)], epoch=0}}
+03:45:09.921 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerUtils - Setting offset for partition orders-1 to the committed offset FetchPosition{offset=10000, offsetEpoch=Optional[0], currentLeader=LeaderAndEpoch{leader=Optional[kcg-1:9092 (id: 1 rack: null isFenced: false)], epoch=0}}
+03:45:09.921 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerUtils - Setting offset for partition orders-2 to the committed offset FetchPosition{offset=10000, offsetEpoch=Optional[0], currentLeader=LeaderAndEpoch{leader=Optional[kcg-2:9092 (id: 2 rack: null isFenced: false)], epoch=0}}
+03:45:10.023 m1 processed 0
+03:45:11.030 m1 processed 0
+03:45:12.036 m1 processed 0
+03:45:13.044 m1 processed 0
+03:45:14.050 m1 processed 0
+03:45:15.057 m1 processed 0
+03:45:16.063 m1 processed 0
+03:45:17.070 m1 processed 0
+03:45:18.078 m1 processed 0
+03:45:19.083 m1 processed 0
+03:45:20.090 m1 processed 0
+03:45:21.098 m1 processed 0
+03:45:22.003 m1 processed 0
+03:45:23.010 m1 processed 0
+03:45:24.016 m1 processed 0
+03:45:25.021 m1 processed 0
+03:45:26.029 m1 processed 0
+03:45:27.034 m1 processed 0
+03:45:28.039 m1 processed 0
+03:45:29.044 m1 processed 0
+03:45:30.051 m1 processed 0
+03:45:31.055 m1 processed 0
+03:45:32.058 m1 processed 0
+03:45:33.064 m1 processed 0
+03:45:34.073 m1 processed 0
+03:45:35.077 m1 processed 0
+03:45:36.082 m1 processed 0
+03:45:37.084 m1 processed 0
+03:45:38.088 m1 processed 0
+03:45:39.092 m1 processed 0
+03:45:40.098 m1 processed 0
+03:45:41.006 m1 processed 0
+03:45:42.010 m1 processed 0
+03:45:43.014 m1 processed 0
+03:45:44.018 m1 processed 0
+03:45:45.021 m1 processed 0
+03:45:46.032 m1 processed 0
+03:45:47.038 m1 processed 0
+03:45:48.043 m1 processed 0
+03:45:49.045 m1 processed 0
+03:45:50.050 m1 processed 0
+03:45:51.056 m1 processed 0
+03:45:52.060 m1 processed 0
+03:45:53.063 m1 processed 0
+03:45:54.068 m1 processed 0
+03:45:55.071 m1 processed 0
+03:45:56.083 m1 processed 0
+03:45:57.092 m1 processed 0
+03:45:57.939 m1 revoked  [0, 1, 2]
+03:45:57.938 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=m1, groupId=pi-1] Request joining group due to: group is already rebalancing
+03:45:57.939 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerRebalanceListenerInvoker - [Consumer clientId=m1, groupId=pi-1] Revoke previously assigned partitions [orders-0, orders-1, orders-2]
+03:45:57.939 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=m1, groupId=pi-1] (Re-)joining group
+03:45:57.949 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=m1, groupId=pi-1] Successfully joined group with generation Generation{generationId=6, memberId='m1-bbd87a92-9692-48dd-b862-d8b49c189bf8', protocol='range'}
+03:45:57.952 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=m1, groupId=pi-1] Finished assignment for group at generation 6: {m1-bbd87a92-9692-48dd-b862-d8b49c189bf8=Assignment(partitions=[orders-0, orders-1, orders-2, orders-3, orders-4, orders-5])}
+03:45:57.963 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=m1, groupId=pi-1] Successfully synced group in generation Generation{generationId=6, memberId='m1-bbd87a92-9692-48dd-b862-d8b49c189bf8', protocol='range'}
+03:45:57.969 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=m1, groupId=pi-1] Notifying assignor about the new Assignment(partitions=[orders-0, orders-1, orders-2, orders-3, orders-4, orders-5])
+03:45:57.969 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerRebalanceListenerInvoker - [Consumer clientId=m1, groupId=pi-1] Adding newly assigned partitions: [orders-0, orders-1, orders-2, orders-3, orders-4, orders-5]
+03:45:57.973 m1 assigned [0, 1, 2, 3, 4, 5]  committed {0=10000, 1=10000, 2=10000, 3=10000, 4=10000, 5=10000}
+03:45:57.977 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerUtils - Setting offset for partition orders-0 to the committed offset FetchPosition{offset=10000, offsetEpoch=Optional[0], currentLeader=LeaderAndEpoch{leader=Optional[kcg-3:9092 (id: 3 rack: null isFenced: false)], epoch=0}}
+03:45:57.978 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerUtils - Setting offset for partition orders-1 to the committed offset FetchPosition{offset=10000, offsetEpoch=Optional[0], currentLeader=LeaderAndEpoch{leader=Optional[kcg-1:9092 (id: 1 rack: null isFenced: false)], epoch=0}}
+03:45:57.979 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerUtils - Setting offset for partition orders-2 to the committed offset FetchPosition{offset=10000, offsetEpoch=Optional[0], currentLeader=LeaderAndEpoch{leader=Optional[kcg-2:9092 (id: 2 rack: null isFenced: false)], epoch=0}}
+03:45:57.980 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerUtils - Setting offset for partition orders-3 to the committed offset FetchPosition{offset=10000, offsetEpoch=Optional[0], currentLeader=LeaderAndEpoch{leader=Optional[kcg-3:9092 (id: 3 rack: null isFenced: false)], epoch=0}}
+03:45:57.981 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerUtils - Setting offset for partition orders-4 to the committed offset FetchPosition{offset=10000, offsetEpoch=Optional[0], currentLeader=LeaderAndEpoch{leader=Optional[kcg-2:9092 (id: 2 rack: null isFenced: false)], epoch=0}}
+03:45:57.981 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerUtils - Setting offset for partition orders-5 to the committed offset FetchPosition{offset=10000, offsetEpoch=Optional[0], currentLeader=LeaderAndEpoch{leader=Optional[kcg-1:9092 (id: 1 rack: null isFenced: false)], epoch=0}}
+03:45:58.101 m1 processed 0
+03:45:58.188 m1 leaving the group
+03:45:58.208 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerRebalanceListenerInvoker - [Consumer clientId=m1, groupId=pi-1] Revoke previously assigned partitions [orders-0, orders-1, orders-2, orders-3, orders-4, orders-5]
+03:45:58.212 m1 revoked  [0, 1, 2, 3, 4, 5]
+03:45:58.215 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=m1, groupId=pi-1] Member m1-bbd87a92-9692-48dd-b862-d8b49c189bf8 sending LeaveGroup request to coordinator kcg-3:9092 (id: +3 rack: null isFenced: false) due to the consumer is being closed
+03:45:58.217 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=m1, groupId=pi-1] Resetting generation and member id due to: consumer pro-actively leaving the group
+03:45:58.223 [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=m1, groupId=pi-1] Request joining group due to: consumer pro-actively leaving the group
+03:45:58.278 [main] INFO org.apache.kafka.common.metrics.Metrics - Metrics scheduler closed
+03:45:58.280 [main] INFO org.apache.kafka.common.metrics.Metrics - Closing reporter org.apache.kafka.common.metrics.JmxReporter
+03:45:58.280 [main] INFO org.apache.kafka.common.metrics.Metrics - Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+03:45:58.280 [main] INFO org.apache.kafka.common.metrics.Metrics - Metrics reporters closed
+03:45:58.316 [main] INFO org.apache.kafka.common.utils.internals.AppInfoParser - App info kafka.consumer for m1 unregistered

@@ -1,0 +1,44 @@
+$ git reflog --date=iso
+3411c6e HEAD@{2026-01-01 10:00:00 +0000}: commit: three
+785785b HEAD@{2026-01-01 10:00:00 +0000}: commit: two
+e7488a1 HEAD@{2026-01-01 10:00:00 +0000}: commit (initial): one
+$ git reflog expire --dry-run --expire=now --all; echo "exit $?"
+exit 0
+$ git reflog expire --dry-run --expire-unreachable=now --all -v; echo "exit $?"
+error: unknown switch `v'
+usage: git reflog expire [--expire=<time>] [--expire-unreachable=<time>]
+                         [--rewrite] [--updateref] [--stale-fix]
+                         [--dry-run | -n] [--verbose] [--all [--single-worktree] | <refs>...]
+
+    --dry-run             do not actually prune any entries
+    --rewrite             rewrite the old SHA1 with the new SHA1 of the entry that now precedes it
+    --updateref           update the reference to the value of the top reflog entry
+    --verbose             print extra information on screen
+    --expire <timestamp>  prune entries older than the specified time
+    --expire-unreachable <timestamp>
+                          prune entries older than <time> that are not reachable from the current tip of the branch
+    --stale-fix           prune any reflog entries that point to broken commits
+    --all                 process the reflogs of all references
+    -, --single-worktree
+                          limits processing to reflogs from the current worktree only
+
+exit 129
+$ git reflog expire --dry-run --expire=now --all -v; echo "exit $?"
+error: unknown switch `v'
+usage: git reflog expire [--expire=<time>] [--expire-unreachable=<time>]
+                         [--rewrite] [--updateref] [--stale-fix]
+                         [--dry-run | -n] [--verbose] [--all [--single-worktree] | <refs>...]
+
+    --dry-run             do not actually prune any entries
+    --rewrite             rewrite the old SHA1 with the new SHA1 of the entry that now precedes it
+    --updateref           update the reference to the value of the top reflog entry
+    --verbose             print extra information on screen
+    --expire <timestamp>  prune entries older than the specified time
+    --expire-unreachable <timestamp>
+                          prune entries older than <time> that are not reachable from the current tip of the branch
+    --stale-fix           prune any reflog entries that point to broken commits
+    --all                 process the reflogs of all references
+    -, --single-worktree
+                          limits processing to reflogs from the current worktree only
+
+exit 129

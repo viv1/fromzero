@@ -1,0 +1,2 @@
+$ timeout 5 python3 -c "from bug_lo_mid import search; print(search([1, 3], 5))"; echo "exit $?"
+exit 124

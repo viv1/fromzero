@@ -1,0 +1,10 @@
+$ REDIS_ADDR=localhost:6393 go run .   (stopped with Ctrl-C after 3 s)
+acknowledged 100
+acknowledged 200
+acknowledged 300
+$ docker exec fzv-redis-persistence-deep-s redis-cli GET writes
+377
+$ docker restart fzv-redis-persistence-deep-s
+fzv-redis-persistence-deep-s
+$ docker exec fzv-redis-persistence-deep-s redis-cli GET writes
+

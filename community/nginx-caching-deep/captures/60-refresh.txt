@@ -1,0 +1,17 @@
+$ ~/fromzero/my-guides/nginx-caching-deep/tools/measure/scripts/l5-refresh.sh rf1
+--- request 
+HTTP/1.1 200 OK
+X-Cache-Status: MISS
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 9427, "made_at": "10:47:20"}
+--- request 
+HTTP/1.1 200 OK
+X-Cache-Status: HIT
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 9427, "made_at": "10:47:20"}
+--- request with X-Refresh: 1
+HTTP/1.1 200 OK
+X-Cache-Status: BYPASS
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 9428, "made_at": "10:47:20"}
+--- request 
+HTTP/1.1 200 OK
+X-Cache-Status: HIT
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 9428, "made_at": "10:47:20"}

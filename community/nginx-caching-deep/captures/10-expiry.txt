@@ -1,0 +1,42 @@
+$ sh tools/measure/scripts/e4.sh
+$ curl -si http://localhost:18088/products/82
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 09:50:31 GMT
+Content-Type: application/json
+Content-Length: 64
+Connection: keep-alive
+X-Cache-Status: MISS
+
+{"path": "/products/82", "answer": 3093, "made_at": "09:50:31"}
+$ curl -si http://localhost:18088/products/82
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 09:50:31 GMT
+Content-Type: application/json
+Content-Length: 64
+Connection: keep-alive
+X-Cache-Status: HIT
+
+{"path": "/products/82", "answer": 3093, "made_at": "09:50:31"}
+(sleep 6)
+$ curl -si http://localhost:18088/products/82
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 09:50:38 GMT
+Content-Type: application/json
+Content-Length: 64
+Connection: keep-alive
+X-Cache-Status: EXPIRED
+
+{"path": "/products/82", "answer": 3094, "made_at": "09:50:38"}
+$ curl -si http://localhost:18088/products/82
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 09:50:38 GMT
+Content-Type: application/json
+Content-Length: 64
+Connection: keep-alive
+X-Cache-Status: HIT
+
+{"path": "/products/82", "answer": 3094, "made_at": "09:50:38"}

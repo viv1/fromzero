@@ -1,0 +1,23 @@
+== AOF: base empty, incr = 5,000,000 SET commands (720 MB); docker kill demo; docker start demo; twice
+1:M 26 Nov 2026 10:42:45.524 * Reading RDB base file on AOF loading...
+1:M 26 Nov 2026 10:42:45.524 * Loading RDB produced by version 8.10.3
+1:M 26 Nov 2026 10:42:45.524 * RDB is base AOF
+1:M 26 Nov 2026 10:42:45.524 * Done loading RDB, keys loaded: 0, keys expired: 0.
+1:M 26 Nov 2026 10:42:45.524 * DB loaded from base file appendonly.aof.1.base.rdb: 0.000 seconds
+1:M 26 Nov 2026 10:42:49.687 * DB loaded from incr file appendonly.aof.1.incr.aof: 4.163 seconds
+1:M 26 Nov 2026 10:42:49.687 * DB loaded from append only file: 4.164 seconds
+1:M 26 Nov 2026 10:42:49.687 * Opening AOF incr file appendonly.aof.1.incr.aof on server start
+1:M 26 Nov 2026 10:42:49.687 * Ready to accept connections tcp
+docker start to first PONG: 4.46 s
+DBSIZE: 3160831
+1:M 26 Nov 2026 10:42:50.237 * Reading RDB base file on AOF loading...
+1:M 26 Nov 2026 10:42:50.237 * Loading RDB produced by version 8.10.3
+1:M 26 Nov 2026 10:42:50.237 * RDB is base AOF
+1:M 26 Nov 2026 10:42:50.237 * Done loading RDB, keys loaded: 0, keys expired: 0.
+1:M 26 Nov 2026 10:42:50.237 * DB loaded from base file appendonly.aof.1.base.rdb: 0.000 seconds
+1:M 26 Nov 2026 10:42:54.091 * DB loaded from incr file appendonly.aof.1.incr.aof: 3.854 seconds
+1:M 26 Nov 2026 10:42:54.091 * DB loaded from append only file: 3.854 seconds
+1:M 26 Nov 2026 10:42:54.091 * Opening AOF incr file appendonly.aof.1.incr.aof on server start
+1:M 26 Nov 2026 10:42:54.091 * Ready to accept connections tcp
+docker start to first PONG: 4.09 s
+DBSIZE: 3160831

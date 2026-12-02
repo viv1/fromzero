@@ -1,0 +1,22 @@
+$ cat report/ppl-*.txt report/answer-*.txt (task 4 solution, -dev none added)
+--- report/ppl-fp16.txt
+0.14.086.260 I Final estimate: PPL = 14.1747 +/- 0.40593
+--- report/ppl-q8_0.txt
+0.08.414.526 I Final estimate: PPL = 14.2517 +/- 0.40913
+--- report/ppl-q4_k_m.txt
+0.15.407.032 I Final estimate: PPL = 14.8644 +/- 0.43109
+--- report/answer-fp16.txt
+
+The sky is blue because it reflects sunlight, which contains colors such as red, orange, yellow, green, blue, and indigo. [end of text]
+
+
+--- report/answer-q8_0.txt
+
+The sky is blue because it reflects sunlight, which contains colors such as red, orange, yellow, green, blue, and indigo. [end of text]
+
+
+--- report/answer-q4_k_m.txt
+
+The sky is blue because it reflects sunlight, which contains all colors of the spectrum. [end of text]
+
+

@@ -1,0 +1,10 @@
+$ docker exec fzv-linux-networking-zero-m7-lab bash -c 'ip netns exec red timeout 6 tcpdump -n -c 4 -i veth-red & sleep 1; ip netns exec red nc -z -w3 10.0.2.2 8080; wait'
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on veth-red, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+16:18:06.752992 IP 10.0.1.2.60338 > 10.0.2.2.8080: Flags [S], seq 3459097919, win 64240, options [mss 1460,sackOK,TS val 1615669471 ecr 0,nop,wscale 7], length 0
+16:18:06.753023 IP 10.0.2.2.8080 > 10.0.1.2.60338: Flags [R.], seq 0, ack 3459097920, win 0, length 0
+16:18:09.083073 IP6 fe80::ecb5:7aff:fe10:4a8a > ff02::2: ICMP6, router solicitation, length 16
+16:18:10.619065 ARP, Request who-has 10.0.1.1 tell 10.0.1.2, length 28
+4 packets captured
+6 packets received by filter
+0 packets dropped by kernel

@@ -1,0 +1,14 @@
+$ docker exec fzv-redis-persistence-deep-l1 sh -c 'for i in $(seq 1 50); do redis-cli SET order:$i paid >/dev/null; done; redis-cli DBSIZE'
+50
+$ docker exec fzv-redis-persistence-deep-l1 redis-cli INFO persistence | grep -E '^rdb_saves|rdb_changes_since_last_save'
+rdb_changes_since_last_save:50
+rdb_saves:0
+rdb_saves_consecutive_failures:0
+$ docker kill fzv-redis-persistence-deep-l1
+fzv-redis-persistence-deep-l1
+$ docker start fzv-redis-persistence-deep-l1
+fzv-redis-persistence-deep-l1
+$ docker exec fzv-redis-persistence-deep-l1 redis-cli DBSIZE
+0
+$ docker exec fzv-redis-persistence-deep-l1 ls -l /data
+total 0

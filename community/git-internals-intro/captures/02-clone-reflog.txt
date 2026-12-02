@@ -1,0 +1,8 @@
+$ git clone -q l2/demo fresh-clone
+$ cd fresh-clone
+$ git reflog
+785c398 HEAD@{0}: clone: from ~/fromzero/.fz/scratch/git-internals-intro/l2/demo
+$ find .git/logs -type f
+.git/logs/HEAD
+.git/logs/refs/heads/main
+.git/logs/refs/remotes/origin/HEAD

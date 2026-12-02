@@ -1,0 +1,27 @@
+$ for i in $(seq 13); do curl -si http://localhost:18591/account | grep -E 'X-Cache|path'; sleep 3.7; done
+X-Cache-Status: UPDATING
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 7}
+X-Cache-Status: STALE
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 7}
+X-Cache-Status: STALE
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 7}
+X-Cache-Status: STALE
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 7}
+X-Cache-Status: STALE
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 7}
+X-Cache-Status: STALE
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 7}
+X-Cache-Status: STALE
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 7}
+X-Cache-Status: STALE
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 7}
+X-Cache-Status: STALE
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 7}
+X-Cache-Status: STALE
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 7}
+X-Cache-Status: STALE
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 7}
+X-Cache-Status: STALE
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 7}
+X-Cache-Status: STALE
+{"path": "/account", "host": "localhost", "user": "alice", "answer": 7}

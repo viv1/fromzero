@@ -1,0 +1,7 @@
+$ ./lab setup p0
+  ✓ macOS on Apple Silicon (arm64)
+  ✓ llama.cpp 1.1.0-dev (build 12774) is already in llama/: kept as it is
+  models/qwen2.5-0.5b-instruct-fp16.gguf is already there: checking its SHA-256 (a few seconds)
+  ✓ models/qwen2.5-0.5b-instruct-fp16.gguf: 1.27 GB, checksum matches, kept as it is
+
+ready for p0. Next: task 2, then ./lab check p0

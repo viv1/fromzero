@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What happens when you press Enter</title><link rel="stylesheet" href="../_shared/stage.css"></head>
+<body><div id="stage"></div><script src="../_shared/stage.js"></script><script>
+const tok = (id, i, label, tone) => ({ id, kind: "container", x: 40 + i * 96, y: 120, w: 88, h: 34, label, tone: tone || "#58a6ff" });
+Stage.run({
+  title: "What happens when you press Enter",
+  w: 960, h: 500,
+  steps: [
+    { caption: "You type a question into a chat assistant and press Enter.",
+      add: [{ id: "you", kind: "actor", x: 40, y: 20, w: 80, h: 80, label: "you", tone: "user" },
+            { id: "q", kind: "obj", x: 150, y: 30, w: 400, h: 56, label: "your message", tone: "cm", lines: ["What is the capital of France?"] }] },
+    { caption: "Before the model sees it, it's wrapped in a chat template and cut into <b>36 tokens</b>: numbered pieces of text.",
+      add: [tok("k1", 0, "<|im_start|>"), tok("k2", 1, "system"), tok("k3", 2, "…"), tok("k4", 3, "␣France"), tok("k5", 4, "?"),
+            tok("k6", 5, "<|im_end|>"), tok("k7", 6, "…"), tok("k8", 7, "assistant"),
+            { id: "n36", kind: "text", x: 820, y: 142, label: "36 tokens", cls: "head" }],
+      flows: [{ from: "q", to: "k4", n: 3, color: "cm" }] },
+    { caption: "The model, 630 million fixed numbers, runs once over them and gives a probability to <b>each of 151,936 possible next tokens</b>. One is picked.",
+      add: [{ id: "m", kind: "node", x: 40, y: 200, w: 300, h: 90, label: "the model", sub: "one pass → 151,936 scores", tone: "plane" },
+            { id: "pick", kind: "svc", x: 400, y: 215, w: 220, h: 56, label: "picked: The", sub: "one token", tone: "ok" },
+            { id: "a", kind: "arrow", from: "m", to: "pick" }],
+      flows: [{ from: "k8", to: "m", n: 2, color: "#58a6ff" }] },
+    { caption: "The token is appended and the model runs again, once per token, until it picks its end token. Your answer, <code>The capital of France is Paris.</code>, took <b>8 passes</b>.",
+      add: [{ id: "ans", kind: "obj", x: 40, y: 330, w: 580, h: 56, label: "the reply, one token per pass", tone: "ok", lines: ["The · capital · of · France · is · Paris · . · <|im_end|>"] }],
+      flows: [{ from: "pick", to: "ans", n: 2, color: "ok" }] },
+  ],
+});
+</script></body></html>

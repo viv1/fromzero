@@ -1,0 +1,8 @@
+$ python3 ctrlc.py
+--- sending Ctrl-C (\x03) to the pty at +6.0 s
+--- pty output (2 bytes), CR shown as \r:
+^C
+--- ./kafka client exited: yes, status 33280
+--- docker exec broker-1 pgrep -fa 'throughput 50': exit 1
+(no process)
+--- RESULT: ProducerPerformance with --throughput 50 still runs in broker 1: NO

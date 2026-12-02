@@ -1,0 +1,3 @@
+$ docker run --rm --entrypoint grep postgres:19.0 -n listen_addresses /usr/local/bin/docker-entrypoint.sh
+297:	set -- "$@" -c listen_addresses='' -p "${PGPORT:-5432}"
+[exit 0]

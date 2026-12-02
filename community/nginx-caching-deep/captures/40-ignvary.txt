@@ -1,0 +1,25 @@
+$ bash tools/measure/scripts/l3-ignvary.sh
+$ curl -si -H 'Accept-Language: en' 'http://localhost:18093/ignvary/account?case=ignvary&ms=10&h=Vary:Accept-Language'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:46 GMT
+Content-Type: application/json
+Content-Length: 99
+Connection: keep-alive
+Vary: Accept-Language
+X-Cache-Status: MISS
+
+{"user": "nobody", "host": "cache-origin:9000", "lang": "en", "answer": 74, "made_at": "10:39:46"}
+
+$ curl -si -H 'Accept-Language: de' 'http://localhost:18093/ignvary/account?case=ignvary&ms=10&h=Vary:Accept-Language'
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Mon, 30 Nov 2026 10:39:46 GMT
+Content-Type: application/json
+Content-Length: 99
+Connection: keep-alive
+Vary: Accept-Language
+X-Cache-Status: HIT
+
+{"user": "nobody", "host": "cache-origin:9000", "lang": "en", "answer": 74, "made_at": "10:39:46"}
+

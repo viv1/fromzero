@@ -1,0 +1,5 @@
+$ git update-ref refs/heads/main 4da4bb4596cd561148e5968c480d438d47c1f608
+$ git log --oneline
+4da4bb4 Built by hand
+$ git status --short
+ D greeting.txt

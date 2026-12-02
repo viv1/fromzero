@@ -1,0 +1,5 @@
+$ echo n | KCG_PREFIX=fzv-kafka-consumer-groups-deep-walk1 ./lab reset p1
+This removes this course's brokers (fzv-kafka-consumer-groups-deep-walk1-1, fzv-kafka-consumer-groups-deep-walk1-2, fzv-kafka-consumer-groups-deep-walk1-3), their volumes (every topic and group in them) and the network fzv-kafka-consumer-groups-deep-walk1-net, then starts them again.
+Your files in ~/fromzero/.fz/scratch/kafka-consumer-groups-deep/walk-p1/ws stay as they are.
+Go on? [y/N] Nothing was changed (./lab reset p1 --yes skips the question).
+[exit 1]

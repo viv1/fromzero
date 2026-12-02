@@ -1,0 +1,8 @@
+author = "the fromzero project"
+language = "shell"
+licence = "CC-BY-4.0"
+tested = ["Ubuntu 26.04.1 LTS (ubuntu:26.04 image)", "iproute2 6.19.0", "iptables 1.8.11 (nf_tables)", "nftables 1.1.6", "tcpdump 4.99.6", "curl 8.18.0", "Docker Engine 29.1.3"]
+machine = "Ubuntu 22.04.4 LTS host (Linux 6.8), 4-core Arm Neoverse-N1 (aarch64), 23 GB RAM; Docker Engine 29.1.3"
+date = "2026-11-27"
+shape = "full course"
+starting_point = "new to it"

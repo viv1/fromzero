@@ -1,0 +1,20 @@
+$ ./lab
+lab: the lab script for "Binary Search: a Quick Intro".
+
+  ./lab                 the practicals, and what each one needs
+  ./lab setup pN        checks what pN needs that isn't its topic (here: your Python); one line per step
+  ./lab check pN        checks your work for pN; only reads, never changes your files
+  ./lab reset pN        a clean start at pN: moves your files of this course into a new folder before-reset-<date>/
+                        (nothing is deleted), and writes the solutions of the practicals before pN, as their pages
+                        give them
+  ./lab update          get the newest copy of this script
+
+  check p0     search() in bsearch.py, and your rounds.py
+
+Run it in ~/binary-search-intro, next to your bsearch.py. check imports your bsearch.py and calls search() in a
+separate process with a 10-second limit, so an endless loop is reported instead of hanging your terminal.
+Every command setup, reset and update run, with its whole output, goes to lab.log next to this script; add -v to
+see them as they run (./lab reset p0 -v).
+Your book opens at another address than http://localhost:8800? LAB_BOOK=http://<address> ./lab ...
+
+  p0   setup · check · reset

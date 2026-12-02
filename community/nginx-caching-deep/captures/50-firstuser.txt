@@ -1,0 +1,28 @@
+$ bash tools/measure/scripts/l4-firstuser.sh 1
+== /plain/
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/plain/x?case=firstplain161414r1
+code=200 status=MISS time=0.505870
+# copy expired; first user:
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/plain/x?case=firstplain161414r1
+code=200 status=EXPIRED time=0.504281
+# 1 s later:
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/plain/x?case=firstplain161414r1
+code=200 status=HIT time=0.001635
+== /upd/
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/upd/x?case=firstupd161414r1
+code=200 status=MISS time=0.504089
+# copy expired; first user:
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/upd/x?case=firstupd161414r1
+code=200 status=EXPIRED time=0.504549
+# 1 s later:
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/upd/x?case=firstupd161414r1
+code=200 status=HIT time=0.001508
+== /bg/
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/bg/x?case=firstbg161414r1
+code=200 status=MISS time=0.504248
+# copy expired; first user:
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/bg/x?case=firstbg161414r1
+code=200 status=STALE time=0.002277
+# 1 s later:
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' http://127.0.0.1:18094/bg/x?case=firstbg161414r1
+code=200 status=HIT time=0.002453

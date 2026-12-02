@@ -1,0 +1,4 @@
+$ echo n | ./lab reset p2
+This removes the container fzv-nginx-caching-deep-final2-ngx, the container fzv-nginx-caching-deep-final2-api, the network fzv-nginx-caching-deep-final2-net (nginx's cache goes with its container).
+Your files in ~/fromzero/.fz/scratch/nginx-caching-deep/final-p2/capstone move into a new folder before-reset-<date>/; nothing is deleted.
+Go on? [y/N] 

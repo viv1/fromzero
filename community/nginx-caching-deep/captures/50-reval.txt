@@ -1,0 +1,48 @@
+$ bash tools/measure/scripts/l4-reval.sh 1
+== /reval/ etag=v1, origin does the work first (500 ms)
+$ curl -s -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' 'http://127.0.0.1:18094/reval/x?etag=v1&case=rv162043r1'
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 1, "made_at": "10:50:43"}
+code=200 status=MISS time=0.504927
+$ curl -s -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' 'http://127.0.0.1:18094/reval/x?etag=v1&case=rv162043r1'
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 1, "made_at": "10:50:43"}
+code=200 status=REVALIDATED time=0.503572
+$ docker logs fzv-nginx-caching-deep-m4-origin 2>&1 | grep -E 'case=rv162043r1[ &]' | sed 's/^[0-9/]* [0-9:]* //'
+answer 1: 200 GET /reval/x?etag=v1&case=rv162043r1 user=nobody host=cache-origin:9000 inm=""
+answer 2: 200 GET /reval/x?etag=v1&case=rv162043r1 user=nobody host=cache-origin:9000 inm="\"v1\""
+== /reval/ etag=v1 cheap=1
+$ curl -s -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' 'http://127.0.0.1:18094/reval/x?etag=v1&cheap=1&case=rvc162043r1'
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 3, "made_at": "10:50:47"}
+code=200 status=MISS time=0.504933
+$ curl -s -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' 'http://127.0.0.1:18094/reval/x?etag=v1&cheap=1&case=rvc162043r1'
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 3, "made_at": "10:50:47"}
+code=200 status=REVALIDATED time=0.003008
+# at once:
+$ curl -s -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' 'http://127.0.0.1:18094/reval/x?etag=v1&cheap=1&case=rvc162043r1'
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 3, "made_at": "10:50:47"}
+code=200 status=HIT time=0.001658
+# 3 s later:
+$ curl -s -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' 'http://127.0.0.1:18094/reval/x?etag=v1&cheap=1&case=rvc162043r1'
+{"user": "nobody", "host": "cache-origin:9000", "lang": "", "answer": 3, "made_at": "10:50:47"}
+code=200 status=REVALIDATED time=0.004016
+$ docker logs fzv-nginx-caching-deep-m4-origin 2>&1 | grep -E 'case=rvc162043r1[ &]' | sed 's/^[0-9/]* [0-9:]* //'
+answer 3: 200 GET /reval/x?etag=v1&cheap=1&case=rvc162043r1 user=nobody host=cache-origin:9000 inm=""
+304 at once: GET /reval/x?etag=v1&cheap=1&case=rvc162043r1 inm="\"v1\""
+304 at once: GET /reval/x?etag=v1&cheap=1&case=rvc162043r1 inm="\"v1\""
+== /plain/ etag=v1 (no proxy_cache_revalidate)
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' 'http://127.0.0.1:18094/plain/x?etag=v1&case=rvp162043r1'
+code=200 status=MISS time=0.504191
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' 'http://127.0.0.1:18094/plain/x?etag=v1&case=rvp162043r1'
+code=200 status=EXPIRED time=0.504315
+$ docker logs fzv-nginx-caching-deep-m4-origin 2>&1 | grep -E 'case=rvp162043r1[ &]' | sed 's/^[0-9/]* [0-9:]* //'
+answer 4: 200 GET /plain/x?etag=v1&case=rvp162043r1 user=nobody host=cache-origin:9000 inm=""
+answer 5: 200 GET /plain/x?etag=v1&case=rvp162043r1 user=nobody host=cache-origin:9000 inm=""
+== client sends If-None-Match
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' 'http://127.0.0.1:18094/reval/x?etag=v1&case=rvh162043r1'
+code=200 status=MISS time=0.504342
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' -H 'If-None-Match: "v1"' 'http://127.0.0.1:18094/reval/x?etag=v1&case=rvh162043r1'
+code=304 status=HIT time=0.001448
+# MISS at /plain/ with the header:
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' -H 'If-None-Match: "v1"' 'http://127.0.0.1:18094/plain/x?etag=v1&case=rvm162043r1'
+code=304 status=MISS time=0.504491
+$ docker logs fzv-nginx-caching-deep-m4-origin 2>&1 | grep -E 'case=rvm162043r1[ &]' | sed 's/^[0-9/]* [0-9:]* //'
+answer 7: 200 GET /plain/x?etag=v1&case=rvm162043r1 user=nobody host=cache-origin:9000 inm=""

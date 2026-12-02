@@ -1,0 +1,17 @@
+$ docker exec fzv-pg-explain-in-depth-p1 psql -U postgres -d shop -c "EXPLAIN ANALYZE SELECT * FROM orders WHERE status = 'cancelled'"
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on orders  (cost=508.58..18182.99 rows=18600 width=37) (actual time=10.966..54.187 rows=19915.00 loops=1)
+   Recheck Cond: (status = 'cancelled'::text)
+   Heap Blocks: exact=11673
+   Buffers: shared hit=11774
+   ->  Bitmap Index Scan on orders_status_created_at_idx  (cost=0.00..503.93 rows=18600 width=0) (actual time=6.602..6.602 rows=19915.00 loops=1)
+         Index Cond: (status = 'cancelled'::text)
+         Index Searches: 1
+         Buffers: shared hit=101
+ Planning:
+   Buffers: shared hit=114
+ Planning Time: 1.164 ms
+ Execution Time: 56.705 ms
+(12 rows)
+

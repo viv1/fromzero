@@ -1,0 +1,20 @@
+$ bash tools/measure/scripts/l4-staleheaders.sh 1
+== stale-while-revalidate=30, no use_stale in /plain/
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' 'http://127.0.0.1:18094/plain/x?case=swr162031r1&h=Cache-Control:max-age=2%2C%20stale-while-revalidate=30'
+code=200 status=MISS time=0.504268
+$ docker exec fzv-nginx-caching-deep-m4-origin wget -qO- 'http://127.0.0.1:9000/ctl?ms=2000'
+code 0 ms 2000
+$ two curls at once
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' 'http://127.0.0.1:18094/plain/x?case=swr162031r1&h=Cache-Control:max-age=2%2C%20stale-while-revalidate=30'
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' 'http://127.0.0.1:18094/plain/x?case=swr162031r1&h=Cache-Control:max-age=2%2C%20stale-while-revalidate=30'
+code=200 status=UPDATING time=0.001590
+code=200 status=EXPIRED time=2.004642
+$ docker exec fzv-nginx-caching-deep-m4-origin wget -qO- 'http://127.0.0.1:9000/ctl'
+code 0 ms 0
+== stale-if-error=60, origin down
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' 'http://127.0.0.1:18094/plain/x?case=sie162031r1&h=Cache-Control:max-age=2%2C%20stale-if-error=60'
+code=200 status=MISS time=0.504472
+$ docker exec fzv-nginx-caching-deep-m4-origin sh -c 'touch /tmp/stop; kill $(pidof o)'
+$ curl -s -o /dev/null -w 'code=%{http_code} status=%header{x-cache-status} time=%{time_total}\n' 'http://127.0.0.1:18094/plain/x?case=sie162031r1&h=Cache-Control:max-age=2%2C%20stale-if-error=60'
+code=200 status=STALE time=0.002720
+$ docker exec fzv-nginx-caching-deep-m4-origin rm /tmp/stop

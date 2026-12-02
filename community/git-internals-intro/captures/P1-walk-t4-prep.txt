@@ -1,0 +1,3 @@
+$ echo "four, not committed yet" >> a.txt; echo "a new file" > b.txt; git add b.txt; git status --short
+ M a.txt
+A  b.txt

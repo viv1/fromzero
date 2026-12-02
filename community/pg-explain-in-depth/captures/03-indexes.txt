@@ -1,0 +1,8 @@
+$ docker exec fzv-pg-explain-in-depth-p1 psql -U postgres -d shop -c "SELECT indexname, indexdef FROM pg_indexes WHERE tablename = 'orders' ORDER BY indexname"
+          indexname           |                                          indexdef                                           
+------------------------------+---------------------------------------------------------------------------------------------
+ orders_customer_id_idx       | CREATE INDEX orders_customer_id_idx ON public.orders USING btree (customer_id)
+ orders_pkey                  | CREATE UNIQUE INDEX orders_pkey ON public.orders USING btree (id)
+ orders_status_created_at_idx | CREATE INDEX orders_status_created_at_idx ON public.orders USING btree (status, created_at)
+(3 rows)
+
